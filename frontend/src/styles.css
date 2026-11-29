@@ -671,3 +671,13 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .dict-team { flex-direction: column; text-align: center; }
   .dict-team:first-child { text-align: center; }
 }
+
+/* ── 순위표 구역 (챔스권 · 강등권 …) ── */
+.zone-cell { position: relative; }
+.zone-bar { position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; }
+.table tr.zone-break td { border-top: 1px dashed var(--sub); }
+.zone-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.zone-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.zone-legend__item .muted { font-size: 12px; }
+.zone-legend__dot { width: 10px; height: 10px; border-radius: 3px; }
+.zone-legend__note { width: 100%; margin: 0; }
