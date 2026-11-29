@@ -636,3 +636,38 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .team-picker__none { color: var(--sub); }
 .team-picker__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team-picker__empty { padding: 10px 8px; font-size: 13px; }
+
+/* ── 축구 사전 ── */
+.dict-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.dict-tabs { flex: 0 0 auto; min-width: 300px; }
+.dict-tabs .tb-tab .muted { font-size: 12px; margin-left: 4px; }
+.dict-search { flex: 1; min-width: 200px; width: auto; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
+.dict-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dict-term { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; transition: box-shadow .3s; }
+.dict-term__head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.dict-term__head h3, .dict-derby__head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.dict-term p, .dict-derby p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.dict-tag { margin-left: auto; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent-ink); }
+.dict-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dict-links .chip { cursor: pointer; }
+.dict-derbies { display: flex; flex-direction: column; gap: 12px; }
+.dict-derby { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; transition: box-shadow .3s; }
+.dict-derby__teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--bg); }
+.dict-team { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); min-width: 0; }
+.dict-team:first-child { justify-content: flex-end; text-align: right; }
+.dict-team.is-link:hover { color: var(--accent-ink); }
+.dict-vs { font-family: var(--font-num); font-weight: 700; color: var(--accent-ink); }
+.dict-derby__summary { color: var(--sub) !important; }
+.dict-more { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--accent-ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.dict-derby__body { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px solid var(--line); }
+.dict-derby__body h4 { margin: 8px 0 0; font-size: 14px; color: var(--sub); }
+.dict-derby__body ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.is-flash { box-shadow: 0 0 0 2px var(--accent-ink); }
+.derby-badge { align-self: center; display: inline-flex; align-items: center; gap: 8px; margin: 0 auto 6px; padding: 6px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-ink); font-size: 14px; font-weight: 800; }
+.derby-badge span { font-size: 12px; font-weight: 600; opacity: .8; }
+@media (max-width: 720px) {
+  .dict-grid { grid-template-columns: minmax(0, 1fr); }
+  .dict-tabs { min-width: 0; width: 100%; }
+  .dict-team { flex-direction: column; text-align: center; }
+  .dict-team:first-child { text-align: center; }
+}

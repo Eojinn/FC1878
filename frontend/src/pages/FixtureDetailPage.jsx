@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
+import { findDerby } from '../data/dictionary';
 import PredictionCard from '../components/PredictionCard';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -21,6 +22,14 @@ export default function FixtureDetailPage() {
         {f && (
           <>
             <section className="card scoreboard">
+              {(() => {
+                const derby = findDerby(f.home.name, f.away.name);
+                return derby && (
+                  <Link to={`/dictionary?tab=derbies#${derby.id}`} className="derby-badge" title="이 라이벌 매치의 유래 보기">
+                    🔥 {derby.name} <span>유래 보기 →</span>
+                  </Link>
+                );
+              })()}
               <p className="muted center">
                 <Emblem src={f.league.logoUrl} name={f.league.name} size={20} light /> {f.league.name} · {roundLabel(f.round)} · {kickoffLabel(f.kickoffAt)}
               </p>

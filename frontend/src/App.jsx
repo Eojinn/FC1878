@@ -26,6 +26,7 @@ const RankingPage = lazy(() => import('./pages/RankingPage'));
 const StandingsPage = lazy(() => import('./pages/StandingsPage'));
 const TacticBoardPage = lazy(() => import('./pages/TacticBoardPage'));
 const TransfersPage = lazy(() => import('./pages/TransfersPage'));
+const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 
 export default function App() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/transfers" element={<TransfersPage />} />
             <Route path="/overseas" element={<OverseasPage />} />
             <Route path="/tacticboard" element={<TacticBoardPage />} />
+            <Route path="/dictionary" element={<DictionaryPage />} />
             <Route path="*" element={<ComingSoonPage title="페이지를 찾을 수 없어요" />} />
           </Routes>
         </Suspense>
