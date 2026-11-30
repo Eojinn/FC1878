@@ -681,3 +681,33 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .zone-legend__item .muted { font-size: 12px; }
 .zone-legend__dot { width: 10px; height: 10px; border-radius: 3px; }
 .zone-legend__note { width: 100%; margin: 0; }
+
+/* ── 경기 상세: 상대 전적 ── */
+.h2h { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.h2h__title { margin: 0; font-size: 17px; font-weight: 800; }
+.h2h-summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px; text-align: center; }
+.h2h-summary__side { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--sub); min-width: 0; }
+.h2h-summary__side span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h2h-summary__side strong { font-size: 30px; color: var(--text); }
+.h2h-summary__side.is-draw { padding: 0 16px; }
+.h2h-bar { display: flex; gap: 3px; height: 8px; }
+.h2h-bar span { border-radius: 4px; min-width: 0; }
+.h2h-bar__home { background: var(--accent); }
+.h2h-bar__draw { background: var(--bar-draw); }
+.h2h-bar__away { background: var(--bar-away); }
+.h2h-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.h2h-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto minmax(0, 1fr) 96px; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.h2h-row__meta { line-height: 1.4; }
+.h2h-row__team { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); }
+.h2h-row__team.is-home { text-align: right; }
+.h2h-row__team.is-win { color: var(--text); font-weight: 700; }
+.h2h-row__score { font-weight: 700; text-align: center; white-space: nowrap; }
+.h2h-row__res { justify-self: end; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+.h2h-row__res--H { background: var(--accent-soft); color: var(--accent-ink); }
+.h2h-row__res--A { background: var(--info-soft); color: var(--info); }
+.h2h-row__res--D { background: var(--card-hover); color: var(--sub); }
+@media (max-width: 640px) {
+  .h2h-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .h2h-row__meta { grid-column: 1 / -1; }
+  .h2h-row__res { display: none; }
+}

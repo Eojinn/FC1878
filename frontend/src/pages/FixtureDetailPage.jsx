@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
+import HeadToHead from '../components/HeadToHead';
 import { findDerby } from '../data/dictionary';
 import PredictionCard from '../components/PredictionCard';
 import StateBox from '../components/StateBox';
@@ -46,6 +47,7 @@ export default function FixtureDetailPage() {
               </div>
             </section>
             <PredictionCard fixture={f} title="승부예측" large={false} />
+            <HeadToHead fixture={f} />
           </>
         )}
       </StateBox>

@@ -268,6 +268,7 @@ frontend/dist/
 | 리그 목록 | GET | `/api/leagues` | - |
 | 경기일정 (날짜·리그·팀 필터) | GET | `/api/fixtures?date=2026-11-22&leagueId=1&teamId=3` | - |
 | 경기 상세 | GET | `/api/fixtures/{id}` | - |
+| 상대 전적 (최근 맞대결 10경기) | GET | `/api/fixtures/{id}/h2h` | - |
 | 순위표 | GET | `/api/leagues/{id}/standings?season=2026` | - |
 | 승부예측 현황 (홈/무/원정 %) | GET | `/api/fixtures/{id}/predictions` | - |
 | 승부예측 참여 | POST | `/api/fixtures/{id}/predictions` `{"pick":"HOME"}` | ✅ |
@@ -297,6 +298,8 @@ frontend/dist/
   종료된 경기는 승부예측이 자동 정산(적중 시 +10P)됩니다.
 - **최근 5경기 승무패**: 무료 플랜 순위표의 `form` 이 비어 있어서, 3시간마다 대회별 이번 시즌 끝난 경기(대회당 요청 1회)를 받아 직접 계산합니다.
   순위표는 그 리그 경기만(`standing.form`), 경기일정 · 경기 상세는 모든 대회를 합친 최근 5경기(`team.recent_form`, `V12`)를 보여 줍니다. 왼쪽이 오래된 경기, 오른쪽이 가장 최근 경기이고 승부차기는 이긴 팀을 승으로 셉니다.
+- **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
+  플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
 - 토큰이 없으면 화면 확인용 **샘플 데이터**가 들어갑니다. 샘플에서 실제 데이터로 바꿀 때는 `docker compose down -v` 로 DB를 비우고 다시 실행하세요.
 
 ### 해외파

@@ -135,6 +135,38 @@ public class FootballDataClient {
         }
     }
 
+    /**
+     * 경기의 두 팀 상대 전적 (GET /matches/{id}/head2head, 요청 1회).
+     * 실패하면 ApiStatusException (403 이면 플랜에서 막힌 것)
+     */
+    public List<Match> headToHead(int externalMatchId, int limit) {
+        throttle();
+        try {
+            MatchesResponse res = restClient.get()
+                    .uri(u -> u.path("/matches/{id}/head2head").queryParam("limit", limit).build(externalMatchId))
+                    .retrieve()
+                    .body(MatchesResponse.class);
+            return res == null || res.matches() == null ? List.of() : res.matches();
+        } catch (RestClientResponseException e) {
+            logError("head2head " + externalMatchId, e);
+            throw new ApiStatusException(e.getStatusCode().value());
+        }
+    }
+
+    /** football-data.org 가 오류 상태 코드를 돌려줌 */
+    public static class ApiStatusException extends RuntimeException {
+        private final int status;
+
+        public ApiStatusException(int status) {
+            super("football-data.org HTTP " + status);
+            this.status = status;
+        }
+
+        public int status() {
+            return status;
+        }
+    }
+
     /** 403(플랜에 없는 대회), 429(분당 요청 초과), 400(잘못된 키) 등은 응답 본문에 이유가 담겨 옴 */
     private void logError(String what, RestClientResponseException e) {
         log.warn("football-data.org 오류 ({}): HTTP {} {}", what, e.getStatusCode().value(),

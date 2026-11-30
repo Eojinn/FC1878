@@ -25,6 +25,7 @@ export const api = {
   career: (params) => request('/career', { params }),
   fixtures: (params) => request('/fixtures', { params }),
   fixture: (id) => request(`/fixtures/${id}`),
+  headToHead: (id) => request(`/fixtures/${id}/h2h`),
   featured: () => request('/fixtures/featured'),
 
   // AI 축구 챗봇
