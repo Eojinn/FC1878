@@ -5,6 +5,7 @@ import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberService;
+import Eojinn.FC1878.upload.ImageStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,7 @@ class PostLikeServiceTest {
     @Mock PostLikeRepository likeRepository;
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
+    @Mock ImageStorage imageStorage;
 
     PostService service;
     Member author;
@@ -41,7 +43,7 @@ class PostLikeServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage);
         author = member(1, "author");
         fan = member(2, "fan");
         post = withId(Post.create(author, PostCategory.FREE, "제목", "내용"), 100);

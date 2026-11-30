@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
+import ImageGallery from '../components/ImageGallery';
 import ReportDialog from '../components/ReportDialog';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -90,6 +91,7 @@ export default function PostDetailPage() {
             <h1 className="h1">{post.title}</h1>
             <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
             <div className="post__body">{post.content}</div>
+            <ImageGallery images={post.images} />
             <LikeButton post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))} />
             {user?.id === post.authorId ? (
               <div className="post__actions">

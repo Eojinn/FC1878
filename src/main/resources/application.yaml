@@ -1,6 +1,10 @@
 spring:
   application:
     name: FC1878
+  servlet:
+    multipart:
+      max-file-size: 5MB          # 게시글 이미지 한 장
+      max-request-size: 6MB
   jpa:
     open-in-view: false
     hibernate:
@@ -79,6 +83,9 @@ app:
   community:
     hot-like-count: 5      # 좋아요가 이만큼 모이면 목록에 "인기" 배지
     blind-report-count: 5  # 신고가 이만큼 쌓이면 글을 가림 (글쓴이 · 관리자만 열람)
+  upload:
+    dir: ${UPLOAD_DIR:uploads}    # 게시글 이미지를 저장할 폴더 (프로젝트 폴더 기준, git 에는 안 올라감)
+    max-image-bytes: 5242880      # 5MB
   prediction:
     win-point: 10          # 승무패 적중
     exact-bonus: 20        # 정확한 스코어까지 적중하면 추가

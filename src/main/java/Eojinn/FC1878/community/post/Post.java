@@ -7,6 +7,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -51,6 +54,11 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean blinded;
 
+    /** 첨부 이미지 (순서대로, 최대 5장) */
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sortOrder asc")
+    private List<PostImage> images = new ArrayList<>();
+
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;
@@ -69,6 +77,16 @@ public class Post extends BaseTimeEntity {
     /** 샘플 데이터처럼 저장 전에 댓글 수를 맞출 때만 */
     public void increaseCommentCount() {
         this.commentCount++;
+    }
+
+    /** 이미지를 통째로 바꾸기 (주소 검증은 서비스에서) */
+    public void replaceImages(List<String> urls) {
+        this.images.clear();
+        for (int i = 0; i < urls.size(); i++) this.images.add(PostImage.of(this, urls.get(i), i));
+    }
+
+    public List<String> imageUrls() {
+        return images.stream().map(PostImage::getUrl).toList();
     }
 
     public void increaseView() {

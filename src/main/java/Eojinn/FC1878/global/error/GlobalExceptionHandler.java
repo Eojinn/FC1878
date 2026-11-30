@@ -30,6 +30,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(code.getStatus()).body(ErrorResponse.of(code));
     }
 
+    /** 업로드 파일이 spring.servlet.multipart.max-file-size 보다 큼 → 413 */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        ErrorCode code = ErrorCode.IMAGE_TOO_LARGE;
+        return ResponseEntity.status(code.getStatus()).body(ErrorResponse.of(code));
+    }
+
     /** 없는 API 주소 → 404 */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NoResourceFoundException e) {

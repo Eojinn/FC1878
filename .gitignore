@@ -46,3 +46,6 @@ application-local.yaml
 ### Frontend (frontend/.gitignore 와 같은 내용을 루트에도: 실수로 올라가지 않게) ###
 node_modules/
 frontend/dist/
+
+### 게시글 이미지 (서버에 올린 파일) ###
+/uploads/

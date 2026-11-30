@@ -6,6 +6,7 @@ import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.MemberService;
 import Eojinn.FC1878.member.Role;
+import Eojinn.FC1878.upload.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,9 @@ public class PostService {
     private final PostLikeRepository likeRepository;
     private final PostReportRepository reportRepository;
     private final MemberService memberService;
+    private final ImageStorage imageStorage;
+
+    static final int MAX_IMAGES = 5;
 
     /** 신고가 이 수만큼 쌓이면 글을 가림 */
     @Value("${app.community.blind-report-count:5}")
@@ -83,6 +88,7 @@ public class PostService {
     @Transactional
     public Long create(Long memberId, PostRequest req) {
         Post post = Post.create(memberService.getMember(memberId), req.category(), req.title(), req.content());
+        post.replaceImages(checkedImages(req.imageUrls()));
         return postRepository.save(post).getId();
     }
 
@@ -90,6 +96,7 @@ public class PostService {
     public PostDetailResponse update(Long memberId, Long id, PostRequest req) {
         Post post = getOwnedPost(memberId, id);
         post.edit(req.category(), req.title(), req.content());
+        post.replaceImages(checkedImages(req.imageUrls()));
         return detail(post, memberId);
     }
 
@@ -145,6 +152,17 @@ public class PostService {
         postRepository.addReport(postId, blindReportCount);
         boolean blinded = postRepository.findById(postId).map(Post::isBlinded).orElse(false);
         return new ReportResponse(postId, true, blinded);
+    }
+
+    /** 우리 서버에 올린 이미지 주소만, 중복 없이, 5장까지 */
+    private List<String> checkedImages(List<String> urls) {
+        if (urls == null || urls.isEmpty()) return List.of();
+        List<String> distinct = urls.stream().distinct().toList();
+        if (distinct.size() > MAX_IMAGES) throw new BusinessException(ErrorCode.TOO_MANY_IMAGES);
+        for (String url : distinct) {
+            if (!imageStorage.isStored(url)) throw new BusinessException(ErrorCode.INVALID_IMAGE);
+        }
+        return distinct;
     }
 
     private PostDetailResponse detail(Post post, Long memberIdOrNull) {

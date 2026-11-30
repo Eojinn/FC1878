@@ -6,6 +6,7 @@ import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberService;
+import Eojinn.FC1878.upload.ImageStorage;
 import Eojinn.FC1878.member.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,6 +37,7 @@ class PostReportServiceTest {
     @Mock PostLikeRepository likeRepository;
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
+    @Mock ImageStorage imageStorage;
 
     PostService service;
     Member author;
@@ -44,7 +46,7 @@ class PostReportServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage);
         ReflectionTestUtils.setField(service, "blindReportCount", 5);
         author = member(1, "author");
         reporter = member(2, "reporter");

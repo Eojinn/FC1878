@@ -4,7 +4,13 @@ import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
 /** 목록 한 줄: 인기 배지 · 제목 · [댓글 수] / 작성자 · 조회 · 좋아요 · 시간 */
 export default function PostRow({ p, rank }) {
   return (
-    <Link to={`/community/${p.id}`} className="post-row">
+    <Link to={`/community/${p.id}`} className={'post-row' + (p.thumbnail ? ' has-thumb' : '')}>
+      {p.thumbnail && (
+        <span className="post-row__thumb">
+          <img src={p.thumbnail} alt="" loading="lazy" />
+          {p.imageCount > 1 && <span className="post-row__more">+{p.imageCount - 1}</span>}
+        </span>
+      )}
       <span className="post-row__title">
         {rank != null && <span className={'post-rank' + (rank <= 3 ? ' is-top' : '')}>{rank}</span>}
         <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>

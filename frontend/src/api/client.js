@@ -59,6 +59,21 @@ export class ApiError extends Error {
   }
 }
 
+/** 파일 올리기 (multipart). 토큰 · 만료 시 갱신 · 에러 변환은 request 와 같음 */
+export async function upload(path, file, retried = false) {
+  const form = new FormData();
+  form.append('file', file);
+  const headers = { Accept: 'application/json' };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const res = await fetch('/api' + path, { method: 'POST', headers, body: form, credentials: 'same-origin' });
+  if (res.status === 401 && !retried && (await refreshAccessToken())) return upload(path, file, true);
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+
 /** fetch 래퍼: JSON 직렬화, JWT 헤더, 만료 시 자동 갱신 후 재요청, 에러 변환 */
 export async function request(path, { method = 'GET', body, params } = {}, retried = false) {
   const url = new URL('/api' + path, window.location.origin);

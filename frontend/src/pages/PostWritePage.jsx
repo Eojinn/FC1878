@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
+import ImagePicker from '../components/ImagePicker';
 import { CATEGORY_LABEL } from '../utils/format';
 
 export default function PostWritePage() {
   const { id } = useParams();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ category: 'FREE', title: '', content: '' });
+  const [form, setForm] = useState({ category: 'FREE', title: '', content: '', imageUrls: [] });
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content }));
+    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content, imageUrls: p.images || [] }));
   }, [id]);
 
   if (!loading && !user) return <Navigate to="/login" state={{ from: '/community/write' }} replace />;
@@ -47,6 +48,7 @@ export default function PostWritePage() {
         <span>내용</span>
         <textarea required rows={12} value={form.content} onChange={set('content')} />
       </label>
+      <ImagePicker urls={form.imageUrls} onChange={(imageUrls) => setForm((f) => ({ ...f, imageUrls }))} />
       {error && <p className="error-text">{error}</p>}
       <button type="submit" className="btn btn--primary btn--block">{id ? '수정하기' : '등록하기'}</button>
     </form>
