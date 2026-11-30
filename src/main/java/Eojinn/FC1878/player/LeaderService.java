@@ -36,7 +36,7 @@ public class LeaderService {
         League league = leagueRepository.findById(leagueId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.LEAGUE_NOT_FOUND));
         Integer s = season != null ? season : statRepository.findLatestSeason(leagueId);
-        if (s == null) return new LeadersResponse(LeagueResponse.from(league), type.name(), null, List.of());
+        if (s == null) return new LeadersResponse(LeagueResponse.from(league), type.name(), null, List.of(), List.of());
 
         ToIntFunction<PlayerStat> goals = PlayerStat::getGoals;
         ToIntFunction<PlayerStat> assists = st -> st.getAssists() == null ? 0 : st.getAssists();
@@ -51,11 +51,13 @@ public class LeaderService {
         List<PlayerStat> sorted = statRepository.findByLeagueAndSeason(leagueId, s).stream()
                 .filter(st -> main.applyAsInt(st) > 0)
                 .sorted(order)
-                .limit(Math.max(1, Math.min(size, MAX_SIZE)))
                 .toList();
 
+        // 순위는 전체(최대 100명)로 매기고, 표에는 size 명만. 한국 선수는 표 밖이어도 따로 모아 줌
         // 순위: 대표 기록(골 또는 도움)이 같으면 같은 순위 (1, 2, 2, 4 …)
+        int limit = Math.max(1, Math.min(size, MAX_SIZE));
         List<LeaderRow> rows = new ArrayList<>();
+        List<LeaderRow> koreans = new ArrayList<>();
         int rank = 0;
         Integer prev = null;
         for (int i = 0; i < sorted.size(); i++) {
@@ -63,25 +65,38 @@ public class LeaderService {
             int value = main.applyAsInt(st);
             if (prev == null || value != prev) rank = i + 1;
             prev = value;
-            rows.add(toRow(rank, st));
+            LeaderRow row = toRow(rank, st);
+            if (i < limit) rows.add(row);
+            if (row.korean()) koreans.add(row);
         }
-        return new LeadersResponse(LeagueResponse.from(league), type.name(), s, rows);
+        return new LeadersResponse(LeagueResponse.from(league), type.name(), s, rows, koreans);
+    }
+
+    /** football-data 국적 표기: "Korea Republic" · "South Korea" (북한 "Korea DPR" · "North Korea" 는 제외) */
+    static boolean isKorean(String nationality) {
+        if (nationality == null) return false;
+        String n = nationality.toLowerCase(java.util.Locale.ROOT);
+        return n.contains("korea") && !n.contains("dpr") && !n.contains("north");
     }
 
     private LeaderRow toRow(int rank, PlayerStat st) {
         Player p = st.getPlayer();
         TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
                 : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
-        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(), team,
-                st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties());
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties());
     }
 
-    /** season: 2026 = 2026-27 시즌 (기록이 아직 없으면 null) */
-    public record LeadersResponse(LeagueResponse league, String type, Integer season, List<LeaderRow> rows) {
+    /**
+     * season: 2026 = 2026-27 시즌 (기록이 아직 없으면 null)
+     * koreans: 한국 선수 (표 밖 순위여도 포함, 전체 순위 기준)
+     */
+    public record LeadersResponse(LeagueResponse league, String type, Integer season, List<LeaderRow> rows,
+                                  List<LeaderRow> koreans) {
     }
 
-    /** role: GK · DF · MF · FW (모르면 null). team 의 id 가 null 이면 사이트에 팀 페이지가 없는 팀 */
+    /** role: GK · DF · MF · FW (모르면 null). korean: 한국 선수. team 의 id 가 null 이면 사이트에 팀 페이지가 없는 팀 */
     public record LeaderRow(int rank, Long playerId, String name, String koreanName, String role, String position, String nationality,
-                            TeamResponse team, Integer played, int goals, Integer assists, Integer penalties) {
+                            boolean korean, TeamResponse team, Integer played, int goals, Integer assists, Integer penalties) {
     }
 }

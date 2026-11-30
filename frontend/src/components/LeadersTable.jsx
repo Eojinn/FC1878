@@ -30,11 +30,19 @@ function TeamLink({ team, size = 20 }) {
     : <span className="team-cell">{inner}</span>;
 }
 
+/** 한국 선수 표시 (윈도우는 국기 이모지가 글자로 보여서 글자 배지로) */
+export function KorBadge() {
+  return <span className="kor-badge" title="한국 선수">KOR</span>;
+}
+
 function PlayerName({ row }) {
   return (
     <span className="leaders-player">
       {row.role && <span className={'pos-badge pos-badge--' + row.role}>{row.role}</span>}
-      {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
+      <span className="leaders-player__line">
+        {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
+        {row.korean && <KorBadge />}
+      </span>
       {row.koreanName && <span className="muted small">{row.koreanName}</span>}
       {row.team && <span className="leaders-player__team muted small">{row.team.name}</span>}
     </span>
@@ -48,12 +56,15 @@ function Podium({ rows, meta }) {
   return (
     <div className="leaders-podium">
       {top.map((r) => (
-        <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}`}>
+        <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}` + (r.korean ? ' is-korean' : '')}>
           <span className="leaders-podium__rank">{r.rank}위</span>
           <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />
           <div className="leaders-podium__who">
-            {r.playerId ? <Link to={`/players/${r.playerId}`} className="leaders-podium__name">{r.name}</Link>
-              : <strong className="leaders-podium__name">{r.name}</strong>}
+            <span className="leaders-podium__line">
+              {r.playerId ? <Link to={`/players/${r.playerId}`} className="leaders-podium__name">{r.name}</Link>
+                : <strong className="leaders-podium__name">{r.name}</strong>}
+              {r.korean && <KorBadge />}
+            </span>
             <span className="muted small">{[r.koreanName, r.team?.name].filter(Boolean).join(' · ')}</span>
           </div>
           <div className="leaders-podium__value">
@@ -62,6 +73,27 @@ function Podium({ rows, meta }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** 이 리그의 한국 선수 (표 밖 순위여도 보여 줌) */
+function KoreanStrip({ koreans, meta, shown }) {
+  if (!koreans?.length) return null;
+  return (
+    <div className="kor-strip">
+      <span className="kor-strip__label"><KorBadge /> 한국 선수</span>
+      <div className="kor-strip__list">
+        {koreans.map((r) => (
+          <Link key={r.playerId ?? r.name} to={r.playerId ? `/players/${r.playerId}` : '#'} className="kor-strip__item">
+            <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
+            <span className="kor-strip__name">{r.koreanName || r.name}</span>
+            <strong className="num">{r.rank}위</strong>
+            <span className="muted small">{r[meta.key] ?? 0}{meta.unit}</span>
+            {r.rank > shown && <span className="muted small">(표 밖)</span>}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
@@ -81,6 +113,7 @@ export default function LeadersTable({ league, type }) {
           <h2 className="h3">{league?.name} {meta.label} 순위</h2>
           <span className="muted small">{seasonLabel(data?.season)}</span>
         </div>
+        <KoreanStrip koreans={data?.koreans} meta={meta} shown={rows.length ? rows[rows.length - 1].rank : 0} />
         <Podium rows={rows} meta={meta} />
         <div className="table-wrap">
           <table className="table leaders-table">
@@ -95,7 +128,8 @@ export default function LeadersTable({ league, type }) {
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.playerId ?? `${r.name}-${i}`} className={i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : undefined}>
+                <tr key={r.playerId ?? `${r.name}-${i}`}
+                    className={[i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : '', r.korean ? 'is-korean' : ''].filter(Boolean).join(' ') || undefined}>
                   <td className="rank-num">{r.rank}</td>
                   <td className="left"><PlayerName row={r} /></td>
                   <td className="left col-team"><TeamLink team={r.team} /></td>
@@ -133,11 +167,14 @@ export function ScorersMini({ league }) {
       <StateBox loading={loading} error={error} empty={!rows.length} emptyText="득점 기록이 아직 없어요.">
         <ol className="scorers-mini">
           {rows.map((r) => (
-            <li key={r.playerId ?? r.name}>
+            <li key={r.playerId ?? r.name} className={r.korean ? 'is-korean' : undefined}>
               <span className="rank-num">{r.rank}</span>
               <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
               <span className="scorers-mini__name">
-                {r.playerId ? <Link to={`/players/${r.playerId}`}>{r.name}</Link> : r.name}
+                <span className="scorers-mini__line">
+                  {r.playerId ? <Link to={`/players/${r.playerId}`}>{r.name}</Link> : r.name}
+                  {r.korean && <KorBadge />}
+                </span>
                 {r.koreanName && <span className="muted small">{r.koreanName}</span>}
               </span>
               <strong className="num">{r.goals}</strong>

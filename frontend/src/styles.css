@@ -1041,3 +1041,24 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .tc-team strong { font-size: 13px; max-width: 100%; }
   .tc-row { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); }
 }
+
+/* ===== 득점 · 도움 순위: 한국 선수 강조 ===== */
+.kor-badge { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px; font-family: var(--font-num);
+  font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #FFFFFF; background: linear-gradient(90deg, #CD2E3A 0 50%, #0047A0 50% 100%); }
+.leaders-table tr.is-korean td { background: rgba(0, 71, 160, .14); }
+.leaders-table tr.is-korean td:first-child { box-shadow: inset 4px 0 0 #0047A0; }
+.leaders-podium__card.is-korean { box-shadow: inset 0 0 0 1px #3E6FD8; }
+.leaders-podium__line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.leaders-podium__line .leaders-podium__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kor-strip { margin: 16px 20px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #2E4C8F; background: rgba(0, 71, 160, .12);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kor-strip__label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.kor-strip__list { display: flex; gap: 8px; flex-wrap: wrap; }
+.kor-strip__item { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--line); color: var(--text); font-size: 14px; }
+.kor-strip__item:hover { border-color: #3E6FD8; opacity: 1; }
+.kor-strip__name { font-weight: 700; }
+.scorers-mini li.is-korean { background: rgba(0, 71, 160, .14); border-radius: 8px; margin: 0 -8px; padding: 0 8px; }
+.scorers-mini__line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.scorers-mini__line a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaders-player__line { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
