@@ -39,7 +39,7 @@
 | **경기 상세 순위 비교** | 두 팀의 리그 순위 · 구역(챔스권 등) · 승점 차 막대 · 승무패 · 득점 / 실점(경기당) · 득실차 · 최근 5경기를 나란히, 더 나은 기록은 밝게 표시 (순위표가 있는 대회만) |
 | **AI 경기 리뷰** | 끝난 경기에 팬 평점이 3명 이상 모이면 Gemini가 결과 · 순위 · 최근 흐름 · 팬 평점(MOM · 재미도 · 선수 평균)으로 짧은 리뷰(제목 + 3~5문장)를 써서 경기 상세 맨 위에 보여 줌. 데이터에 없는 경기 내용(득점자 · 장면)은 쓰지 않도록 지시, 평점 참여자가 크게 늘면 다시 씀 |
 | **승부예측 · 랭킹** | 홈 / 무 / 원정 예측 + 정확한 스코어 예측(선택), 경기 종료 후 자동 정산. 승무패 적중 +10P, 스코어 적중 +20P, 소수 의견 적중 +5P, 연속 적중 보너스(3연속 +5 · 5연속 +10 · 10연속부터 5연속마다 +30). 내 예측 기록 페이지(적중률 · 받은 포인트 · 연속 적중 · 경기별 결과와 보너스 내역), 전체 / 이번 주 / 이번 달 포인트 랭킹 |
-| **커뮤니티** | 카테고리별 게시글 · 댓글 (자유 · 경기 · 이적 · 해외파 · 전술), 좋아요(한 번 더 누르면 취소, 내 글 제외), 인기순은 좋아요 → 조회수 순 |
+| **커뮤니티** | 카테고리별 게시글 · 댓글 (자유 · 경기 · 이적 · 해외파 · 전술), 좋아요(한 번 더 누르면 취소, 내 글 제외), **인기글**(오늘 · 이번 주 · 이번 달 · 전체 기간별, 좋아요 x3 + 댓글 x2 + 조회수 x0.1 점수 순, 1~10위 순위 표시), 좋아요 5개 이상 "인기" 배지, 제목 옆 댓글 수, 홈 "이번 주 인기글" |
 | **이적시장** | 확정 이적 목록 (발표일 · 이적 유형 · 이적료 · 옵션 · 계약 기간), 여름 / 겨울 이적시장 · 리그 · 한국 선수 필터, 이적료순 정렬, 선수 · 팀 검색 |
 | **해외파** | 해외 리그에서 뛰는 한국 선수를 세계 지도에 소속 도시별로 표시, 나라 · 도시별 선수 목록 |
 | **전술판** | 두 팀 포메이션(12종)을 한 피치에 배치, 선수 · 공 드래그, 패스 · 침투 화살표 · 선 · 펜, 벤치 · 스쿼드 교체, 실행 취소 / 다시 실행, 이미지(PNG) 저장. 왼쪽 패널에서 팀 설정 · 선수 교체, 팀은 영문 · 한글 · 별명으로 검색해서 선택 |
@@ -93,7 +93,7 @@
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V16`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V17`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -210,6 +210,8 @@ npm run dev        # http://localhost:5173
 | `LeaderServiceTest` | 득점 · 도움 순위 정렬과 공동 순위, 0 기록 제외, 표 밖 한국 선수, 국적 판별 |
 | `RatingServiceTest` | 팬 평점 저장(홈 / 원정 기록) · 통째로 바꾸기 · 삭제, 마감(경기 전 · 14일 후), 두 팀 선수만, 중복 거절, 평균 · MOM 득표율 · 재미도 집계 |
 | `PostLikeServiceTest` | 게시글 좋아요: 처음 누르면 +1, 두 번 눌러도 1, 취소 -1, 내 글 금지, 상세의 liked, 지운 글 |
+| `PostPopularServiceTest` | 인기글 기간 필터(기본 7일 · 0 은 전체), 비었을 때 전체 기간으로 대신, 인기 배지, 검색 결과 인기순 |
+| `CommentCountTest` | 댓글 쓰기 · 지우기에 따라 글의 댓글 수 ±1, 남의 댓글 삭제 금지 |
 | `ReviewServiceTest` | AI 리뷰 상태(NOT_FINISHED · DISABLED · NEED_RATINGS · READY), 백그라운드 작성과 Gemini 응답(JSON · 일반 글) 읽기, 보낸 데이터 확인, 실패 시 10분 대기 |
 | `FootballDictionaryTest` | 챗봇 사전 검색(이름 · 약어 · 영문 · 두 팀 이름으로 더비 찾기), 사전 파일 복사 확인 |
 | `Fc1878ApplicationTests` | 실제 MySQL(Testcontainers)로 앱 전체가 뜨는지: Flyway 마이그레이션 + 엔티티 ↔ 테이블 검증 |
@@ -307,7 +309,7 @@ frontend/dist/
 | AI 경기 리뷰 | GET | `/api/fixtures/{id}/review` (status: `READY` · `GENERATING` · `NEED_RATINGS` · `FAILED` · `DISABLED` · `NOT_FINISHED`) | - |
 | 내 예측 기록 | GET | `/api/members/me/predictions?filter=all\|pending\|win\|lose&page=0` | ✅ |
 | 포인트 랭킹 / 내 순위 | GET | `/api/rankings?period=all\|week\|month`, `/api/members/me/rank?period=…` | - / ✅ |
-| 커뮤니티 글 | GET/POST/PUT/DELETE | `/api/posts`, `/api/posts/{id}` | 쓰기 ✅ |
+| 커뮤니티 글 | GET/POST/PUT/DELETE | `/api/posts?sort=latest\|popular&days=7&fallback=false`, `/api/posts/{id}` | 쓰기 ✅ |
 | 게시글 좋아요 / 취소 | POST / DELETE | `/api/posts/{id}/like` (응답: `liked`, `likeCount`) | ✅ |
 | 댓글 | GET/POST/DELETE | `/api/posts/{id}/comments`, `/api/comments/{id}` | 쓰기 ✅ |
 | 이적시장 (기간·리그·한국 선수·검색·정렬) | GET | `/api/transfers?window=2026-summer&league=프리미어리그&korean=true&q=&sort=fee` | - |

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
-import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
+import { CATEGORY_LABEL, num } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
+import PostRow from './PostRow';
 
 export function StandingsMini({ league }) {
   const { data, error, loading } = useAsync(
@@ -55,23 +56,16 @@ export function RankingMini() {
 }
 
 export function PopularPosts() {
-  const { data, error, loading } = useAsync(() => api.posts({ sort: 'popular', size: 4 }), []);
+  // 이번 주 글이 없으면 전체 기간 인기글로 (fallback)
+  const { data, error, loading } = useAsync(() => api.posts({ sort: 'popular', days: 7, fallback: true, size: 5 }), []);
   return (
     <section className="card side-card side-card--flush" aria-label="커뮤니티 인기글">
       <div className="side-card__head">
-        <h2 className="h3">커뮤니티 인기글</h2>
-        <Link to="/community/write" className="more">글쓰기</Link>
+        <h2 className="h3">이번 주 인기글</h2>
+        <Link to="/community?sort=popular" className="more">더 보기</Link>
       </div>
       <StateBox loading={loading} error={error} empty={!data?.content?.length} emptyText="아직 게시글이 없어요.">
-        {data?.content.map((p) => (
-          <Link to={`/community/${p.id}`} className="post-row" key={p.id}>
-            <span className="post-row__title">
-              <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>
-              <span className="ellipsis">{p.title}</span>
-            </span>
-            <span className="muted small">{p.authorNickname} · 조회 {num(p.viewCount)}{p.likeCount > 0 && <> · <span className="like-count">♥ {num(p.likeCount)}</span></>} · {relativeTime(p.createdAt)}</span>
-          </Link>
-        ))}
+        {data?.content.map((p, i) => <PostRow key={p.id} p={p} rank={i + 1} />)}
       </StateBox>
     </section>
   );

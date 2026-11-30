@@ -1076,3 +1076,13 @@ a.player-hero__team:hover { border-color: var(--accent); }
 @keyframes like-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .like-btn.is-on .like-btn__heart { animation: none; } }
 .like-count { color: var(--accent-ink); font-weight: 600; }
+
+/* ===== 인기글 ===== */
+.period-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: -4px; }
+.period-chips .muted { margin-left: 6px; }
+.hot-badge { flex: none; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; color: #FFFFFF;
+  background: linear-gradient(135deg, #FF6B3D, var(--accent)); }
+.comment-count { flex: none; color: var(--accent-ink); font-weight: 700; font-size: 13px; font-family: var(--font-num); }
+.post-rank { flex: none; width: 20px; text-align: center; font-family: var(--font-num); font-weight: 800; color: var(--sub); }
+.post-rank.is-top { color: var(--accent-ink); }
+.section-head > .h1 { white-space: nowrap; }

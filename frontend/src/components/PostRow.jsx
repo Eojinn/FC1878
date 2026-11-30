@@ -1,0 +1,22 @@
+import { Link } from 'react-router-dom';
+import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
+
+/** 목록 한 줄: 인기 배지 · 제목 · [댓글 수] / 작성자 · 조회 · 좋아요 · 시간 */
+export default function PostRow({ p, rank }) {
+  return (
+    <Link to={`/community/${p.id}`} className="post-row">
+      <span className="post-row__title">
+        {rank != null && <span className={'post-rank' + (rank <= 3 ? ' is-top' : '')}>{rank}</span>}
+        <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>
+        {p.hot && <span className="hot-badge" title="좋아요가 많은 글">인기</span>}
+        <span className="ellipsis">{p.title}</span>
+        {p.commentCount > 0 && <span className="comment-count" aria-label={`댓글 ${p.commentCount}개`}>[{num(p.commentCount)}]</span>}
+      </span>
+      <span className="muted small">
+        {p.authorNickname} · 조회 {num(p.viewCount)}
+        {p.likeCount > 0 && <> · <span className="like-count">♥ {num(p.likeCount)}</span></>}
+        {' · '}{relativeTime(p.createdAt)}
+      </span>
+    </Link>
+  );
+}

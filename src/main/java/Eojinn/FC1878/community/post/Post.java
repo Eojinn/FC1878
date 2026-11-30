@@ -40,6 +40,10 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private int likeCount;
 
+    /** 댓글 수 (댓글을 쓰거나 지울 때 PostRepository.addCommentCount 로 바꿈) */
+    @Column(nullable = false)
+    private int commentCount;
+
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;
@@ -53,6 +57,11 @@ public class Post extends BaseTimeEntity {
         this.category = category;
         this.title = title;
         this.content = content;
+    }
+
+    /** 샘플 데이터처럼 저장 전에 댓글 수를 맞출 때만 */
+    public void increaseCommentCount() {
+        this.commentCount++;
     }
 
     public void increaseView() {

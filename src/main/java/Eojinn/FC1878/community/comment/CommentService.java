@@ -36,7 +36,9 @@ public class CommentService {
     public Long create(Long memberId, Long postId, String content) {
         var post = postRepository.findByIdAndDeletedFalse(postId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
-        return commentRepository.save(Comment.create(post, memberService.getMember(memberId), content)).getId();
+        Long id = commentRepository.save(Comment.create(post, memberService.getMember(memberId), content)).getId();
+        postRepository.addCommentCount(postId, 1);
+        return id;
     }
 
     @Transactional
@@ -44,6 +46,8 @@ public class CommentService {
         Comment c = commentRepository.findById(commentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
         if (!c.isWrittenBy(memberId)) throw new BusinessException(ErrorCode.FORBIDDEN);
+        Long postId = c.getPost().getId();
         commentRepository.delete(c);
+        postRepository.addCommentCount(postId, -1);
     }
 }

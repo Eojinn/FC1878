@@ -148,6 +148,7 @@ public class DevDataSeeder implements CommandLineRunner {
             Post p = Post.create(members[i], (PostCategory) posts[i][0], (String) posts[i][1],
                     "샘플 게시글 본문입니다. 자유롭게 수정하거나 삭제해 보세요.");
             for (int v = 0; v < (int) posts[i][2]; v++) p.increaseView();
+            p.increaseCommentCount(); // 아래에서 댓글 1개
             postRepository.save(p);
             commentRepository.save(Comment.create(p, members[(i + 1) % members.length], "좋은 글 감사합니다!"));
         }

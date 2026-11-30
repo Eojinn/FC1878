@@ -15,22 +15,25 @@ public final class PostDtos {
                               @NotBlank @Size(max = 20000) String content) {
     }
 
+    /** hot: 반응이 많은 글 (좋아요가 app.community.hot-like-count 이상) → 목록에 "인기" 배지 */
     public record PostSummaryResponse(Long id, String category, String title, String authorNickname,
-                                      int viewCount, int likeCount, LocalDateTime createdAt) {
-        public static PostSummaryResponse from(Post p) {
+                                      int viewCount, int likeCount, int commentCount, boolean hot,
+                                      LocalDateTime createdAt) {
+        public static PostSummaryResponse from(Post p, int hotLikeCount) {
             return new PostSummaryResponse(p.getId(), p.getCategory().name(), p.getTitle(),
-                    p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), p.getCreatedAt());
+                    p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), p.getCommentCount(),
+                    p.getLikeCount() >= hotLikeCount, p.getCreatedAt());
         }
     }
 
     /** liked: 지금 로그인한 회원이 좋아요를 눌렀는지 (로그인 안 했으면 false) */
     public record PostDetailResponse(Long id, String category, String title, String content,
                                      Long authorId, String authorNickname, int viewCount, int likeCount, boolean liked,
-                                     LocalDateTime createdAt, LocalDateTime updatedAt) {
+                                     int commentCount, LocalDateTime createdAt, LocalDateTime updatedAt) {
         public static PostDetailResponse from(Post p, boolean liked) {
             return new PostDetailResponse(p.getId(), p.getCategory().name(), p.getTitle(), p.getContent(),
                     p.getAuthor().getId(), p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), liked,
-                    p.getCreatedAt(), p.getUpdatedAt());
+                    p.getCommentCount(), p.getCreatedAt(), p.getUpdatedAt());
         }
     }
 
