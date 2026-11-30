@@ -1,5 +1,6 @@
 package Eojinn.FC1878.community.post;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.community.post.PostDtos.*;
 import Eojinn.FC1878.global.common.PageResponse;
@@ -28,9 +29,22 @@ public class PostController {
         return postService.list(category, keyword, sort, page, size);
     }
 
+    /** 로그인했으면 liked(내가 좋아요 눌렀는지)도 채워짐 */
     @GetMapping("/{id}")
-    public PostDetailResponse read(@PathVariable Long id) {
-        return postService.read(id);
+    public PostDetailResponse read(@PathVariable Long id, @AuthenticationPrincipal Long memberId) {
+        return postService.read(id, memberId);
+    }
+
+    @Operation(summary = "좋아요", description = "이미 눌렀으면 그대로. 내 글에는 누를 수 없음")
+    @PostMapping("/{id}/like")
+    public LikeResponse like(@AuthenticationPrincipal Long memberId, @PathVariable Long id) {
+        return postService.like(memberId, id);
+    }
+
+    @Operation(summary = "좋아요 취소")
+    @DeleteMapping("/{id}/like")
+    public LikeResponse unlike(@AuthenticationPrincipal Long memberId, @PathVariable Long id) {
+        return postService.unlike(memberId, id);
     }
 
     @PostMapping

@@ -1062,3 +1062,17 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .scorers-mini__line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .scorers-mini__line a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .leaders-player__line { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+
+/* ===== 게시글 좋아요 ===== */
+.like-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0 4px; }
+.like-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-size: 15px; font-weight: 700; transition: transform .1s; }
+.like-btn:hover:not(:disabled) { border-color: var(--accent-ink); }
+.like-btn:active:not(:disabled) { transform: scale(.96); }
+.like-btn__heart { font-size: 20px; line-height: 1; color: var(--accent-ink); }
+.like-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.like-btn.is-on .like-btn__heart { animation: like-pop .3s ease-out; }
+.like-btn:disabled { opacity: .6; }
+@keyframes like-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .like-btn.is-on .like-btn__heart { animation: none; } }
+.like-count { color: var(--accent-ink); font-weight: 600; }

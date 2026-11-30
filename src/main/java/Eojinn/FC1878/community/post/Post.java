@@ -36,6 +36,10 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean deleted;
 
+    /** 좋아요 수 (post_like 개수와 같게 PostRepository.addLikeCount 로만 바꿈) */
+    @Column(nullable = false)
+    private int likeCount;
+
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;

@@ -1,16 +1,58 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
 
-export default function PostDetailPage() {
-  const { id } = useParams();
+/** 좋아요 버튼: 누르면 바로 바뀌고(낙관적 갱신), 서버 결과로 숫자를 맞춤 */
+function LikeButton({ post, onChange }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { data: post, loading, error } = useAsync(() => api.post(id), [id]);
+  const location = useLocation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const mine = user?.id === post.authorId;
+
+  const toggle = async () => {
+    if (!user) { navigate('/login', { state: { from: location.pathname } }); return; }
+    if (mine || busy) return;
+    const next = !post.liked;
+    setBusy(true); setError('');
+    onChange({ liked: next, likeCount: Math.max(0, post.likeCount + (next ? 1 : -1)) });
+    try {
+      const r = next ? await api.likePost(post.id) : await api.unlikePost(post.id);
+      onChange({ liked: r.liked, likeCount: r.likeCount });
+    } catch (e) {
+      onChange({ liked: post.liked, likeCount: post.likeCount }); // 되돌리기
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="like-wrap">
+      <button type="button" className={'like-btn' + (post.liked ? ' is-on' : '')} aria-pressed={post.liked}
+              disabled={mine} title={mine ? '내 글에는 좋아요를 누를 수 없어요' : post.liked ? '좋아요 취소' : '좋아요'}
+              onClick={toggle}>
+        <span className="like-btn__heart" aria-hidden="true">{post.liked ? '♥' : '♡'}</span>
+        좋아요 <strong className="num">{num(post.likeCount)}</strong>
+      </button>
+      {!user && <span className="muted small">로그인하면 좋아요를 누를 수 있어요</span>}
+      {error && <span className="error-text small">{error}</span>}
+    </div>
+  );
+}
+
+export default function PostDetailPage() {
+  const { id } = useParams();
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  // 로그인 확인이 끝난 뒤 한 번만 불러옴 (그래야 '내가 좋아요 눌렀는지'가 맞고 조회수도 한 번만 오름)
+  const { data: post, loading, error, setData: setPost } = useAsync(
+    () => (authLoading ? new Promise(() => {}) : api.post(id)), [id, authLoading]);
   const comments = useAsync(() => api.comments(id), [id]);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
@@ -38,8 +80,9 @@ export default function PostDetailPage() {
           <article className="card post">
             <span className="cat">{CATEGORY_LABEL[post.category]}</span>
             <h1 className="h1">{post.title}</h1>
-            <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · {relativeTime(post.createdAt)}</p>
+            <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
             <div className="post__body">{post.content}</div>
+            <LikeButton post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))} />
             {user?.id === post.authorId && (
               <div className="post__actions">
                 <Link to={`/community/${id}/edit`} className="btn btn--ghost">수정</Link>

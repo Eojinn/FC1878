@@ -69,7 +69,7 @@ export function PopularPosts() {
               <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>
               <span className="ellipsis">{p.title}</span>
             </span>
-            <span className="muted small">{p.authorNickname} · 조회 {num(p.viewCount)} · {relativeTime(p.createdAt)}</span>
+            <span className="muted small">{p.authorNickname} · 조회 {num(p.viewCount)}{p.likeCount > 0 && <> · <span className="like-count">♥ {num(p.likeCount)}</span></>} · {relativeTime(p.createdAt)}</span>
           </Link>
         ))}
       </StateBox>
