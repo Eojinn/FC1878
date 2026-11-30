@@ -17,8 +17,11 @@ public class UploadWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 폴더가 아직 없으면 toUri() 끝에 / 가 안 붙어서 직접 붙임 (없으면 스프링이 경고를 남기고 붙임)
+        String location = storage.root().toUri().toString();
+        if (!location.endsWith("/")) location += "/";
         registry.addResourceHandler(ImageStorage.URL_PREFIX + "**")
-                .addResourceLocations(storage.root().toUri().toString())
+                .addResourceLocations(location)
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
     }
 }

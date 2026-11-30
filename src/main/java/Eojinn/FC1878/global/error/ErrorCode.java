@@ -37,7 +37,7 @@ public enum ErrorCode {
     ALREADY_REPORTED(HttpStatus.CONFLICT, "이미 신고한 글이에요."),
     POST_BLINDED(HttpStatus.FORBIDDEN, "신고가 많이 들어와 가려진 글이에요."),
     INVALID_IMAGE(HttpStatus.BAD_REQUEST, "JPG · PNG · GIF · WEBP 이미지만 올릴 수 있어요."),
-    IMAGE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "이미지는 한 장에 5MB 까지 올릴 수 있어요."),
+    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "이미지는 한 장에 5MB 까지 올릴 수 있어요."),
     TOO_MANY_IMAGES(HttpStatus.BAD_REQUEST, "이미지는 5장까지 올릴 수 있어요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");
