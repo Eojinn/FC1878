@@ -1086,3 +1086,24 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .post-rank { flex: none; width: 20px; text-align: center; font-family: var(--font-num); font-weight: 800; color: var(--sub); }
 .post-rank.is-top { color: var(--accent-ink); }
 .section-head > .h1 { white-space: nowrap; }
+
+/* ===== 게시글 신고 ===== */
+.report-btn { margin-left: auto; border: 0; background: none; color: var(--sub); font-size: 13px; padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; }
+.report-btn:hover:not(:disabled) { color: var(--accent-ink); }
+.report-btn:disabled { text-decoration: none; }
+.blind-banner { margin: 0 0 4px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+.blind-banner strong { color: var(--text); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.modal .h3, .modal p { margin: 0; }
+.modal__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.report-reasons { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.report-reason { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); cursor: pointer; font-size: 14px; font-weight: 600; }
+.report-reason small { grid-column: 2; font-weight: 400; font-size: 11px; }
+.report-reason input { accent-color: var(--accent); margin: 0; }
+.report-reason.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.req { color: var(--accent-ink); font-weight: 700; }
+.right { text-align: right; }
+@media (max-width: 420px) { .report-reasons { grid-template-columns: minmax(0, 1fr); } }

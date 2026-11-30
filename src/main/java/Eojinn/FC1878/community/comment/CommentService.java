@@ -36,6 +36,7 @@ public class CommentService {
     public Long create(Long memberId, Long postId, String content) {
         var post = postRepository.findByIdAndDeletedFalse(postId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
+        if (post.isBlinded()) throw new BusinessException(ErrorCode.POST_BLINDED); // 가려진 글에는 댓글 금지
         Long id = commentRepository.save(Comment.create(post, memberService.getMember(memberId), content)).getId();
         postRepository.addCommentCount(postId, 1);
         return id;

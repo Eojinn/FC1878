@@ -33,13 +33,14 @@ class PostPopularServiceTest {
 
     @Mock PostRepository postRepository;
     @Mock PostLikeRepository likeRepository;
+    @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
 
     PostService service;
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, memberService);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService);
         ReflectionTestUtils.setField(service, "hotLikeCount", 5);
     }
 
@@ -87,12 +88,12 @@ class PostPopularServiceTest {
     @Test
     @DisplayName("검색어가 있으면 기간 없이 좋아요 → 조회수 순")
     void popularSearch() {
-        when(postRepository.findByTitleContainingAndDeletedFalse(eq("더비"), any(Pageable.class))).thenReturn(page(post(1, 2)));
+        when(postRepository.findByTitleContainingAndDeletedFalseAndBlindedFalse(eq("더비"), any(Pageable.class))).thenReturn(page(post(1, 2)));
 
         service.list(null, "더비", "popular", 7, false, 0, 20);
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(postRepository).findByTitleContainingAndDeletedFalse(eq("더비"), pageable.capture());
+        verify(postRepository).findByTitleContainingAndDeletedFalseAndBlindedFalse(eq("더비"), pageable.capture());
         assertThat(pageable.getValue().getSort().toString()).startsWith("likeCount: DESC");
         verify(postRepository, never()).findPopular(any(), any(), any());
     }

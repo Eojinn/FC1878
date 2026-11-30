@@ -5,6 +5,7 @@ import Eojinn.FC1878.global.common.PageResponse;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.MemberService;
+import Eojinn.FC1878.member.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,7 +22,12 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final PostLikeRepository likeRepository;
+    private final PostReportRepository reportRepository;
     private final MemberService memberService;
+
+    /** 신고가 이 수만큼 쌓이면 글을 가림 */
+    @Value("${app.community.blind-report-count:5}")
+    private int blindReportCount;
 
     /** 좋아요가 이 수 이상이면 목록에 "인기" 배지 */
     @Value("${app.community.hot-like-count:5}")
@@ -53,11 +59,11 @@ public class PostService {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), limit, order);
         Page<Post> posts;
         if (hasKeyword) {
-            posts = postRepository.findByTitleContainingAndDeletedFalse(keyword.trim(), pageable);
+            posts = postRepository.findByTitleContainingAndDeletedFalseAndBlindedFalse(keyword.trim(), pageable);
         } else if (category != null) {
-            posts = postRepository.findByCategoryAndDeletedFalse(category, pageable);
+            posts = postRepository.findByCategoryAndDeletedFalseAndBlindedFalse(category, pageable);
         } else {
-            posts = postRepository.findByDeletedFalse(pageable);
+            posts = postRepository.findByDeletedFalseAndBlindedFalse(pageable);
         }
         return PageResponse.from(posts.map(this::summary));
     }
@@ -66,11 +72,12 @@ public class PostService {
         return PostSummaryResponse.from(p, hotLikeCount);
     }
 
+    /** 가려진 글은 글쓴이 · 관리자만 볼 수 있음 */
     @Transactional
     public PostDetailResponse read(Long id, Long memberIdOrNull) {
-        Post post = getPost(id);
+        Post post = getVisiblePost(id, memberIdOrNull);
         post.increaseView();
-        return PostDetailResponse.from(post, liked(id, memberIdOrNull));
+        return detail(post, memberIdOrNull);
     }
 
     @Transactional
@@ -83,7 +90,7 @@ public class PostService {
     public PostDetailResponse update(Long memberId, Long id, PostRequest req) {
         Post post = getOwnedPost(memberId, id);
         post.edit(req.category(), req.title(), req.content());
-        return PostDetailResponse.from(post, liked(id, memberId));
+        return detail(post, memberId);
     }
 
     @Transactional
@@ -94,7 +101,7 @@ public class PostService {
     /** 좋아요 (이미 눌렀으면 그대로). 내 글에는 못 누름 */
     @Transactional
     public LikeResponse like(Long memberId, Long postId) {
-        Post post = getPost(postId);
+        Post post = getVisiblePost(postId, memberId);
         if (post.isWrittenBy(memberId)) throw new BusinessException(ErrorCode.CANNOT_LIKE_OWN_POST);
         if (!likeRepository.existsByPostIdAndMemberId(postId, memberId)) {
             likeRepository.save(PostLike.of(post, memberService.getMember(memberId)));
@@ -118,8 +125,44 @@ public class PostService {
         return new LikeResponse(postId, liked, count);
     }
 
-    private boolean liked(Long postId, Long memberIdOrNull) {
-        return memberIdOrNull != null && likeRepository.existsByPostIdAndMemberId(postId, memberIdOrNull);
+    /**
+     * 신고 (한 사람이 한 글에 한 번). 내 글은 신고 못 함, 기타(ETC)는 내용 필수.
+     * 신고가 blind-report-count 건 쌓이면 가려짐 (목록에서 빠지고 글쓴이 · 관리자만 열람)
+     */
+    @Transactional
+    public ReportResponse report(Long memberId, Long postId, ReportRequest req) {
+        Post post = getVisiblePost(postId, memberId);
+        if (post.isWrittenBy(memberId)) throw new BusinessException(ErrorCode.CANNOT_REPORT_OWN_POST);
+        String detail = req.detail() == null ? null : req.detail().strip();
+        if (req.reason() == ReportReason.ETC && (detail == null || detail.isEmpty())) {
+            throw new BusinessException(ErrorCode.REPORT_DETAIL_REQUIRED);
+        }
+        if (reportRepository.existsByPostIdAndMemberId(postId, memberId)) {
+            throw new BusinessException(ErrorCode.ALREADY_REPORTED);
+        }
+        reportRepository.save(PostReport.of(post, memberService.getMember(memberId), req.reason(),
+                detail == null || detail.isEmpty() ? null : detail));
+        postRepository.addReport(postId, blindReportCount);
+        boolean blinded = postRepository.findById(postId).map(Post::isBlinded).orElse(false);
+        return new ReportResponse(postId, true, blinded);
+    }
+
+    private PostDetailResponse detail(Post post, Long memberIdOrNull) {
+        boolean liked = memberIdOrNull != null && likeRepository.existsByPostIdAndMemberId(post.getId(), memberIdOrNull);
+        boolean reported = memberIdOrNull != null && reportRepository.existsByPostIdAndMemberId(post.getId(), memberIdOrNull);
+        return PostDetailResponse.from(post, liked, reported);
+    }
+
+    /** 지워지지 않았고, 가려졌다면 글쓴이 · 관리자만 */
+    private Post getVisiblePost(Long id, Long memberIdOrNull) {
+        Post post = getPost(id);
+        if (post.isBlinded() && !canSeeBlinded(post, memberIdOrNull)) throw new BusinessException(ErrorCode.POST_BLINDED);
+        return post;
+    }
+
+    private boolean canSeeBlinded(Post post, Long memberIdOrNull) {
+        if (memberIdOrNull == null) return false;
+        return post.isWrittenBy(memberIdOrNull) || memberService.getMember(memberIdOrNull).getRole() == Role.ADMIN;
     }
 
     Post getPost(Long id) {

@@ -46,6 +46,15 @@ public class PostController {
         return postService.like(memberId, id);
     }
 
+    @Operation(summary = "신고", description = """
+            사유: SPAM(광고 · 도배) · ABUSE(욕설 · 비하) · ADULT(음란물) · ILLEGAL(불법 정보) · PRIVACY(개인정보 노출) · ETC(기타, detail 필수).
+            한 글에 한 번, 내 글은 불가. 신고가 쌓이면(기본 5건) 글이 가려짐""")
+    @PostMapping("/{id}/report")
+    public ReportResponse report(@AuthenticationPrincipal Long memberId, @PathVariable Long id,
+                                 @Valid @RequestBody ReportRequest req) {
+        return postService.report(memberId, id, req);
+    }
+
     @Operation(summary = "좋아요 취소")
     @DeleteMapping("/{id}/like")
     public LikeResponse unlike(@AuthenticationPrincipal Long memberId, @PathVariable Long id) {

@@ -32,6 +32,10 @@ public enum ErrorCode {
     RATING_PLAYER_NOT_IN_MATCH(HttpStatus.BAD_REQUEST, "이 경기의 두 팀 선수에게만 평점을 매길 수 있어요."),
     SCORE_PICK_MISMATCH(HttpStatus.BAD_REQUEST, "스코어와 승무패 예측이 맞지 않아요. (예: 2:1 이면 홈 승)"),
     CANNOT_LIKE_OWN_POST(HttpStatus.BAD_REQUEST, "내 글에는 좋아요를 누를 수 없어요."),
+    CANNOT_REPORT_OWN_POST(HttpStatus.BAD_REQUEST, "내 글은 신고할 수 없어요."),
+    REPORT_DETAIL_REQUIRED(HttpStatus.BAD_REQUEST, "기타 사유는 내용을 적어 주세요."),
+    ALREADY_REPORTED(HttpStatus.CONFLICT, "이미 신고한 글이에요."),
+    POST_BLINDED(HttpStatus.FORBIDDEN, "신고가 많이 들어와 가려진 글이에요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");
 

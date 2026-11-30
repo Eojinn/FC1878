@@ -78,6 +78,7 @@ app:
     allowed-origins: http://localhost:5173,http://localhost:3000
   community:
     hot-like-count: 5      # 좋아요가 이만큼 모이면 목록에 "인기" 배지
+    blind-report-count: 5  # 신고가 이만큼 쌓이면 글을 가림 (글쓴이 · 관리자만 열람)
   prediction:
     win-point: 10          # 승무패 적중
     exact-bonus: 20        # 정확한 스코어까지 적중하면 추가

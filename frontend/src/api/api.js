@@ -63,6 +63,7 @@ export const api = {
   deletePost: (id) => request(`/posts/${id}`, { method: 'DELETE' }),
   likePost: (id) => request(`/posts/${id}/like`, { method: 'POST' }),
   unlikePost: (id) => request(`/posts/${id}/like`, { method: 'DELETE' }),
+  reportPost: (id, reason, detail) => request(`/posts/${id}/report`, { method: 'POST', body: { reason, detail } }),
   comments: (postId) => request(`/posts/${postId}/comments`),
   createComment: (postId, content) => request(`/posts/${postId}/comments`, { method: 'POST', body: { content } }),
   deleteComment: (id) => request(`/comments/${id}`, { method: 'DELETE' }),

@@ -44,6 +44,13 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private int commentCount;
 
+    /** 신고 수와 가림 여부 (신고가 기준 이상 쌓이면 목록에서 빠지고 글쓴이 · 관리자만 볼 수 있음) */
+    @Column(nullable = false)
+    private int reportCount;
+
+    @Column(nullable = false)
+    private boolean blinded;
+
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;

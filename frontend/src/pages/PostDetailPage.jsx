@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
+import ReportDialog from '../components/ReportDialog';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
@@ -56,6 +57,8 @@ export default function PostDetailPage() {
   const comments = useAsync(() => api.comments(id), [id]);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
+  const [reporting, setReporting] = useState(false);
+  const [reportMsg, setReportMsg] = useState('');
 
   const remove = async () => {
     if (!window.confirm('게시글을 삭제할까요?')) return;
@@ -78,21 +81,43 @@ export default function PostDetailPage() {
       <StateBox loading={loading} error={error}>
         {post && (
           <article className="card post">
+            {post.blinded && (
+              <p className="blind-banner" role="status">
+                신고가 여러 건 쌓여 이 글은 <strong>다른 사람에게 보이지 않아요</strong>. 글쓴이와 관리자만 볼 수 있어요.
+              </p>
+            )}
             <span className="cat">{CATEGORY_LABEL[post.category]}</span>
             <h1 className="h1">{post.title}</h1>
             <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
             <div className="post__body">{post.content}</div>
             <LikeButton post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))} />
-            {user?.id === post.authorId && (
+            {user?.id === post.authorId ? (
               <div className="post__actions">
                 <Link to={`/community/${id}/edit`} className="btn btn--ghost">수정</Link>
                 <button type="button" className="btn btn--ghost" onClick={remove}>삭제</button>
               </div>
+            ) : user && (
+              <div className="post__actions">
+                <button type="button" className="report-btn" disabled={post.reported}
+                        onClick={() => { setReportMsg(''); setReporting(true); }}>
+                  {post.reported ? '신고함' : '신고'}
+                </button>
+              </div>
             )}
+            {reportMsg && <p className="muted small right" role="status">{reportMsg}</p>}
           </article>
         )}
       </StateBox>
+      {reporting && post && (
+        <ReportDialog postId={post.id} onClose={() => setReporting(false)}
+                      onDone={(r) => {
+                        setReporting(false);
+                        setPost((p) => ({ ...p, reported: true }));
+                        setReportMsg(r.blinded ? '신고가 접수됐어요. 신고가 쌓여 이 글은 가려졌어요.' : '신고가 접수됐어요. 고마워요.');
+                      }} />
+      )}
 
+      {post && (
       <section className="card post" aria-label="댓글">
         <h2 className="h3">댓글 {comments.data?.length ?? 0}</h2>
         {comments.data?.map((c) => (
@@ -111,6 +136,7 @@ export default function PostDetailPage() {
         ) : <p className="muted"><Link to="/login">로그인</Link>하면 댓글을 쓸 수 있어요.</p>}
         {msg && <p className="error-text">{msg}</p>}
       </section>
+      )}
     </div>
   );
 }

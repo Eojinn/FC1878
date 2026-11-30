@@ -55,6 +55,17 @@ class CommentCountTest {
     }
 
     @Test
+    @DisplayName("신고로 가려진 글에는 댓글을 쓸 수 없음")
+    void blindedPost() {
+        Post post = withId(Post.create(member(1, "author"), PostCategory.FREE, "제목", "내용"), 100);
+        org.springframework.test.util.ReflectionTestUtils.setField(post, "blinded", true);
+        when(postRepository.findByIdAndDeletedFalse(100L)).thenReturn(Optional.of(post));
+
+        assertThatThrownBy(() -> service.create(2L, 100L, "댓글")).isInstanceOf(BusinessException.class);
+        verify(commentRepository, never()).save(any());
+    }
+
+    @Test
     @DisplayName("남의 댓글은 못 지우고 댓글 수도 그대로")
     void forbidden() {
         Post post = withId(Post.create(member(1, "author"), PostCategory.FREE, "제목", "내용"), 100);

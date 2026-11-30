@@ -26,15 +26,27 @@ public final class PostDtos {
         }
     }
 
-    /** liked: 지금 로그인한 회원이 좋아요를 눌렀는지 (로그인 안 했으면 false) */
+    /**
+     * liked · reported: 지금 로그인한 회원이 좋아요 · 신고를 했는지 (로그인 안 했으면 false)
+     * blinded: 신고가 쌓여 가려진 글 (글쓴이 · 관리자에게만 이 값이 true 로 내려감)
+     */
     public record PostDetailResponse(Long id, String category, String title, String content,
                                      Long authorId, String authorNickname, int viewCount, int likeCount, boolean liked,
-                                     int commentCount, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        public static PostDetailResponse from(Post p, boolean liked) {
+                                     int commentCount, boolean reported, boolean blinded,
+                                     LocalDateTime createdAt, LocalDateTime updatedAt) {
+        public static PostDetailResponse from(Post p, boolean liked, boolean reported) {
             return new PostDetailResponse(p.getId(), p.getCategory().name(), p.getTitle(), p.getContent(),
                     p.getAuthor().getId(), p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), liked,
-                    p.getCommentCount(), p.getCreatedAt(), p.getUpdatedAt());
+                    p.getCommentCount(), reported, p.isBlinded(), p.getCreatedAt(), p.getUpdatedAt());
         }
+    }
+
+    /** 신고: 사유는 필수, 기타(ETC)면 detail 도 필수 */
+    public record ReportRequest(@NotNull ReportReason reason, @Size(max = 300) String detail) {
+    }
+
+    /** blinded: 이번 신고로 글이 가려졌는지 */
+    public record ReportResponse(Long postId, boolean reported, boolean blinded) {
     }
 
     /** 좋아요 누른 뒤 결과 */
