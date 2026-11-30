@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from '../components/Emblem';
 import FixtureBoard from '../components/FixtureBoard';
+import { ScorersMini } from '../components/LeadersTable';
 import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
 import PredictionCard from '../components/PredictionCard';
 import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar';
@@ -83,6 +84,7 @@ export default function HomePage() {
         </section>
         <aside className="col-side stack-lg">
           <StandingsMini league={epl} />
+          <ScorersMini league={epl} />
           <RankingMini />
           <PopularPosts />
         </aside>

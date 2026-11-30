@@ -32,6 +32,7 @@ export const api = {
   // AI 축구 챗봇
   chatStatus: () => request('/chat/status'),
   chat: (messages) => request('/chat', { method: 'POST', body: { messages } }),
+  leaders: (leagueId, type = 'goals', size = 50) => request(`/leagues/${leagueId}/leaders`, { params: { type, size } }),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
 
   // 승부예측 / 랭킹

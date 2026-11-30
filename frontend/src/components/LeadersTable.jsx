@@ -1,0 +1,150 @@
+import { Link } from 'react-router-dom';
+import { api } from '../api/api';
+import { useAsync } from '../hooks/useAsync';
+import Emblem from './Emblem';
+import StateBox from './StateBox';
+
+/* 순위 페이지의 득점 · 도움 순위 (리그별, 상위 50명) */
+
+const META = {
+  goals: { label: '득점', unit: '골', key: 'goals' },
+  assists: { label: '도움', unit: '도움', key: 'assists' },
+};
+
+function seasonLabel(season) {
+  if (!season) return '';
+  return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
+}
+
+/** 경기당 기록 (소수 둘째 자리) */
+function perGame(value, played) {
+  if (!played || value == null) return '-';
+  return (value / played).toFixed(2);
+}
+
+function TeamLink({ team, size = 20 }) {
+  if (!team) return <span className="muted">-</span>;
+  const inner = <><Emblem src={team.logoUrl} name={team.name} size={size} />{team.name}</>;
+  return team.id
+    ? <Link to={`/teams/${team.id}`} className="team-cell team-cell--link">{inner}</Link>
+    : <span className="team-cell">{inner}</span>;
+}
+
+function PlayerName({ row }) {
+  return (
+    <span className="leaders-player">
+      {row.role && <span className={'pos-badge pos-badge--' + row.role}>{row.role}</span>}
+      {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
+      {row.koreanName && <span className="muted small">{row.koreanName}</span>}
+      {row.team && <span className="leaders-player__team muted small">{row.team.name}</span>}
+    </span>
+  );
+}
+
+/** 1 ~ 3위 카드 */
+function Podium({ rows, meta }) {
+  const top = rows.filter((r) => r.rank <= 3).slice(0, 3);
+  if (top.length === 0) return null;
+  return (
+    <div className="leaders-podium">
+      {top.map((r) => (
+        <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}`}>
+          <span className="leaders-podium__rank">{r.rank}위</span>
+          <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />
+          <div className="leaders-podium__who">
+            {r.playerId ? <Link to={`/players/${r.playerId}`} className="leaders-podium__name">{r.name}</Link>
+              : <strong className="leaders-podium__name">{r.name}</strong>}
+            <span className="muted small">{[r.koreanName, r.team?.name].filter(Boolean).join(' · ')}</span>
+          </div>
+          <div className="leaders-podium__value">
+            <strong className="num">{r[meta.key] ?? 0}</strong>
+            <span className="muted small">{meta.unit}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function LeadersTable({ league, type }) {
+  const meta = META[type] ?? META.goals;
+  const { data, loading, error } = useAsync(
+    () => (league ? api.leaders(league.id, type, 50) : Promise.resolve(null)), [league?.id, type]);
+  const rows = data?.rows ?? [];
+  const goals = type !== 'assists';
+
+  return (
+    <section className="card leaders" aria-label={`${league?.name ?? ''} ${meta.label} 순위`}>
+      <StateBox loading={loading} error={error} empty={!rows.length}
+                emptyText={`${meta.label} 기록이 아직 없어요. 서버를 켜고 몇 분 뒤(선수 기록은 3시간마다 갱신)에 다시 확인해 주세요.`}>
+        <div className="leaders__head">
+          <h2 className="h3">{league?.name} {meta.label} 순위</h2>
+          <span className="muted small">{seasonLabel(data?.season)}</span>
+        </div>
+        <Podium rows={rows} meta={meta} />
+        <div className="table-wrap">
+          <table className="table leaders-table">
+            <thead>
+              <tr>
+                <th>#</th><th className="left">선수</th><th className="left col-team">팀</th><th>경기</th>
+                <th className={goals ? 'is-main' : ''}>골</th>
+                <th className={goals ? '' : 'is-main'}>도움</th>
+                {goals && <th className="col-pk" title="골 중 페널티킥 골">PK</th>}
+                <th className="col-pg" title={`경기당 ${meta.label}`}>경기당</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.playerId ?? `${r.name}-${i}`} className={i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : undefined}>
+                  <td className="rank-num">{r.rank}</td>
+                  <td className="left"><PlayerName row={r} /></td>
+                  <td className="left col-team"><TeamLink team={r.team} /></td>
+                  <td>{r.played ?? '-'}</td>
+                  <td className={goals ? 'is-main' : ''}>{r.goals}</td>
+                  <td className={goals ? '' : 'is-main'}>{r.assists ?? '-'}</td>
+                  {goals && <td className="muted col-pk">{r.penalties ?? 0}</td>}
+                  <td className="muted col-pg">{perGame(r[meta.key], r.played)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small leaders__note">
+          같은 기록이면 {goals ? '도움' : '골'}이 많은 선수, 그다음 경기 수가 적은 선수가 위에 있어요.
+          {!goals && ' 도움 순위는 데이터 제공처(football-data.org 무료 플랜)의 득점 순위 100명 안에서 매겨서, 골 없이 도움만 많은 선수는 빠질 수 있어요.'}
+          {' '}기록은 3시간마다 갱신돼요.
+        </p>
+      </StateBox>
+    </section>
+  );
+}
+
+/** 홈 사이드바: 득점 순위 TOP 5 */
+export function ScorersMini({ league }) {
+  const { data, error, loading } = useAsync(
+    () => (league ? api.leaders(league.id, 'goals', 5) : Promise.resolve(null)), [league?.id]);
+  const rows = data?.rows ?? [];
+  return (
+    <section className="card side-card" aria-label="득점 순위">
+      <div className="side-card__head">
+        <h2 className="h3">{league ? `${league.name} 득점` : '득점 순위'}</h2>
+        {league && <Link to={`/standings?league=${league.id}&type=goals`} className="more">전체</Link>}
+      </div>
+      <StateBox loading={loading} error={error} empty={!rows.length} emptyText="득점 기록이 아직 없어요.">
+        <ol className="scorers-mini">
+          {rows.map((r) => (
+            <li key={r.playerId ?? r.name}>
+              <span className="rank-num">{r.rank}</span>
+              <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
+              <span className="scorers-mini__name">
+                {r.playerId ? <Link to={`/players/${r.playerId}`}>{r.name}</Link> : r.name}
+                {r.koreanName && <span className="muted small">{r.koreanName}</span>}
+              </span>
+              <strong className="num">{r.goals}</strong>
+            </li>
+          ))}
+        </ol>
+      </StateBox>
+    </section>
+  );
+}

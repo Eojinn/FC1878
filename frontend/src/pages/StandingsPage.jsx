@@ -2,30 +2,57 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
+import LeadersTable from '../components/LeadersTable';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { zoneOf, zonesOf } from '../utils/zones';
+
+const TABS = [
+  { key: 'teams', label: '팀 순위' },
+  { key: 'goals', label: '득점 순위' },
+  { key: 'assists', label: '도움 순위' },
+];
 
 export default function StandingsPage() {
   const { leagues } = useLeagues();
   const [params, setParams] = useSearchParams();
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
   const league = leagues.find((l) => l.id === leagueId);
-  const { data, loading, error } = useAsync(
-    () => (leagueId ? api.standings(leagueId) : Promise.resolve([])), [leagueId]);
+  const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
+  const go = (next) => {
+    const merged = { league: leagueId, type, ...next };
+    setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null && !(k === 'type' && v === 'teams'))));
+  };
 
   return (
     <div className="stack page-narrow">
       <h1 className="h1">순위</h1>
+      <div className="tb-tabs standings-tabs" role="tablist" aria-label="순위 종류">
+        {TABS.map((t) => (
+          <button key={t.key} type="button" role="tab" aria-selected={type === t.key}
+                  className={'tb-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
+            {t.label}
+          </button>
+        ))}
+      </div>
       <div className="chips">
         {leagues.map((l) => (
           <button key={l.id} type="button" className={'chip chip--emblem' + (l.id === leagueId ? ' is-active' : '')}
-                  onClick={() => setParams({ league: l.id })}>
+                  onClick={() => go({ league: l.id })}>
             <Emblem src={l.logoUrl} name={l.name} size={20} light />{l.name}
           </button>
         ))}
       </div>
+      {type === 'teams' ? <TeamTable league={league} leagueId={leagueId} /> : <LeadersTable league={league} type={type} />}
+    </div>
+  );
+}
+
+function TeamTable({ league, leagueId }) {
+  const { data, loading, error } = useAsync(
+    () => (leagueId ? api.standings(leagueId) : Promise.resolve([])), [leagueId]);
+  return (
       <section className="card table-wrap" aria-label={`${league?.name ?? ''} 순위표`}>
         <StateBox loading={loading} error={error} empty={!data?.length} emptyText="순위 정보가 아직 없어요.">
           <table className="table">
@@ -68,6 +95,5 @@ export default function StandingsPage() {
           )}
         </StateBox>
       </section>
-    </div>
   );
 }

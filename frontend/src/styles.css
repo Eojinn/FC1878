@@ -792,3 +792,47 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .follow-banner .team-picker__current { background: var(--card); }
 @media (max-width: 1000px) { .myteam__grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .myteam { padding: 16px; } .myteam__news li { flex-direction: column; gap: 0; } }
+
+/* ===== 순위: 득점 · 도움 ===== */
+.standings-tabs { grid-template-columns: repeat(3, 1fr); max-width: 420px; }
+.leaders { padding: 0; overflow: hidden; }
+.leaders__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+.leaders__head .h3 { margin: 0; }
+.leaders-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 20px; }
+.leaders-podium__card { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 14px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .03); min-width: 0; }
+.leaders-podium__card.is-rank1 { border-color: #C9A227; background: linear-gradient(135deg, rgba(201, 162, 39, .16), rgba(255, 255, 255, .02)); }
+.leaders-podium__card.is-rank2 { border-color: #9AA3B2; }
+.leaders-podium__card.is-rank3 { border-color: #A8693A; }
+.leaders-podium__rank { position: absolute; top: -9px; left: 12px; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+  background: var(--inverse); color: var(--inverse-text); }
+.is-rank1 .leaders-podium__rank { background: #C9A227; color: #1A0E11; }
+.is-rank2 .leaders-podium__rank { background: #9AA3B2; color: #1A0E11; }
+.is-rank3 .leaders-podium__rank { background: #A8693A; color: #FFFFFF; }
+.leaders-podium__who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.leaders-podium__who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaders-podium__name { color: var(--text); font-weight: 800; font-size: 15px; }
+.leaders-podium__value { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.leaders-podium__value strong { font-size: 30px; }
+.leaders-player { display: inline-flex; align-items: center; gap: 8px; }
+.leaders-player a { color: var(--text); font-weight: 600; }
+.leaders-player__team { display: none; }
+.leaders-table th.is-main { color: var(--accent-ink); font-weight: 700; }
+.leaders-table td.is-main { font-family: var(--font-num); font-weight: 800; font-size: 16px; color: var(--text); }
+.leaders-table tr.is-tie td { border-top-style: dashed; }
+.leaders__note { margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--line); line-height: 1.6; }
+.scorers-mini { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.scorers-mini li { display: grid; grid-template-columns: 28px 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; }
+.scorers-mini__name { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.scorers-mini__name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scorers-mini__name a { color: var(--text); }
+@media (max-width: 720px) {
+  .leaders-podium { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .leaders-table .col-team, .leaders-table .col-pk, .leaders-table .col-pg { display: none; }
+  .leaders-table th, .leaders-table td { padding: 10px 8px; }
+  .leaders-player { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; white-space: normal; }
+  .leaders-player .pos-badge { grid-row: span 3; }
+  .leaders-player__team { display: block !important; }
+  .leaders-player > :not(.pos-badge) { line-height: 1.35; }
+  .standings-tabs { max-width: none; }
+}
