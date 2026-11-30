@@ -95,4 +95,10 @@ public class AuthController {
                                        @Valid @RequestBody FavoriteTeamRequest req) {
         return memberService.changeFavoriteTeam(memberId, req.teamId());
     }
+
+    /** 내 팀 팔로우 해제 */
+    @DeleteMapping("/api/members/me/favorite-team")
+    public MemberResponse clearFavoriteTeam(@AuthenticationPrincipal Long memberId) {
+        return memberService.clearFavoriteTeam(memberId);
+    }
 }

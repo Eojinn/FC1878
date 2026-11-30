@@ -12,6 +12,7 @@ import Eojinn.FC1878.football.dto.FootballDtos.TeamResponse;
 import Eojinn.FC1878.football.repository.FixtureRepository;
 import Eojinn.FC1878.football.repository.StandingRepository;
 import Eojinn.FC1878.football.repository.TeamRepository;
+import Eojinn.FC1878.football.service.TeamKoreanNames;
 import Eojinn.FC1878.global.common.TimeUtil;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
@@ -80,7 +81,8 @@ public class ProfileService {
 
         return new TeamProfileResponse(TeamResponse.from(team),
                 Objects.equals(team.getDisplayName(), team.getName()) ? null : team.getName(),
-                info, standings, recent, upcoming, squad, season);
+                info, standings, recent, upcoming, squad, season,
+                TeamKoreanNames.primaryKorean(team.getSearchNames()));
     }
 
     private List<SquadMember> squad(Long teamId, TeamDetail detail, Integer season) {

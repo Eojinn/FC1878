@@ -108,4 +108,11 @@ public class MemberService {
         member.changeFavoriteTeam(team);
         return toResponse(member);
     }
+
+    @Transactional
+    public MemberResponse clearFavoriteTeam(Long memberId) {
+        Member member = getMember(memberId);
+        member.changeFavoriteTeam(null);
+        return toResponse(member);
+    }
 }

@@ -31,6 +31,7 @@
 
 | 기능 | 내용 |
 |---|---|
+| **내 팀 맞춤 홈** | 로그인하고 좋아하는 팀을 고르면 홈 맨 위에 내 팀 영역: 다음 경기(D-day · 홈/원정 · 진행 중이면 LIVE 스코어 · 승부예측 바로가기), 최근 결과(승무패 · 스코어), 리그 순위(내 팀 위아래 두 팀씩 · 챔스권 같은 구역 표시, 챔스 순위도 함께), 최근 5경기, 팀 뉴스 3개. 홈에서 바로 팀 바꾸기 · 팔로우 해제(한글 · 별명 검색) |
 | **경기일정 · 실시간 스코어** | 날짜 · 리그 · 팀별 일정, 진행 중인 경기는 WebSocket으로 스코어 갱신, 팀 이름 아래 최근 5경기 승무패 |
 | **순위** | 프리미어리그 · 라리가 · 세리에A · 분데스리가 · 리그1 · 챔피언스리그 순위표와 최근 5경기, 챔스권 · 유로파 · 컨퍼런스 · 강등권 색 표시와 범례 (구역 설정은 `frontend/src/utils/zones.js`) |
 | **승부예측 · 랭킹** | 홈 / 무 / 원정 예측, 경기 종료 후 자동 정산(적중 시 +10P), 포인트 랭킹 |
@@ -262,7 +263,7 @@ frontend/dist/
 | 로그인 자동 연장 / 로그아웃 | POST | `/api/auth/refresh`, `/api/auth/logout` (리프레시 토큰은 HttpOnly 쿠키) | - |
 | 소셜 로그인 (구글·카카오·애플) | GET | `/oauth2/authorization/{google\|kakao\|apple}` → 끝나면 프론트 `/oauth/callback` | - |
 | 사용 가능한 소셜 로그인 목록 | GET | `/api/auth/providers` | - |
-| 내 정보 / 좋아하는 팀 팔로우 | GET / PUT | `/api/members/me`, `/api/members/me/favorite-team` | ✅ |
+| 내 정보 / 좋아하는 팀 팔로우 · 해제 | GET / PUT / DELETE | `/api/members/me`, `/api/members/me/favorite-team` | ✅ |
 | 닉네임 · 비밀번호 변경 | PATCH | `/api/members/me/nickname`, `/api/members/me/password` | ✅ |
 | 회원 탈퇴 (비밀번호 확인) | POST | `/api/members/me/withdraw` | ✅ |
 | 리그 목록 | GET | `/api/leagues` | - |
@@ -402,6 +403,8 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] 키 유출 방지 (커밋 전 검사 · GitHub Actions gitleaks)
 - [x] 최근 5경기 승무패 (경기일정 · 순위 · 경기 상세)
 - [x] 축구 사전 (용어 · 더비 유래)
+- [x] 상대 전적 (최근 맞대결 10경기)
+- [x] 좋아하는 팀 맞춤 홈
 - [ ] 비밀번호 재설정 (이메일) · 이메일 인증
 - [ ] 관리자 기능 (해외파 · 이적 · 게시글 관리)
 - [ ] 전술판 공유 링크 · 저장 목록 (로그인 사용자)

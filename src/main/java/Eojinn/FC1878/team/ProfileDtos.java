@@ -14,10 +14,14 @@ public final class ProfileDtos {
 
     /* ===== 팀 페이지 ===== */
 
-    /** info 는 API 키가 없거나 불러오기 실패면 null. statSeason: 선수 기록 시즌 (2026 = 2026-27) */
+    /**
+     * info 는 API 키가 없거나 불러오기 실패면 null. statSeason: 선수 기록 시즌 (2026 = 2026-27)
+     * koreanName: 대표 한글 이름 (예: "토트넘 홋스퍼"), 모르는 팀이면 null — 홈 화면 내 팀 뉴스 검색에 사용
+     */
     public record TeamProfileResponse(TeamResponse team, String englishName, TeamInfo info,
                                       List<TeamStanding> standings, List<FixtureResponse> recent,
-                                      List<FixtureResponse> upcoming, List<SquadMember> squad, Integer statSeason) {
+                                      List<FixtureResponse> upcoming, List<SquadMember> squad, Integer statSeason,
+                                      String koreanName) {
     }
 
     public record TeamInfo(String venue, Integer founded, String coach, String coachNationality, String clubColors,

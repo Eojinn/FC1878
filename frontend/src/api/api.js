@@ -9,6 +9,7 @@ export const api = {
   me: () => request('/members/me'),
   myRank: () => request('/members/me/rank'),
   setFavoriteTeam: (teamId) => request('/members/me/favorite-team', { method: 'PUT', body: { teamId } }),
+  clearFavoriteTeam: () => request('/members/me/favorite-team', { method: 'DELETE' }),
   changeNickname: (nickname) => request('/members/me/nickname', { method: 'PATCH', body: { nickname } }),
   changePassword: (currentPassword, newPassword) =>
     request('/members/me/password', { method: 'PATCH', body: { currentPassword, newPassword } }),

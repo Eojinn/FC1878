@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from '../components/Emblem';
 import FixtureBoard from '../components/FixtureBoard';
+import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
 import PredictionCard from '../components/PredictionCard';
 import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar';
 import { useAsync } from '../hooks/useAsync';
@@ -26,27 +27,24 @@ function PopularLeagues({ leagues }) {
   );
 }
 
+/** 내 팀이 없을 때만 보임 (내 팀이 있으면 홈 맨 위 "내 팀" 영역이 대신함) */
 function FollowBanner() {
   const { user } = useAuth();
-  if (user?.favoriteTeamId) {
+  if (user?.favoriteTeamId) return null;
+  if (user) {
     return (
       <section className="follow-banner">
-        <div className="follow-banner__team">
-          <Emblem src={user.favoriteTeamLogo} name={user.favoriteTeamName} size={48} />
-          <div>
-            <p className="follow-banner__sub">내 팀</p>
-            <h2 className="h3">{user.favoriteTeamName}</h2>
-          </div>
-        </div>
-        <Link to={`/fixtures?team=${user.favoriteTeamId}`} className="btn btn--light">내 팀 경기 보기</Link>
+        <h2 className="h3">좋아하는 팀을 골라 주세요</h2>
+        <p>팀을 고르면 홈 맨 위에 다음 경기, 최근 결과, 순위, 팀 소식이 나와요.</p>
+        <FavoriteTeamPicker label="팀 검색해서 고르기" />
       </section>
     );
   }
   return (
     <section className="follow-banner">
       <h2 className="h3">좋아하는 팀을 팔로우하세요</h2>
-      <p>로그인하면 내 팀 경기 일정과 승부예측 결과를 홈에서 바로 볼 수 있어요.</p>
-      <Link to={user ? '/me' : '/login'} className="btn btn--light">{user ? '팀 선택하기' : '로그인하고 팀 선택'}</Link>
+      <p>로그인하고 팀을 고르면 다음 경기, 최근 결과, 순위, 팀 소식을 홈에서 바로 볼 수 있어요.</p>
+      <Link to="/login" className="btn btn--light">로그인하고 팀 선택</Link>
     </section>
   );
 }
@@ -54,10 +52,12 @@ function FollowBanner() {
 export default function HomePage() {
   const { leagues } = useLeagues();
   const { data: featured, loading } = useAsync(() => api.featured(), []);
+  const { user } = useAuth();
   const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
 
   return (
     <div className="stack-lg">
+      {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
       <div className="row">
         <div className="col-main">
           {featured ? <PredictionCard fixture={featured} /> : (
