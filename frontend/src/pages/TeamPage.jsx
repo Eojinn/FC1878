@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
+import TaggedPosts from '../components/TaggedPosts';
 import FormDots from '../components/FormDots';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -124,6 +125,7 @@ export default function TeamPage() {
 
                 <MatchList title="최근 경기" fixtures={data.recent} teamId={teamId} empty="최근 경기 기록이 없어요." />
                 <MatchList title="다음 경기" fixtures={data.upcoming} teamId={teamId} empty="예정된 경기가 없어요." />
+                <TaggedPosts type="TEAM" id={t.id} name={t.name} />
               </div>
 
               <div className="stack">

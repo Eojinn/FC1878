@@ -1150,3 +1150,31 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .lightbox__nav--next { right: 16px; }
 .lightbox__count { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #FFFFFF; font-family: var(--font-num); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .image-picker__spinner { animation-duration: 2s; } }
+
+/* ===== 팀 · 선수 태그 ===== */
+.tag-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; }
+.tag-chip__kind { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--info-soft); color: var(--info); }
+.tag-chip--player .tag-chip__kind { background: var(--ok-soft); color: var(--ok); }
+.tag-chip button { border: 0; background: none; color: var(--sub); padding: 0 0 0 2px; font-size: 12px; }
+.tag-chip button:hover { color: var(--text); }
+.tag-chip.is-link:hover { border-color: var(--info); opacity: 1; }
+.post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.post-row__tags { display: inline-flex; gap: 6px; margin-left: 8px; }
+.post-row__tag { color: var(--info); }
+.tag-picker { display: flex; flex-direction: column; gap: 8px; }
+.tag-picker__head { font-size: 14px; font-weight: 500; }
+.tag-picker__chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag-picker__search { position: relative; }
+.tag-picker__search input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.tag-picker__search input:disabled { opacity: .6; }
+.tag-picker__list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px;
+  max-height: 300px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+.tag-picker__item { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.tag-picker__item.is-active { background: var(--card-hover); }
+.tag-picker__item.is-added { opacity: .5; cursor: default; }
+.tag-picker__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-picker__empty { padding: 10px; }
+.tag-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.tag-filter .link-btn { margin-left: auto; }
+.tagged-posts .side-card__head .row-gap { gap: 14px; }

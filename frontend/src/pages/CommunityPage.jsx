@@ -21,13 +21,19 @@ export default function CommunityPage() {
   const sort = params.get('sort') || 'latest';
   const days = params.has('days') ? Number(params.get('days')) : 7;
   const page = Number(params.get('page') || 0);
+  // 팀 · 선수 태그로 거르기 (?teamId=2&tagName=토트넘)
+  const teamId = params.get('teamId');
+  const playerId = params.get('playerId');
+  const tagName = params.get('tagName');
+  const tagFilter = teamId || playerId;
 
   const [input, setInput] = useState(keyword);
   useEffect(() => setInput(keyword), [keyword]);
 
   const { data, loading, error } = useAsync(
-    () => api.posts({ category, keyword, sort, days: sort === 'popular' ? days : undefined, page, size: 20 }),
-    [category, keyword, sort, days, page]);
+    () => api.posts(tagFilter ? { teamId, playerId, page, size: 20 }
+      : { category, keyword, sort, days: sort === 'popular' ? days : undefined, page, size: 20 }),
+    [category, keyword, sort, days, page, teamId, playerId]);
 
   const update = (next) => {
     const merged = { category, keyword, sort, days, page: 0, ...next };
@@ -54,23 +60,37 @@ export default function CommunityPage() {
       {keyword && (
         <p className="muted">‘{keyword}’ 검색 결과 · <button type="button" className="link-btn" onClick={() => update({ keyword: '' })}>검색 지우기</button></p>
       )}
-      <div className="chips">
-        <button type="button" className={'chip' + (!category ? ' is-active' : '')} onClick={() => update({ category: '' })}>전체</button>
-        {Object.entries(CATEGORY_LABEL).map(([k, v]) => (
-          <button key={k} type="button" className={'chip' + (category === k ? ' is-active' : '')} onClick={() => update({ category: k })}>{v}</button>
-        ))}
-        <span className="grow" />
-        <button type="button" className={'chip' + (sort === 'latest' ? ' is-active' : '')} onClick={() => update({ sort: 'latest' })}>최신순</button>
-        <button type="button" className={'chip' + (sort === 'popular' ? ' is-active' : '')} onClick={() => update({ sort: 'popular' })}>인기순</button>
-      </div>
-      {popular && (
-        <div className="period-chips" role="group" aria-label="인기글 기간">
-          {PERIODS.map((x) => (
-            <button key={x.days} type="button" className={'chip chip--sm' + (days === x.days ? ' is-active' : '')}
-                    aria-pressed={days === x.days} onClick={() => update({ days: x.days })}>{x.label}</button>
-          ))}
-          <span className="muted small">좋아요 · 댓글 · 조회수로 매긴 순위예요</span>
+      {tagFilter ? (
+        <div className="tag-filter">
+          <span className={'tag-chip tag-chip--' + (teamId ? 'team' : 'player')}>
+            <span className="tag-chip__kind">{teamId ? '팀' : '선수'}</span>{tagName || '태그'}
+          </span>
+          <span className="muted small">을(를) 태그한 글</span>
+          <Link to={teamId ? `/teams/${teamId}` : `/players/${playerId}`} className="more">{teamId ? '팀' : '선수'} 페이지</Link>
+          <button type="button" className="link-btn" onClick={() => setParams({})}>전체 글 보기</button>
         </div>
+      ) : (
+      <>
+        <div className="chips">
+          <button type="button" className={'chip' + (!category ? ' is-active' : '')} onClick={() => update({ category: '' })}>전체</button>
+          {Object.entries(CATEGORY_LABEL).map(([k, v]) => (
+            <button key={k} type="button" className={'chip' + (category === k ? ' is-active' : '')} onClick={() => update({ category: k })}>{v}</button>
+          ))}
+          <span className="grow" />
+          <button type="button" className={'chip' + (sort === 'latest' ? ' is-active' : '')} onClick={() => update({ sort: 'latest' })}>최신순</button>
+          <button type="button" className={'chip' + (sort === 'popular' ? ' is-active' : '')} onClick={() => update({ sort: 'popular' })}>인기순</button>
+        </div>
+        {popular && (
+          <div className="period-chips" role="group" aria-label="인기글 기간">
+            {PERIODS.map((x) => (
+              <button key={x.days} type="button" className={'chip chip--sm' + (days === x.days ? ' is-active' : '')}
+                      aria-pressed={days === x.days} onClick={() => update({ days: x.days })}>{x.label}</button>
+            ))}
+            <span className="muted small">좋아요 · 댓글 · 조회수로 매긴 순위예요</span>
+          </div>
+        )}
+
+      </>
       )}
 
       <section className="card side-card--flush">

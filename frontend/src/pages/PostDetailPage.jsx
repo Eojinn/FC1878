@@ -90,6 +90,15 @@ export default function PostDetailPage() {
             <span className="cat">{CATEGORY_LABEL[post.category]}</span>
             <h1 className="h1">{post.title}</h1>
             <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
+            {post.tags?.length > 0 && (
+              <div className="post-tags" aria-label="태그">
+                {post.tags.map((t) => (
+                  <Link key={`${t.type}-${t.id}`} to={t.link} className={'tag-chip tag-chip--' + t.type.toLowerCase() + ' is-link'}>
+                    <span className="tag-chip__kind">{t.type === 'TEAM' ? '팀' : '선수'}</span>{t.name}
+                  </Link>
+                ))}
+              </div>
+            )}
             <div className="post__body">{post.content}</div>
             <ImageGallery images={post.images} />
             <LikeButton post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))} />

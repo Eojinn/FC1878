@@ -22,15 +22,21 @@ public class PostController {
 
     @Operation(summary = "게시글 목록", description = """
             sort=latest(최신순) | popular(인기순: 최근 days 일 동안 쓴 글을 좋아요 x3 + 댓글 x2 + 조회수 x0.1 점수 순, days=0 이면 전체 기간).
-            fallback=true 면 그 기간에 글이 없을 때 전체 기간 인기글을 대신 보여 줌.""")
+            fallback=true 면 그 기간에 글이 없을 때 전체 기간 인기글을 대신 보여 줌.
+            teamId · playerId 를 주면 그 팀 · 선수를 태그한 글만 최신순으로.""")
     @GetMapping
     public PageResponse<PostSummaryResponse> list(@RequestParam(required = false) PostCategory category,
                                                   @RequestParam(required = false) String keyword,
                                                   @RequestParam(defaultValue = "latest") String sort,
                                                   @RequestParam(defaultValue = "7") int days,
                                                   @RequestParam(defaultValue = "false") boolean fallback,
+                                                  @RequestParam(required = false) Long teamId,
+                                                  @RequestParam(required = false) Long playerId,
                                                   @RequestParam(defaultValue = "0") int page,
                                                   @RequestParam(defaultValue = "20") int size) {
+        // teamId · playerId 가 있으면 그 팀 · 선수를 태그한 글만 (최신순)
+        if (teamId != null) return postService.listByTag(TagType.TEAM, teamId, page, size);
+        if (playerId != null) return postService.listByTag(TagType.PLAYER, playerId, page, size);
         return postService.list(category, keyword, sort, days, fallback, page, size);
     }
 

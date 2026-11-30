@@ -39,6 +39,8 @@ public enum ErrorCode {
     INVALID_IMAGE(HttpStatus.BAD_REQUEST, "JPG · PNG · GIF · WEBP 이미지만 올릴 수 있어요."),
     IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "이미지는 한 장에 5MB 까지 올릴 수 있어요."),
     TOO_MANY_IMAGES(HttpStatus.BAD_REQUEST, "이미지는 5장까지 올릴 수 있어요."),
+    TOO_MANY_TAGS(HttpStatus.BAD_REQUEST, "태그는 5개까지 달 수 있어요."),
+    TAG_NOT_FOUND(HttpStatus.BAD_REQUEST, "태그한 팀이나 선수를 찾을 수 없어요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");
 

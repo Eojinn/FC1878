@@ -59,6 +59,15 @@ public class Post extends BaseTimeEntity {
     @OrderBy("sortOrder asc")
     private List<PostImage> images = new ArrayList<>();
 
+    /** 팀 · 선수 태그 (순서대로, 최대 5개) */
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sortOrder asc")
+    private List<PostTag> tags = new ArrayList<>();
+
+    /** 태그 값 (서비스에서 팀 · 선수가 있는지 확인한 뒤 넘김) */
+    public record TagValue(TagType type, Long refId, String name) {
+    }
+
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;
@@ -83,6 +92,15 @@ public class Post extends BaseTimeEntity {
     public void replaceImages(List<String> urls) {
         this.images.clear();
         for (int i = 0; i < urls.size(); i++) this.images.add(PostImage.of(this, urls.get(i), i));
+    }
+
+    /** 태그를 통째로 바꾸기 */
+    public void replaceTags(List<TagValue> values) {
+        this.tags.clear();
+        for (int i = 0; i < values.size(); i++) {
+            TagValue v = values.get(i);
+            this.tags.add(PostTag.of(this, v.type(), v.refId(), v.name(), i));
+        }
     }
 
     public List<String> imageUrls() {

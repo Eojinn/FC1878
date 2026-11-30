@@ -35,6 +35,7 @@ class PostLikeServiceTest {
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
     @Mock ImageStorage imageStorage;
+    @Mock PostTagResolver tagResolver;
 
     PostService service;
     Member author;
@@ -43,7 +44,7 @@ class PostLikeServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, tagResolver);
         author = member(1, "author");
         fan = member(2, "fan");
         post = withId(Post.create(author, PostCategory.FREE, "제목", "내용"), 100);

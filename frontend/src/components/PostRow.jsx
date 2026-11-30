@@ -22,6 +22,12 @@ export default function PostRow({ p, rank }) {
         {p.authorNickname} · 조회 {num(p.viewCount)}
         {p.likeCount > 0 && <> · <span className="like-count">♥ {num(p.likeCount)}</span></>}
         {' · '}{relativeTime(p.createdAt)}
+        {p.tags?.length > 0 && (
+          <span className="post-row__tags">
+            {p.tags.slice(0, 2).map((t) => <span key={`${t.type}-${t.id}`} className="post-row__tag">#{t.name}</span>)}
+            {p.tags.length > 2 && <span className="muted">+{p.tags.length - 2}</span>}
+          </span>
+        )}
       </span>
     </Link>
   );

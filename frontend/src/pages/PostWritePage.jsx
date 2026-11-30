@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import ImagePicker from '../components/ImagePicker';
+import TagPicker from '../components/TagPicker';
 import { CATEGORY_LABEL } from '../utils/format';
 
 export default function PostWritePage() {
   const { id } = useParams();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ category: 'FREE', title: '', content: '', imageUrls: [] });
+  const [params] = useSearchParams();
+  // 팀 · 선수 페이지의 "이야기 쓰기"로 오면 그 태그를 미리 달아 둠 (?tagType=TEAM&tagId=2&tagName=토트넘)
+  const preset = !id && params.get('tagType') && params.get('tagId')
+    ? [{ type: params.get('tagType'), id: Number(params.get('tagId')), name: params.get('tagName') || '태그' }] : [];
+  const [form, setForm] = useState({ category: 'FREE', title: '', content: '', imageUrls: [], tags: preset });
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content, imageUrls: p.images || [] }));
+    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content, imageUrls: p.images || [], tags: (p.tags || []).map((t) => ({ type: t.type, id: t.id, name: t.name })) }));
   }, [id]);
 
   if (!loading && !user) return <Navigate to="/login" state={{ from: '/community/write' }} replace />;
@@ -22,8 +27,9 @@ export default function PostWritePage() {
     e.preventDefault();
     setError('');
     try {
-      if (id) { await api.updatePost(id, form); navigate(`/community/${id}`); }
-      else { const { id: newId } = await api.createPost(form); navigate(`/community/${newId}`); }
+      const body = { ...form, tags: form.tags.map(({ type, id: tagId }) => ({ type, id: tagId })) };
+      if (id) { await api.updatePost(id, body); navigate(`/community/${id}`); }
+      else { const { id: newId } = await api.createPost(body); navigate(`/community/${newId}`); }
     } catch (err) {
       setError(Object.values(err.body?.fieldErrors || {})[0] || err.message);
     }
@@ -48,6 +54,7 @@ export default function PostWritePage() {
         <span>내용</span>
         <textarea required rows={12} value={form.content} onChange={set('content')} />
       </label>
+      <TagPicker tags={form.tags} onChange={(tags) => setForm((f) => ({ ...f, tags }))} />
       <ImagePicker urls={form.imageUrls} onChange={(imageUrls) => setForm((f) => ({ ...f, imageUrls }))} />
       {error && <p className="error-text">{error}</p>}
       <button type="submit" className="btn btn--primary btn--block">{id ? '수정하기' : '등록하기'}</button>

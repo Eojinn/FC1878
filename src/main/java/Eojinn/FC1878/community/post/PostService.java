@@ -27,6 +27,7 @@ public class PostService {
     private final PostReportRepository reportRepository;
     private final MemberService memberService;
     private final ImageStorage imageStorage;
+    private final PostTagResolver tagResolver;
 
     static final int MAX_IMAGES = 5;
 
@@ -43,6 +44,14 @@ public class PostService {
      * sort=popular: 최근 days 일(0 이면 전체 기간) 글을 인기 점수(좋아요 x3 + 댓글 x2 + 조회수 x0.1) 순으로.
      * fallback=true 면 그 기간에 글이 하나도 없을 때 전체 기간으로 다시 찾음 (홈 사이드바처럼 비어 있으면 어색한 곳).
      */
+    /** 이 팀 · 선수를 태그한 글 (팀 · 선수 페이지의 "커뮤니티 이야기", 커뮤니티 태그 필터) */
+    @Transactional(readOnly = true)
+    public PageResponse<PostSummaryResponse> listByTag(TagType type, Long refId, int page, int size) {
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.max(1, Math.min(size, 50)),
+                Sort.by(Sort.Direction.DESC, "id"));
+        return PageResponse.from(postRepository.findByTag(type, refId, pageable).map(this::summary));
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<PostSummaryResponse> list(PostCategory category, String keyword, String sort, int days,
                                                   boolean fallback, int page, int size) {
@@ -89,6 +98,7 @@ public class PostService {
     public Long create(Long memberId, PostRequest req) {
         Post post = Post.create(memberService.getMember(memberId), req.category(), req.title(), req.content());
         post.replaceImages(checkedImages(req.imageUrls()));
+        post.replaceTags(tagResolver.resolve(req.tags()));
         return postRepository.save(post).getId();
     }
 
@@ -97,6 +107,7 @@ public class PostService {
         Post post = getOwnedPost(memberId, id);
         post.edit(req.category(), req.title(), req.content());
         post.replaceImages(checkedImages(req.imageUrls()));
+        post.replaceTags(tagResolver.resolve(req.tags()));
         return detail(post, memberId);
     }
 

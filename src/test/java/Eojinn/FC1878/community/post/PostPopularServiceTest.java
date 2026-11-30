@@ -37,12 +37,13 @@ class PostPopularServiceTest {
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
     @Mock ImageStorage imageStorage;
+    @Mock PostTagResolver tagResolver;
 
     PostService service;
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, tagResolver);
         ReflectionTestUtils.setField(service, "hotLikeCount", 5);
     }
 

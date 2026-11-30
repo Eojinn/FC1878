@@ -47,6 +47,17 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findPopular(@Param("from") java.time.LocalDateTime from, @Param("category") PostCategory category,
                            Pageable pageable);
 
+    /** 이 팀 · 선수를 태그한 글 (최신순) */
+    @Query(value = """
+            select p from Post p join fetch p.author
+             where p.deleted = false and p.blinded = false
+               and exists (select 1 from PostTag t where t.post = p and t.type = :type and t.refId = :refId)""",
+            countQuery = """
+            select count(p) from Post p
+             where p.deleted = false and p.blinded = false
+               and exists (select 1 from PostTag t where t.post = p and t.type = :type and t.refId = :refId)""")
+    Page<Post> findByTag(@Param("type") TagType type, @Param("refId") Long refId, Pageable pageable);
+
     /**
      * 신고 수 +1 하고, 기준(threshold) 이상이면 가림.
      * MySQL 은 SET 을 왼쪽부터 차례로 적용해서(앞에서 바꾼 값을 뒤에서 봄) blinded 를 먼저, 바뀌기 전 신고 수 + 1 로 판단

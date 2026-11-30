@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { positionNumber } from '../utils/positionNumber';
 import { api } from '../api/api';
 import CareerSection from '../components/CareerSection';
+import TaggedPosts from '../components/TaggedPosts';
 import Emblem from '../components/Emblem';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -85,6 +86,8 @@ export default function PlayerPage() {
             </section>
 
             <CareerSection data={career.data} loading={career.loading} error={career.error} />
+
+            <TaggedPosts type="PLAYER" id={p.id} name={p.koreanName || p.name} />
 
             {p.transfers.length > 0 && (
               <section className="card player-stats" aria-label="최근 이적">

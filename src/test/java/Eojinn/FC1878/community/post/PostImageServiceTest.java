@@ -37,6 +37,7 @@ class PostImageServiceTest {
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
     @Mock ImageStorage imageStorage;
+    @Mock PostTagResolver tagResolver;
 
     PostService service;
     Member author;
@@ -47,7 +48,7 @@ class PostImageServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, tagResolver);
         author = member(1, "author");
         when(memberService.getMember(1L)).thenReturn(author);
         when(imageStorage.isStored(anyString())).thenReturn(true);
@@ -63,7 +64,7 @@ class PostImageServiceTest {
     @Test
     @DisplayName("이미지 주소를 순서대로 저장 (중복은 한 번만)")
     void create() {
-        service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", List.of(img(2), img(1), img(2))));
+        service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", List.of(img(2), img(1), img(2)), null));
 
         Post p = created();
         assertThat(p.imageUrls()).containsExactly(img(2), img(1));
@@ -73,7 +74,7 @@ class PostImageServiceTest {
     @Test
     @DisplayName("이미지 없이도 글쓰기 가능 (null · 빈 목록)")
     void noImages() {
-        service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", null));
+        service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", null, null));
         assertThat(created().imageUrls()).isEmpty();
     }
 
@@ -82,7 +83,7 @@ class PostImageServiceTest {
     void foreignImage() {
         when(imageStorage.isStored("https://evil.example.com/x.png")).thenReturn(false);
         assertThatThrownBy(() -> service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용",
-                List.of("https://evil.example.com/x.png"))))
+                List.of("https://evil.example.com/x.png"), null)))
                 .isInstanceOf(BusinessException.class).extracting("errorCode").isEqualTo(ErrorCode.INVALID_IMAGE);
         verify(postRepository, never()).save(any());
     }
@@ -91,7 +92,7 @@ class PostImageServiceTest {
     @DisplayName("6장 이상이면 거절")
     void tooMany() {
         List<String> six = List.of(img(1), img(2), img(3), img(4), img(5), img(6));
-        assertThatThrownBy(() -> service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", six)))
+        assertThatThrownBy(() -> service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", six, null)))
                 .isInstanceOf(BusinessException.class).extracting("errorCode").isEqualTo(ErrorCode.TOO_MANY_IMAGES);
     }
 
@@ -102,7 +103,7 @@ class PostImageServiceTest {
         post.replaceImages(List.of(img(1), img(2)));
         when(postRepository.findByIdAndDeletedFalse(100L)).thenReturn(Optional.of(post));
 
-        var r = service.update(1L, 100L, new PostRequest(PostCategory.FREE, "새 제목", "새 내용", List.of(img(3))));
+        var r = service.update(1L, 100L, new PostRequest(PostCategory.FREE, "새 제목", "새 내용", List.of(img(3)), null));
 
         assertThat(r.images()).containsExactly(img(3));
         assertThat(post.getImages()).singleElement().extracting(PostImage::getSortOrder).isEqualTo(0);
