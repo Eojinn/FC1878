@@ -1,5 +1,6 @@
 package Eojinn.FC1878.community.post;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.community.post.PostDtos.*;
 import Eojinn.FC1878.global.common.PageResponse;
 import jakarta.validation.Valid;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "커뮤니티 · 게시글")
 @RestController
 @RequestMapping("/api/posts")
 @RequiredArgsConstructor

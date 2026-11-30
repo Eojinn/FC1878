@@ -1,5 +1,6 @@
 package Eojinn.FC1878.player;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.player.LeaderService.LeadersResponse;
 import Eojinn.FC1878.player.LeaderService.Type;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 득점 · 도움 순위: GET /api/leagues/{id}/leaders?type=goals|assists&size=50&season=2026
  * (GET /api/leagues/** 는 로그인 없이 열려 있음)
  */
+@Tag(name = "득점 · 도움 순위")
 @RestController
 @RequiredArgsConstructor
 public class LeaderController {

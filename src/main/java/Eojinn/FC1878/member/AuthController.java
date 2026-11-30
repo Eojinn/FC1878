@@ -1,5 +1,6 @@
 package Eojinn.FC1878.member;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.member.MemberDtos.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "회원", description = "가입 · 로그인 · 토큰 갱신 · 내 정보")
 @RestController
 @RequiredArgsConstructor
 public class AuthController {

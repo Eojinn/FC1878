@@ -1,5 +1,6 @@
 package Eojinn.FC1878.career;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.career.CareerDtos.CareerResponse;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
@@ -20,6 +21,7 @@ import java.util.Locale;
  * - GET /api/players/{id}/career          : DB에 있는 선수 (영문 이름 + 생년월일로 정확히 찾음)
  * - GET /api/career?name=손흥민&lang=ko&korea=true : 해외파·이적시장처럼 DB에 없는 선수
  */
+@Tag(name = "커리어", description = "선수 커리어 (Wikidata)")
 @RestController
 @RequiredArgsConstructor
 public class CareerController {

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.community.comment;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.community.comment.CommentService.CommentResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Tag(name = "커뮤니티 · 댓글")
 @RestController
 @RequiredArgsConstructor
 public class CommentController {

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.ranking;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.global.common.TimeUtil;
 import Eojinn.FC1878.ranking.RankingService.Period;
 import Eojinn.FC1878.ranking.RankingService.RankingEntry;
@@ -18,6 +19,7 @@ import java.util.Map;
  * 포인트 랭킹: GET /api/rankings?period=all|week|month&size=50
  * 내 순위:    GET /api/members/me/rank?period=all|week|month → { rank, point, from }
  */
+@Tag(name = "랭킹", description = "누적 · 주간 · 월간 포인트 랭킹 (Redis)")
 @RestController
 @RequiredArgsConstructor
 public class RankingController {

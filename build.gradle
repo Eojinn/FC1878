@@ -28,6 +28,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	implementation 'org.flywaydb:flyway-mysql'
+	// API 문서: /swagger-ui.html (Spring Boot 4.1 → springdoc 3.1.x ~ 3.2.x)
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
@@ -55,6 +57,11 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// 콘솔에 테스트 결과 표시 (실패하면 원인까지)
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat 'full'
+	}
 }
 
 // 축구 사전 데이터는 프론트엔드의 dictionary.json 하나만 고치면 되게:

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.overseas;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.overseas.OverseasDtos.OverseasResponse;
 import Eojinn.FC1878.overseas.OverseasDtos.PlayerResponse;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /** 해외파 목록: GET /api/overseas */
+@Tag(name = "해외파")
 @RestController
 @RequestMapping("/api/overseas")
 @RequiredArgsConstructor

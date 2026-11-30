@@ -1,5 +1,6 @@
 package Eojinn.FC1878.transfer;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.transfer.TransferDtos.TransfersResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * - window: "2026-summer", "2026-winter", "all" (생략하면 가장 최근 이적시장)
  * - sort: "date"(기본, 최신순) 또는 "fee"(이적료 높은 순)
  */
+@Tag(name = "이적시장")
 @RestController
 @RequestMapping("/api/transfers")
 @RequiredArgsConstructor

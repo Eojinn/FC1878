@@ -1,5 +1,6 @@
 package Eojinn.FC1878.football.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.external.FootballApiProperties;
 import Eojinn.FC1878.football.dto.FootballDtos.*;
 import Eojinn.FC1878.football.service.FootballQueryService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+@Tag(name = "경기 · 리그 · 순위", description = "football-data.org 에서 받아 둔 경기 일정 · 결과 · 순위")
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

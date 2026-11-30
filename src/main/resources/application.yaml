@@ -83,6 +83,19 @@ app:
     upset-percent: 25
     upset-min-total: 5
 
+# API 문서: http://localhost:8080/swagger-ui.html (운영에서 숨기려면 SWAGGER_ENABLED=false)
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+    persist-authorization: true    # 새로고침해도 Authorize 토큰 유지
+  default-produces-media-type: application/json
+
 management:
   endpoints:
     web:

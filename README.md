@@ -93,7 +93,7 @@
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V12`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V15`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -105,6 +105,8 @@
 | **Spring Boot DevTools** | 개발 중 자동 재시작 |
 | **Spring Boot Actuator** | 헬스 체크 · 모니터링 |
 | **Docker Compose Support** | 로컬 개발 시 MySQL · Redis 컨테이너 자동 실행 |
+| **springdoc-openapi** | API 문서 자동 생성 · Swagger UI (`/swagger-ui.html`) |
+| **JUnit 5 · Mockito · AssertJ** | 핵심 로직 단위 테스트 (DB 없이) |
 | **Testcontainers** | 실제 DB 컨테이너 기반 통합 테스트 |
 
 <br/>
@@ -183,11 +185,33 @@ npm run dev        # http://localhost:5173
 
 > 윈도우에서 서버 로그의 한글이 깨지면 실행 전에 `chcp 65001` 을 한 번 입력하세요.
 
+### API 문서 (Swagger)
+
+서버를 켠 뒤 **http://localhost:8080/swagger-ui.html** 을 열면 모든 API 가 기능별(회원 · 경기 · 승부예측 · 팬 평점 …)로 정리돼 있고, 화면에서 바로 요청을 보내 볼 수 있습니다.
+
+- 로그인이 필요한 API: `회원` → `POST /api/auth/login` 으로 받은 `accessToken` 을 오른쪽 위 **Authorize** 에 붙여 넣기 (새로고침해도 유지)
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- 운영 서버에서 문서를 숨기려면 환경변수 `SWAGGER_ENABLED=false`
+
 ### 테스트
 
 ```bash
-./gradlew test
+./gradlew test                       # 전체 (통합 테스트는 Docker 필요)
+
+# 단위 테스트만 빠르게 (DB · Docker 없이 몇 초)
+./gradlew test --tests "*ServiceTest" --tests "*DomainTest" --tests "*PeriodTest" --tests "*DictionaryTest"
 ```
+
+| 테스트 | 확인하는 것 |
+|---|---|
+| `PredictionServiceTest` | 승부예측 정산: 적중 10P · 스코어 적중 +20P · 소수 의견 +5P(참여 5명 이상 · 25% 미만) · 연속 적중 보너스 표, 틀리면 연속 초기화, 끝나지 않은 · 이미 정산한 경기 건너뛰기, 예측 검증(스코어 ↔ 승무패 불일치 · 한쪽 스코어 · 마감) |
+| `PredictionDomainTest` | 스코어 → 승무패, 스코어 적중 판정, 연속 적중 · 최고 기록 |
+| `RankingPeriodTest` | 주간(월요일 시작) · 월간 랭킹 기간과 Redis 키 |
+| `LeaderServiceTest` | 득점 · 도움 순위 정렬과 공동 순위, 0 기록 제외, 표 밖 한국 선수, 국적 판별 |
+| `RatingServiceTest` | 팬 평점 저장(홈 / 원정 기록) · 통째로 바꾸기 · 삭제, 마감(경기 전 · 14일 후), 두 팀 선수만, 중복 거절, 평균 · MOM 득표율 · 재미도 집계 |
+| `ReviewServiceTest` | AI 리뷰 상태(NOT_FINISHED · DISABLED · NEED_RATINGS · READY), 백그라운드 작성과 Gemini 응답(JSON · 일반 글) 읽기, 보낸 데이터 확인, 실패 시 10분 대기 |
+| `FootballDictionaryTest` | 챗봇 사전 검색(이름 · 약어 · 영문 · 두 팀 이름으로 더비 찾기), 사전 파일 복사 확인 |
+| `Fc1878ApplicationTests` | 실제 MySQL(Testcontainers)로 앱 전체가 뜨는지: Flyway 마이그레이션 + 엔티티 ↔ 테이블 검증 |
 
 ### 헬스 체크
 
@@ -431,7 +455,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [ ] 전술판 공유 링크 · 저장 목록 (로그인 사용자)
 - [ ] 팀빌더
 - [ ] 경기 상세 라인업 · 평점 (무료 데이터 확보 시)
-- [ ] Swagger(springdoc-openapi) API 문서화
+- [x] Swagger(springdoc-openapi) API 문서화 · 핵심 로직 단위 테스트
 - [ ] Docker 이미지 빌드 및 AWS 배포
 - [ ] CI/CD 파이프라인 및 보안 점검 (OWASP ZAP)
 

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.chat;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.chat.ChatDtos.ChatRequest;
 import Eojinn.FC1878.chat.ChatDtos.ChatResponse;
 import Eojinn.FC1878.chat.ChatDtos.ChatStatus;
@@ -10,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /** AI 축구 챗봇. 로그인 없이도 쓸 수 있고, 로그인하면 하루 질문 수가 늘어남 */
+@Tag(name = "AI 챗봇", description = "Gemini 함수 호출로 사이트 DB 를 조회해 답하는 챗봇")
 @RestController
 @RequestMapping("/api/chat")
 @RequiredArgsConstructor

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.news;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.news.NewsDtos.NewsPageResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * - q: 직접 검색 (있으면 topic 대신 사용)
  * - start: 다음 페이지는 1, 21, 41 … (한 번에 20개)
  */
+@Tag(name = "뉴스", description = "네이버 뉴스 검색")
 @RestController
 @RequestMapping("/api/news")
 @RequiredArgsConstructor
