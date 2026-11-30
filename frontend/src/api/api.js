@@ -29,6 +29,7 @@ export const api = {
   fixture: (id) => request(`/fixtures/${id}`),
   headToHead: (id) => request(`/fixtures/${id}/h2h`),
   ratings: (id) => request(`/fixtures/${id}/ratings`),
+  review: (id) => request(`/fixtures/${id}/review`),
   saveRatings: (id, body) => request(`/fixtures/${id}/ratings`, { method: 'PUT', body }),
   featured: () => request('/fixtures/featured'),
 

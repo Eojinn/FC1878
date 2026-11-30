@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
+import AiReview from '../components/AiReview';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
 import FanRatings from '../components/FanRatings';
@@ -17,6 +19,7 @@ export default function FixtureDetailPage() {
   const { id } = useParams();
   const { data: f, loading, error, setData } = useAsync(() => api.fixture(id), [id]);
   useLiveScores((u) => { if (String(u.id) === id) setData(u); });
+  const [ratingVersion, setRatingVersion] = useState(0);   // 내 평점을 저장하면 AI 리뷰 다시 확인
 
   return (
     <div className="stack-lg page-narrow">
@@ -47,7 +50,13 @@ export default function FixtureDetailPage() {
                 <Link to={`/teams/${f.away.id}`} className="pick-card__team team-link" title={`${f.away.name} 팀 정보`}><Emblem src={f.away.logoUrl} name={f.away.name} size={88} /><strong>{f.away.name}</strong><FormDots form={f.away.form} /><span className="muted small">팀 정보 →</span></Link>
               </div>
             </section>
-            {f.status === 'FINISHED' && <FanRatings fixture={f} />}
+            {f.status === 'FINISHED' && (
+              <>
+                <AiReview fixtureId={f.id} version={ratingVersion}
+                          onGoRatings={() => document.getElementById('fan-ratings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+                <FanRatings fixture={f} onSaved={() => setRatingVersion((v) => v + 1)} />
+              </>
+            )}
             <PredictionCard fixture={f} title="승부예측" large={false} />
             <HeadToHead fixture={f} />
           </>

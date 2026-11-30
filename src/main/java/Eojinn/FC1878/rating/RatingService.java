@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class RatingService {
 
     /** 경기 날부터 며칠 동안 평점을 받을지 */
-    static final int OPEN_DAYS = 14;
+    public static final int OPEN_DAYS = 14;
 
     private final MatchRatingRepository ratingRepository;
     private final FixtureRepository fixtureRepository;

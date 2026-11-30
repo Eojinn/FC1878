@@ -46,6 +46,7 @@ app:
     guest-daily-limit: 10              # 로그인 안 한 사람(IP) 하루 질문 수
     member-daily-limit: 50             # 회원 1명 하루 질문 수
     max-tool-rounds: 5                 # 한 질문에 DB 조회 최대 횟수
+    review-min-ratings: 3              # 팬 평점이 이만큼 모이면 AI 경기 리뷰를 씀
   news:
     # 해외축구 뉴스: 네이버 API 허브 뉴스 검색 (키가 비어 있으면 샘플 기사 표시)
     naver-base-url: https://naverapihub.apigw.ntruss.com

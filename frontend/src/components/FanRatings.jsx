@@ -185,7 +185,7 @@ function Editor({ fixture, data, onSaved, onClose }) {
   );
 }
 
-export default function FanRatings({ fixture }) {
+export default function FanRatings({ fixture, onSaved }) {
   const { user } = useAuth();
   const location = useLocation();
   const { data, loading, error, setData } = useAsync(() => api.ratings(fixture.id), [fixture.id, user?.id]);
@@ -201,7 +201,7 @@ export default function FanRatings({ fixture }) {
   const closes = data.closesOn ? `${data.closesOn.slice(5, 7)}.${data.closesOn.slice(8, 10)}까지` : '';
 
   return (
-    <section className="card fan-ratings" aria-labelledby="fr-title">
+    <section className="card fan-ratings" id="fan-ratings" aria-labelledby="fr-title">
       <div className="fr-head">
         <h2 id="fr-title" className="fr-title">팬 평점</h2>
         <span className="muted small">참여 {data.participants}명{data.open && closes ? ` · ${closes} 매길 수 있어요` : ''}</span>
@@ -255,7 +255,7 @@ export default function FanRatings({ fixture }) {
 
       {editing ? (
         <Editor fixture={fixture} data={data} onClose={() => setEditing(false)}
-                onSaved={(next, msg) => { setData(next); setEditing(false); setNotice(msg); }} />
+                onSaved={(next, msg) => { setData(next); setEditing(false); setNotice(msg); onSaved?.(); }} />
       ) : data.open && (
         <div className="fr-cta">
           {user ? (
