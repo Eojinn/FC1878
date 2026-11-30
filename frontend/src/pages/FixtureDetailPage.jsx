@@ -9,6 +9,7 @@ import HeadToHead from '../components/HeadToHead';
 import { findDerby } from '../data/dictionary';
 import PredictionCard from '../components/PredictionCard';
 import StateBox from '../components/StateBox';
+import TeamCompare from '../components/TeamCompare';
 import { useAsync } from '../hooks/useAsync';
 import { useLiveScores } from '../hooks/useLiveScores';
 import { kickoffLabel, roundLabel } from '../utils/format';
@@ -57,6 +58,7 @@ export default function FixtureDetailPage() {
                 <FanRatings fixture={f} onSaved={() => setRatingVersion((v) => v + 1)} />
               </>
             )}
+            <TeamCompare fixture={f} />
             <PredictionCard fixture={f} title="승부예측" large={false} />
             <HeadToHead fixture={f} />
           </>

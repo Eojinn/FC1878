@@ -998,3 +998,46 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .chat-term { color: inherit; text-decoration: underline dotted var(--info); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .chat-term:hover { color: var(--info); opacity: 1; }
 .chatbot__link--dictionary { border-color: #3E4A7A; color: var(--info); }
+
+/* ===== 경기 상세: 두 팀 순위 비교 ===== */
+.team-compare { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.tc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tc-title { margin: 0; font-size: 17px; font-weight: 800; }
+.tc-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.tc-team { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); }
+.tc-team strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-team--away { flex-direction: row-reverse; text-align: right; }
+.tc-ranks { display: flex; align-items: center; gap: 16px; }
+.tc-rank { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; }
+.tc-rank strong { font-size: 30px; line-height: 1; }
+.tc-rank small { font-size: 14px; margin-left: 2px; color: var(--sub); }
+.tc-zone { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; color: var(--zone); border: 1px solid var(--zone); white-space: nowrap; }
+.tc-vs { font-family: var(--font-num); font-weight: 700; color: var(--sub); }
+.tc-bar { display: flex; gap: 3px; height: 8px; }
+.tc-bar span { border-radius: 4px; }
+.tc-bar__home { background: var(--accent); }
+.tc-bar__away { background: var(--bar-away); }
+.tc-gap { margin: -4px 0 0; text-align: center; }
+.tc-gap strong { color: var(--text); }
+.tc-rows { display: flex; flex-direction: column; }
+.tc-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); align-items: center; min-height: 42px; border-top: 1px solid var(--line); }
+.tc-row:first-child { border-top: 0; }
+.tc-label { display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--sub); line-height: 1.25; text-align: center; }
+.tc-label small { font-size: 11px; }
+.tc-val { font-family: var(--font-num); font-size: 16px; font-weight: 600; color: var(--sub); display: flex; align-items: baseline; gap: 6px; }
+.tc-val small { font-size: 12px; font-weight: 500; color: var(--sub); opacity: .8; }
+.tc-val--home { justify-content: flex-start; }
+.tc-val--away { justify-content: flex-end; }
+.tc-val.is-better { color: var(--text); font-weight: 800; }
+.tc-val--home.is-better::after, .tc-val--away.is-better::before { content: '▲'; font-size: 9px; color: var(--ok); align-self: center; }
+.tc-note { margin: 0; text-align: center; }
+@media (max-width: 560px) {
+  .team-compare { padding: 16px; }
+  .tc-ranks { gap: 8px; }
+  .tc-rank { min-width: 52px; }
+  .tc-rank strong { font-size: 24px; }
+  .tc-team { flex-direction: column; text-align: center; gap: 6px; }
+  .tc-team--away { flex-direction: column; text-align: center; }
+  .tc-team strong { font-size: 13px; max-width: 100%; }
+  .tc-row { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); }
+}
