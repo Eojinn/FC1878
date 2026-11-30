@@ -4,6 +4,7 @@ import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import { useAsync } from '../hooks/useAsync';
 import { DERBIES, TERMS, TERM_CATEGORIES, isSameTeam, nameKey } from '../data/dictionary';
+import { askAi } from '../utils/askAi';
 
 /*
  * 축구 사전: 용어 · 더비/라이벌 매치 유래.
@@ -39,14 +40,19 @@ function TermCard({ term, onGoTerm }) {
         <span className="dict-tag">{CATEGORY_LABEL[term.category]}</span>
       </div>
       <p>{term.desc}</p>
-      {term.see?.length > 0 && (
-        <div className="dict-links">
-          <span className="muted small">관련 용어</span>
-          {term.see.filter((id) => TERM_BY_ID[id]).map((id) => (
-            <button key={id} type="button" className="chip chip--sm" onClick={() => onGoTerm(id)}>{TERM_BY_ID[id].ko}</button>
-          ))}
-        </div>
-      )}
+      <div className="dict-foot">
+        {term.see?.length > 0 && (
+          <div className="dict-links">
+            <span className="muted small">관련 용어</span>
+            {term.see.filter((id) => TERM_BY_ID[id]).map((id) => (
+              <button key={id} type="button" className="chip chip--sm" onClick={() => onGoTerm(id)}>{TERM_BY_ID[id].ko}</button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="ask-ai-btn" onClick={() => askAi(`'${term.ko}'을(를) 실제 경기 장면 예시를 들어서 더 쉽게 설명해줘`)}>
+          AI에게 더 묻기
+        </button>
+      </div>
     </article>
   );
 }
@@ -79,9 +85,15 @@ function DerbyCard({ derby, siteTeams, open, onToggle, onGoTerm }) {
         <DerbyTeam team={derby.teams[1]} siteTeams={siteTeams} />
       </div>
       <p className="dict-derby__summary">{derby.summary}</p>
-      <button type="button" className="dict-more" aria-expanded={open} onClick={onToggle}>
-        {open ? '유래 접기 ▴' : '유래 보기 ▾'}
-      </button>
+      <div className="dict-foot">
+        <button type="button" className="dict-more" aria-expanded={open} onClick={onToggle}>
+          {open ? '유래 접기 ▴' : '유래 보기 ▾'}
+        </button>
+        <button type="button" className="ask-ai-btn"
+                onClick={() => askAi(`${derby.name}에 대해 알려줘. ${derby.teams[0].ko}와 ${derby.teams[1].ko}의 이번 시즌 순위와 다음 맞대결도 같이`)}>
+          AI에게 더 묻기
+        </button>
+      </div>
       {open && (
         <div className="dict-derby__body">
           <h4>유래</h4>

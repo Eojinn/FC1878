@@ -42,6 +42,7 @@ public class ChatTools {
     private final TransferService transferService;
     private final CareerService careerService;
     private final FootballApiProperties footballProps;
+    private final FootballDictionary dictionary;
 
     /** Gemini functionDeclarations */
     public List<Map<String, Object>> declarations() {
@@ -70,6 +71,10 @@ public class ChatTools {
                         props(p("keyword", "STRING", "선수 또는 팀 이름 (생략하면 최근 이적시장 전체)"),
                                 p("korean_only", "BOOLEAN", "한국 선수만")),
                         List.of()),
+                fn("lookup_dictionary", "사이트 '축구 사전' 검색: 축구 용어(규칙·전술·포지션·기록·대회·이적·팬 문화)의 뜻과 "
+                                + "더비·라이벌 매치(노스런던 더비, 엘 클라시코 …)의 유래. 용어 이름·영문·팀 이름 모두 검색 가능.",
+                        props(p("query", "STRING", "찾을 용어나 더비. 예: 오프사이드, 게겐프레싱, xG, 로즈 더비, 아스널 토트넘")),
+                        List.of("query")),
                 fn("get_career", "선수 커리어(Wikidata): 지금까지 거친 팀과 팀별 기간·경기·골, 국가대표 기록. 은퇴한 선수도 가능.",
                         props(p("name", "STRING", "선수 이름 (한글 또는 영문)"),
                                 p("korean", "BOOLEAN", "한국 선수면 true")),
@@ -90,6 +95,7 @@ public class ChatTools {
                 case "get_overseas_players" -> overseas(links);
                 case "get_transfers" -> transfers(args, links);
                 case "get_career" -> career(args, links);
+                case "lookup_dictionary" -> lookupDictionary(str(args, "query"), links);
                 default -> Map.of("error", "없는 도구: " + name);
             };
             return Map.of("result", result == null ? Map.of() : result);
@@ -101,6 +107,41 @@ public class ChatTools {
             log.warn("챗봇 도구 {} 실패: {}", name, e.toString());
             return Map.of("error", "데이터를 불러오지 못했어요.");
         }
+    }
+
+    /** 축구 사전: 용어 최대 3개 · 더비 최대 2개. 화면에는 사전 바로가기 링크 */
+    private Map<String, Object> lookupDictionary(String query, Set<ChatLink> links) {
+        FootballDictionary.Result r = dictionary.search(query, 3, 2);
+        List<Map<String, Object>> terms = new ArrayList<>();
+        for (FootballDictionary.Term t : r.terms()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("name", t.ko());
+            m.put("english", t.en());
+            m.put("description", t.desc());
+            if (t.see() != null && !t.see().isEmpty()) {
+                m.put("related", t.see().stream().map(id -> dictionary.term(id).map(FootballDictionary.Term::ko).orElse(id)).toList());
+            }
+            terms.add(m);
+            links.add(new ChatLink("dictionary", "사전: " + t.ko(), "/dictionary#" + t.id()));
+        }
+        List<Map<String, Object>> derbies = new ArrayList<>();
+        for (FootballDictionary.Derby d : r.derbies()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("name", d.name());
+            m.put("english", d.en());
+            m.put("country", d.country());
+            m.put("teams", d.teams().stream().map(FootballDictionary.DerbyTeam::ko).toList());
+            if (d.since() != null) m.put("since", d.since());
+            m.put("summary", d.summary());
+            m.put("origin", d.origin());
+            if (d.points() != null) m.put("facts", d.points());
+            derbies.add(m);
+            links.add(new ChatLink("dictionary", "사전: " + d.name(), "/dictionary?tab=derbies#" + d.id()));
+        }
+        if (terms.isEmpty() && derbies.isEmpty()) {
+            return Map.of("found", false, "note", "사이트 축구 사전에 없는 항목이에요. 일반 지식으로 짧게 답해도 돼요.");
+        }
+        return Map.of("found", true, "terms", terms, "derbies", derbies);
     }
 
     private SearchResponse search(String query, Set<ChatLink> links) {

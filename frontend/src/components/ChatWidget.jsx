@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
+import { ASK_EVENT } from '../utils/askAi';
+import { splitTerms } from '../utils/dictionaryLinks';
 
 /*
  * AI 축구 챗봇 (오른쪽 아래 버튼). 질문하면 서버가 우리 DB(일정·순위·선수·이적·해외파)를 조회해서 답함.
@@ -15,6 +17,8 @@ const SUGGESTIONS = [
   '손흥민 이번 시즌 기록',
   '해외파 선수들 어디서 뛰어?',
   '최근 한국 선수 이적 소식',
+  '게겐프레싱이 뭐야?',
+  '노스런던 더비는 왜 라이벌이야?',
 ];
 
 function loadHistory() {
@@ -26,16 +30,28 @@ function loadHistory() {
   }
 }
 
-/** **굵게** 만 처리 */
-function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4
-      ? <strong key={i}>{part.slice(2, -2)}</strong>
-      : <Fragment key={i}>{part}</Fragment>);
+/** 축구 사전에 있는 용어 · 더비 이름은 사전 링크로 (답변마다 처음 한 번만) */
+function withTerms(text, seen, onLink) {
+  if (!seen) return text;
+  return splitTerms(text, seen).map((p, i) => (typeof p === 'string' ? <Fragment key={i}>{p}</Fragment> : (
+    <Link key={i} to={p.entry.to} className="chat-term" title={p.entry.title} onClick={onLink}>{p.text}</Link>
+  )));
 }
 
-/** 줄바꿈 · "- " 목록 · **굵게** 정도만 그리는 작은 마크다운 */
-function RichText({ text }) {
+/** **굵게** 만 처리 */
+function inline(text, seen, onLink) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4
+      ? <strong key={i}>{withTerms(part.slice(2, -2), seen, onLink)}</strong>
+      : <Fragment key={i}>{withTerms(part, seen, onLink)}</Fragment>);
+}
+
+/**
+ * 줄바꿈 · "- " 목록 · **굵게** 정도만 그리는 작은 마크다운.
+ * linkTerms 면 축구 사전 용어를 링크로 (AI 답변에만)
+ */
+function RichText({ text, linkTerms = false, onLink }) {
+  const seen = linkTerms ? new Set() : null;
   const blocks = [];
   let list = null;
   text.split('\n').forEach((raw) => {
@@ -50,8 +66,8 @@ function RichText({ text }) {
     if (line.trim()) blocks.push({ type: 'p', text: line.replace(/^#+\s*/, '') });
   });
   return blocks.map((b, i) => (b.type === 'ul'
-    ? <ul key={i}>{b.items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ul>
-    : <p key={i}>{inline(b.text)}</p>));
+    ? <ul key={i}>{b.items.map((t, j) => <li key={j}>{inline(t, seen, onLink)}</li>)}</ul>
+    : <p key={i}>{inline(b.text, seen, onLink)}</p>));
 }
 
 export default function ChatWidget() {
@@ -111,6 +127,20 @@ export default function ChatWidget() {
     }
   };
 
+  // 다른 화면(축구 사전 등)에서 askAi(질문) 을 부르면 창을 열고 바로 질문
+  const sendRef = useRef(send);
+  useEffect(() => { sendRef.current = send; });
+  useEffect(() => {
+    const onAsk = (e) => {
+      const q = e.detail?.question;
+      if (!q) return;
+      setOpen(true);
+      sendRef.current(q);
+    };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
+
   const onSubmit = (e) => {
     e.preventDefault();
     send(input);
@@ -140,7 +170,7 @@ export default function ChatWidget() {
             <div>
               <strong>FC봇</strong>
               <span className="chatbot__badge">AI</span>
-              <p className="muted small">일정 · 순위 · 선수 기록 · 이적 · 해외파를 물어보세요</p>
+              <p className="muted small">일정 · 순위 · 선수 기록 · 이적 · 해외파 · 축구 용어를 물어보세요</p>
             </div>
             <div className="chatbot__actions">
               {messages.length > 0 && (
@@ -164,7 +194,9 @@ export default function ChatWidget() {
             {messages.map((m, i) => (
               <div key={i} className={`chatbot__msg chatbot__msg--${m.role}${m.notice ? ' is-notice' : ''}`}>
                 <div className="chatbot__bubble">
-                  {m.role === 'assistant' ? <RichText text={m.text} /> : m.text}
+                  {m.role === 'assistant'
+                    ? <RichText text={m.text} linkTerms={!m.notice} onLink={() => { if (window.innerWidth <= 560) setOpen(false); }} />
+                    : m.text}
                 </div>
                 {m.links?.length > 0 && (
                   <div className="chatbot__links">
