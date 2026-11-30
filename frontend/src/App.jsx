@@ -27,6 +27,7 @@ const StandingsPage = lazy(() => import('./pages/StandingsPage'));
 const TacticBoardPage = lazy(() => import('./pages/TacticBoardPage'));
 const TransfersPage = lazy(() => import('./pages/TransfersPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
+const MyPredictionsPage = lazy(() => import('./pages/MyPredictionsPage'));
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/fixtures" element={<FixturesPage />} />
             <Route path="/fixtures/:id" element={<FixtureDetailPage />} />
             <Route path="/predict" element={<FixturesPage predictMode />} />
+            <Route path="/predict/me" element={<MyPredictionsPage />} />
             <Route path="/standings" element={<StandingsPage />} />
             <Route path="/ranking" element={<RankingPage />} />
             <Route path="/community" element={<CommunityPage />} />

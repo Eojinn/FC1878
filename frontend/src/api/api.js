@@ -7,7 +7,8 @@ export const api = {
   logout: () => request('/auth/logout', { method: 'POST' }),
   providers: () => request('/auth/providers'),
   me: () => request('/members/me'),
-  myRank: () => request('/members/me/rank'),
+  myRank: (period = 'all') => request('/members/me/rank', { params: { period } }),
+  myPredictions: (params) => request('/members/me/predictions', { params }),
   setFavoriteTeam: (teamId) => request('/members/me/favorite-team', { method: 'PUT', body: { teamId } }),
   clearFavoriteTeam: () => request('/members/me/favorite-team', { method: 'DELETE' }),
   changeNickname: (nickname) => request('/members/me/nickname', { method: 'PATCH', body: { nickname } }),
@@ -37,8 +38,10 @@ export const api = {
 
   // 승부예측 / 랭킹
   predictionStats: (fixtureId) => request(`/fixtures/${fixtureId}/predictions`),
-  predict: (fixtureId, pick) => request(`/fixtures/${fixtureId}/predictions`, { method: 'POST', body: { pick } }),
-  rankings: (size = 50) => request('/rankings', { params: { size } }),
+  /** score: { home, away } 를 같이 보내면 정확한 스코어 예측도 저장 (없으면 스코어 예측은 지워짐) */
+  predict: (fixtureId, pick, score) => request(`/fixtures/${fixtureId}/predictions`, {
+    method: 'POST', body: { pick, homeScore: score?.home ?? null, awayScore: score?.away ?? null } }),
+  rankings: (size = 50, period = 'all') => request('/rankings', { params: { size, period } }),
 
   // 해외파
   overseas: () => request('/overseas'),

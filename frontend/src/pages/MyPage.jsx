@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import AccountSettings from '../components/AccountSettings';
@@ -26,6 +26,10 @@ export default function MyPage() {
         <div><span className="muted small">닉네임</span><strong>{user.nickname}</strong></div>
         <div><span className="muted small">이메일</span><span>{user.email || '(이메일 정보 없음)'}</span></div>
         <div><span className="muted small">포인트</span><strong className="num">{num(user.point)}P</strong></div>
+        <div><span className="muted small">승부예측</span>
+          <span>{user.currentStreak > 0 ? `${user.currentStreak}연속 적중 중 · ` : ''}최고 {user.bestStreak ?? 0}연속
+            {' '}<Link to="/predict/me" className="more">내 예측 기록</Link></span>
+        </div>
         <div><span className="muted small">내 팀</span>
           <span className="team-cell">{user.favoriteTeamId
             ? <><Emblem src={user.favoriteTeamLogo} name={user.favoriteTeamName} size={24} />{user.favoriteTeamName}</>

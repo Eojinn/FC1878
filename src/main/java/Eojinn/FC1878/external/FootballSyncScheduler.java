@@ -74,7 +74,9 @@ public class FootballSyncScheduler {
     }
 
     private void settleFinished() {
-        for (Fixture f : fixtureRepository.findByStatusAndSettledFalse(FixtureStatus.FINISHED)) {
+        // 킥오프 순서대로 정산해야 연속 적중이 경기 순서대로 계산됨
+        for (Fixture f : fixtureRepository.findByStatusAndSettledFalse(FixtureStatus.FINISHED).stream()
+                .sorted(java.util.Comparator.comparing(Fixture::getKickoffAt)).toList()) {
             try {
                 predictionService.settle(f.getId());
             } catch (Exception e) {

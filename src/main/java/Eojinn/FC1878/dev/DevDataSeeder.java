@@ -135,7 +135,7 @@ public class DevDataSeeder implements CommandLineRunner {
             Member m = Member.create("sample" + (i + 1) + "@fc1878.dev", pw, nicks[i]);
             m.addPoint(points[i]);
             members[i] = memberRepository.save(m);
-            predictionRepository.save(Prediction.of(members[i], featured, picks[i]));
+            predictionRepository.save(Prediction.of(members[i], featured, picks[i], null, null));
         }
 
         // 샘플 게시글

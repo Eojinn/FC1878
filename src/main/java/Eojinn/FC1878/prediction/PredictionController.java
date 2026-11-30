@@ -23,6 +23,6 @@ public class PredictionController {
     public PredictionStatsResponse predict(@PathVariable Long fixtureId,
                                            @AuthenticationPrincipal Long memberId,
                                            @Valid @RequestBody PredictRequest req) {
-        return predictionService.predict(memberId, fixtureId, req.pick());
+        return predictionService.predict(memberId, fixtureId, req);
     }
 }

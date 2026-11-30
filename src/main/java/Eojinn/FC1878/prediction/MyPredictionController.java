@@ -1,0 +1,24 @@
+package Eojinn.FC1878.prediction;
+
+import Eojinn.FC1878.prediction.PredictionDtos.MyPredictionsResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/** 내 예측 기록: GET /api/members/me/predictions?filter=all|pending|win|lose&page=0&size=20 (로그인 필요) */
+@RestController
+@RequiredArgsConstructor
+public class MyPredictionController {
+
+    private final PredictionService predictionService;
+
+    @GetMapping("/api/members/me/predictions")
+    public MyPredictionsResponse mine(@AuthenticationPrincipal Long memberId,
+                                      @RequestParam(defaultValue = "all") String filter,
+                                      @RequestParam(defaultValue = "0") int page,
+                                      @RequestParam(defaultValue = "20") int size) {
+        return predictionService.mine(memberId, filter, page, size);
+    }
+}

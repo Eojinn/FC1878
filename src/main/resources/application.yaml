@@ -76,7 +76,11 @@ app:
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
   prediction:
-    win-point: 10
+    win-point: 10          # 승무패 적중
+    exact-bonus: 20        # 정확한 스코어까지 적중하면 추가
+    upset-bonus: 5         # 소수 의견 적중 추가 (참여자 upset-min-total 명 이상, 내 선택 비율 upset-percent% 미만)
+    upset-percent: 25
+    upset-min-total: 5
 
 management:
   endpoints:

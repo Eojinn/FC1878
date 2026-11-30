@@ -40,6 +40,13 @@ public class Member extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean passwordLogin;
 
+    /** 승부예측 연속 적중 (지금 / 최고) */
+    @Column(nullable = false)
+    private int currentStreak;
+
+    @Column(nullable = false)
+    private int bestStreak;
+
     public static Member create(String email, String encodedPassword, String nickname) {
         Member m = new Member();
         m.email = email;
@@ -60,6 +67,18 @@ public class Member extends BaseTimeEntity {
 
     public void addPoint(int amount) {
         this.point += amount;
+    }
+
+    /** 예측 적중: 연속 적중 +1, 최고 기록 갱신. @return 지금 연속 적중 수 */
+    public int recordHit() {
+        this.currentStreak++;
+        this.bestStreak = Math.max(this.bestStreak, this.currentStreak);
+        return this.currentStreak;
+    }
+
+    /** 예측 실패: 연속 적중 끊김 */
+    public void recordMiss() {
+        this.currentStreak = 0;
     }
 
     public void changePassword(String encodedPassword) {
