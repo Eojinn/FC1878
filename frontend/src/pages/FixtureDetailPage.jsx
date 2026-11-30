@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
+import FanRatings from '../components/FanRatings';
 import HeadToHead from '../components/HeadToHead';
 import { findDerby } from '../data/dictionary';
 import PredictionCard from '../components/PredictionCard';
@@ -46,6 +47,7 @@ export default function FixtureDetailPage() {
                 <Link to={`/teams/${f.away.id}`} className="pick-card__team team-link" title={`${f.away.name} 팀 정보`}><Emblem src={f.away.logoUrl} name={f.away.name} size={88} /><strong>{f.away.name}</strong><FormDots form={f.away.form} /><span className="muted small">팀 정보 →</span></Link>
               </div>
             </section>
+            {f.status === 'FINISHED' && <FanRatings fixture={f} />}
             <PredictionCard fixture={f} title="승부예측" large={false} />
             <HeadToHead fixture={f} />
           </>

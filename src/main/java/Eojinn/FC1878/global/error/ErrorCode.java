@@ -28,6 +28,8 @@ public enum ErrorCode {
     LEAGUE_NOT_FOUND(HttpStatus.NOT_FOUND, "리그를 찾을 수 없습니다."),
     FIXTURE_NOT_FOUND(HttpStatus.NOT_FOUND, "경기를 찾을 수 없습니다."),
     PREDICTION_CLOSED(HttpStatus.BAD_REQUEST, "킥오프 이후에는 예측할 수 없습니다."),
+    RATING_CLOSED(HttpStatus.BAD_REQUEST, "지금은 평점을 매길 수 없어요."),
+    RATING_PLAYER_NOT_IN_MATCH(HttpStatus.BAD_REQUEST, "이 경기의 두 팀 선수에게만 평점을 매길 수 있어요."),
     SCORE_PICK_MISMATCH(HttpStatus.BAD_REQUEST, "스코어와 승무패 예측이 맞지 않아요. (예: 2:1 이면 홈 승)"),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");

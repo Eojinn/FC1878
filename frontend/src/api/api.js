@@ -28,6 +28,8 @@ export const api = {
   fixtures: (params) => request('/fixtures', { params }),
   fixture: (id) => request(`/fixtures/${id}`),
   headToHead: (id) => request(`/fixtures/${id}/h2h`),
+  ratings: (id) => request(`/fixtures/${id}/ratings`),
+  saveRatings: (id, body) => request(`/fixtures/${id}/ratings`, { method: 'PUT', body }),
   featured: () => request('/fixtures/featured'),
 
   // AI 축구 챗봇

@@ -1,0 +1,32 @@
+package Eojinn.FC1878.rating;
+
+import Eojinn.FC1878.rating.RatingDtos.RatingRequest;
+import Eojinn.FC1878.rating.RatingDtos.RatingsResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * 팬 평점
+ * - GET /api/fixtures/{id}/ratings : 평균 · MOM · 재미도 (누구나, 로그인하면 내 평점과 선수단 포함)
+ * - PUT /api/fixtures/{id}/ratings : 내 평점 저장 (로그인 필요)
+ */
+@RestController
+@RequestMapping("/api/fixtures/{fixtureId}/ratings")
+@RequiredArgsConstructor
+public class RatingController {
+
+    private final RatingService ratingService;
+
+    @GetMapping
+    public RatingsResponse get(@PathVariable Long fixtureId, @AuthenticationPrincipal Long memberId) {
+        return ratingService.get(fixtureId, memberId);
+    }
+
+    @PutMapping
+    public RatingsResponse save(@PathVariable Long fixtureId, @AuthenticationPrincipal Long memberId,
+                                @Valid @RequestBody RatingRequest req) {
+        return ratingService.save(memberId, fixtureId, req);
+    }
+}
