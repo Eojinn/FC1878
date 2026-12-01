@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from './Emblem';
+import PlayerAvatar from './PlayerAvatar';
 import { SearchIcon } from './Icons';
 
 const ROLE_LABEL = { GK: '골키퍼', DF: '수비수', MF: '미드필더', FW: '공격수' };
@@ -99,7 +100,7 @@ export default function HeaderSearch() {
                   </>
                 ) : (
                   <>
-                    <span className={'pos-badge pos-badge--' + it.data.role}>{it.data.role}</span>
+                    <PlayerAvatar src={it.data.photoUrl} name={it.data.name} role={it.data.role} size={34} />
                     <span className="hsearch__text">
                       <strong>{it.data.name}
                         {it.data.nameEn && <span className="hsearch__en">{it.data.nameEn}</span>}

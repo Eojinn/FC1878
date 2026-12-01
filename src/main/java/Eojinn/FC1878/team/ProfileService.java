@@ -95,7 +95,7 @@ public class ProfileService {
             if (detail == null || detail.squad() == null) return List.of();
             return detail.squad().stream()
                     .map(sp -> new SquadMember(null, sp.name(), null, sp.shirtNumber(), PlayerRole.of(sp.position()),
-                            sp.position(), sp.nationality(), age(Player.parseDate(sp.dateOfBirth())), null, null, null))
+                            sp.position(), sp.nationality(), age(Player.parseDate(sp.dateOfBirth())), null, null, null, null))
                     .sorted(order).toList();
         }
 
@@ -108,7 +108,7 @@ public class ProfileService {
             return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
                     p.getNationality(), age(p.getDateOfBirth()),
                     sum(list, PlayerStat::getPlayedMatches), list.isEmpty() ? null : list.stream().mapToInt(PlayerStat::getGoals).sum(),
-                    sum(list, PlayerStat::getAssists));
+                    sum(list, PlayerStat::getAssists), p.photoUrl(PlayerPhoto.SMALL));
         }).sorted(order).toList();
     }
 
@@ -126,7 +126,8 @@ public class ProfileService {
         Team team = p.getTeam();
         return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
                 p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
-                team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers);
+                team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers,
+                p.photoUrl(PlayerPhoto.LARGE), PlayerPhoto.page(p.getPhoto()));
     }
 
     private static RecentTransfer transfer(Transfer t) {

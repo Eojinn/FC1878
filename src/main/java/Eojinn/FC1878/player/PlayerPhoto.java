@@ -1,0 +1,44 @@
+package Eojinn.FC1878.player;
+
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * 선수 사진 = 위키미디어 공용(Wikimedia Commons)의 파일. DB 에는 파일 이름만 저장하고 주소는 여기서 만듦.
+ * - 이미지: Special:FilePath/{파일}?width=N → 위키미디어가 그 크기로 줄인 이미지로 보내 줌
+ * - 출처 페이지: File:{파일} (저작자 · 라이선스가 적혀 있음)
+ */
+public final class PlayerPhoto {
+
+    /** 목록용 (검색 · 선수단 · 순위) / 선수 페이지용 크기 (px) */
+    public static final int SMALL = 96;
+    public static final int LARGE = 320;
+
+    private static final String COMMONS = "https://commons.wikimedia.org/wiki/";
+    private static final String FILE_PATH = "Special:FilePath/";
+
+    private PlayerPhoto() {
+    }
+
+    public static String url(String file, int width) {
+        return file == null ? null : COMMONS + FILE_PATH + encode(file) + "?width=" + width;
+    }
+
+    public static String page(String file) {
+        return file == null ? null : COMMONS + "File:" + encode(file);
+    }
+
+    /** Wikidata 의 사진 값(http://commons.wikimedia.org/wiki/Special:FilePath/Son%20Heung-min.jpg) → 파일 이름 */
+    public static String fileName(String p18) {
+        if (p18 == null || p18.isBlank()) return null;
+        int i = p18.indexOf(FILE_PATH);
+        String raw = i >= 0 ? p18.substring(i + FILE_PATH.length()) : p18;
+        String name = URLDecoder.decode(raw.replace("+", "%2B"), StandardCharsets.UTF_8).replace('_', ' ').trim();
+        return name.isEmpty() || name.length() > 255 ? null : name;
+    }
+
+    private static String encode(String file) {
+        return URLEncoder.encode(file.replace(' ', '_'), StandardCharsets.UTF_8).replace("+", "%20");
+    }
+}

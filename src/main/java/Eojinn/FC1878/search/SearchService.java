@@ -56,7 +56,8 @@ public class SearchService {
             String ko = p.getKoreanName();
             players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
                     Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
-                    p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId()));
+                    p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                    p.photoUrl(Eojinn.FC1878.player.PlayerPhoto.SMALL)));
         }
 
         // 해외파 (한글 이름 + 영문 이름 + 다른 표기)
@@ -67,7 +68,7 @@ public class SearchService {
             seen.add(NameQuery.key(o.getNameEn()));
             players.put("o" + o.getId(), new PlayerResult(o.getName(), o.getNameEn(), o.getClub() + " · " + o.getLeague(),
                     o.getPosition().name(), o.getClub(), null, null, "대한민국", "OVERSEAS",
-                    o.getNameEn() != null ? careerLink(o.getNameEn(), "en", true) : careerLink(o.getName(), "ko", true)));
+                    o.getNameEn() != null ? careerLink(o.getNameEn(), "en", true) : careerLink(o.getName(), "ko", true), null));
         }
 
         // 이적시장 (한글 이름 + 영문 이름)
@@ -80,7 +81,7 @@ public class SearchService {
                     "최근 이적: " + t.getFromClub() + " → " + t.getToClub(),
                     t.getPosition().name(), t.getToClub(), null, null, t.getNationality(), "TRANSFER",
                     t.getPlayerNameEn() != null ? careerLink(t.getPlayerNameEn(), "en", t.isKorean())
-                            : careerLink(t.getPlayerName(), "ko", t.isKorean())));
+                            : careerLink(t.getPlayerName(), "ko", t.isKorean()), null));
         }
 
         List<PlayerResult> playerList = new ArrayList<>(players.values());
@@ -111,6 +112,6 @@ public class SearchService {
     /** name: 화면에 크게 보일 이름(한글이 있으면 한글), nameEn: 함께 보여 줄 영문 이름
      *  type: SQUAD(스쿼드), OVERSEAS(해외파), TRANSFER(이적시장) */
     public record PlayerResult(String name, String nameEn, String detail, String role, String teamName, Long teamId,
-                               String teamLogoUrl, String nationality, String type, String link) {
+                               String teamLogoUrl, String nationality, String type, String link, String photoUrl) {
     }
 }

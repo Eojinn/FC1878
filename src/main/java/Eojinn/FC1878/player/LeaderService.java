@@ -84,7 +84,8 @@ public class LeaderService {
         TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
                 : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
         return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
-                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties());
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                p.photoUrl(PlayerPhoto.SMALL));
     }
 
     /**
@@ -97,6 +98,7 @@ public class LeaderService {
 
     /** role: GK · DF · MF · FW (모르면 null). korean: 한국 선수. team 의 id 가 null 이면 사이트에 팀 페이지가 없는 팀 */
     public record LeaderRow(int rank, Long playerId, String name, String koreanName, String role, String position, String nationality,
-                            boolean korean, TeamResponse team, Integer played, int goals, Integer assists, Integer penalties) {
+                            boolean korean, TeamResponse team, Integer played, int goals, Integer assists, Integer penalties,
+                            String photoUrl) {
     }
 }

@@ -4,6 +4,7 @@ import { api } from '../api/api';
 import CareerSection from '../components/CareerSection';
 import TaggedPosts from '../components/TaggedPosts';
 import Emblem from '../components/Emblem';
+import PlayerAvatar from '../components/PlayerAvatar';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
@@ -28,6 +29,12 @@ export default function PlayerPage() {
         {p && (
           <>
             <section className="card player-hero">
+              {p.photoUrl && (
+                <figure className="player-hero__photo">
+                  <PlayerAvatar src={p.photoUrl} name={p.koreanName ?? p.name} size={120} />
+                  <figcaption><a href={p.photoPage} target="_blank" rel="noopener noreferrer" className="muted">사진: 위키미디어 공용</a></figcaption>
+                </figure>
+              )}
               <span className={'player-hero__num num'} aria-label="포지션 대표 번호">{positionNumber(p.position, p.role) ?? '-'}</span>
               <div className="player-hero__main">
                 <span className={'pos-badge pos-badge--' + p.role}>{p.role}</span>

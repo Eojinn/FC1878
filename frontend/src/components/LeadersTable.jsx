@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import Emblem from './Emblem';
+import PlayerAvatar from './PlayerAvatar';
 import StateBox from './StateBox';
 
 /* 순위 페이지의 득점 · 도움 순위 (리그별, 상위 50명) */
@@ -38,7 +39,7 @@ export function KorBadge() {
 function PlayerName({ row }) {
   return (
     <span className="leaders-player">
-      {row.role && <span className={'pos-badge pos-badge--' + row.role}>{row.role}</span>}
+      {row.role && <PlayerAvatar src={row.photoUrl} name={row.name} role={row.role} size={38} />}
       <span className="leaders-player__line">
         {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
         {row.korean && <KorBadge />}
@@ -58,7 +59,9 @@ function Podium({ rows, meta }) {
       {top.map((r) => (
         <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}` + (r.korean ? ' is-korean' : '')}>
           <span className="leaders-podium__rank">{r.rank}위</span>
-          <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />
+          {r.photoUrl
+            ? <PlayerAvatar src={r.photoUrl} name={r.name} size={52} />
+            : <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />}
           <div className="leaders-podium__who">
             <span className="leaders-podium__line">
               {r.playerId ? <Link to={`/players/${r.playerId}`} className="leaders-podium__name">{r.name}</Link>

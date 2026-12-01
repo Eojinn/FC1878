@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
+import PlayerAvatar from '../components/PlayerAvatar';
 import TaggedPosts from '../components/TaggedPosts';
 import FormDots from '../components/FormDots';
 import StateBox from '../components/StateBox';
@@ -180,7 +181,7 @@ export default function TeamPage() {
                               <tr key={`${p.name}-${p.playerId ?? ''}`}>
                                 <td className="left">
                                   <span className="squad-player">
-                                    <span className={'pos-badge pos-badge--' + p.role}>{p.role}</span>
+                                    <PlayerAvatar src={p.photoUrl} name={p.name} role={p.role} size={34} />
                                     {p.playerId ? <Link to={`/players/${p.playerId}`}>{p.name}</Link> : <span>{p.name}</span>}
                                     {p.koreanName && <span className="muted small">{p.koreanName}</span>}
                                   </span>

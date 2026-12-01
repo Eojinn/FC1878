@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
+import PlayerAvatar from '../components/PlayerAvatar';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 
@@ -51,7 +52,7 @@ export default function SearchPage() {
                 {players.map((p, i) => {
                   const body = (
                     <>
-                      <span className={'pos-badge pos-badge--' + p.role} title={ROLE_LABEL[p.role]}>{p.role}</span>
+                      <span title={ROLE_LABEL[p.role]}><PlayerAvatar src={p.photoUrl} name={p.name} role={p.role} size={40} /></span>
                       <span className="search-player__text">
                         <strong>{p.name}{p.nameEn && <span className="hsearch__en">{p.nameEn}</span>}</strong>
                         <span className="muted small">{[p.nationality, p.detail].filter(Boolean).join(' · ')}</span>

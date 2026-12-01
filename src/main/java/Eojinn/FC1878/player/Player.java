@@ -63,6 +63,22 @@ public class Player extends BaseTimeEntity {
     @Column(nullable = false)
     private LocalDateTime syncedAt;
 
+    /** 사진: 위키미디어 공용 파일 이름 (PlayerPhoto 로 주소를 만듦) */
+    @Column(length = 255)
+    private String photo;
+
+    private LocalDateTime photoCheckedAt;
+
+    /** 사진 조회 결과 기록 (못 찾았으면 사진은 그대로 두고 시각만) */
+    public void markPhoto(String file, LocalDateTime checkedAt) {
+        if (file != null && !file.isBlank()) this.photo = file;
+        this.photoCheckedAt = checkedAt;
+    }
+
+    public String photoUrl(int width) {
+        return PlayerPhoto.url(photo, width);
+    }
+
     /** 한글 이름 조회 결과 기록 (못 찾았으면 koreanName 은 그대로 두고 시각만) */
     public void markKoreanName(String koreanName, LocalDateTime checkedAt) {
         if (koreanName != null && !koreanName.isBlank()) this.koreanName = koreanName.trim();
