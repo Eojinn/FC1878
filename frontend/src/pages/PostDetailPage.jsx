@@ -142,7 +142,10 @@ export default function PostDetailPage() {
           <div className="comment" key={c.id}>
             <div><strong>{c.authorNickname}</strong> <span className="muted small">{relativeTime(c.createdAt)}</span></div>
             <p>{c.content}</p>
-            {user?.id === c.authorId && <button type="button" className="link-btn" onClick={() => removeComment(c.id)}>삭제</button>}
+            {(user?.id === c.authorId || user?.role === 'ADMIN') && (
+              <button type="button" className="link-btn" onClick={() => removeComment(c.id)}
+                      title={user?.id === c.authorId ? '내 댓글 삭제' : '관리자: 댓글 삭제'}>삭제</button>
+            )}
           </div>
         ))}
         {user ? (

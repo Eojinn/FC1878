@@ -64,6 +64,12 @@ public final class PostDtos {
                     p.getCommentCount(), reported, p.isBlinded(), p.imageUrls(), TagResponse.of(p),
                     p.getTacticCode(), p.getCreatedAt(), p.getUpdatedAt());
         }
+
+        /** 이번 조회를 더한 조회수로 */
+        public PostDetailResponse viewedOnce() {
+            return new PostDetailResponse(id, category, title, content, authorId, authorNickname, viewCount + 1,
+                    likeCount, liked, commentCount, reported, blinded, images, tags, tacticCode, createdAt, updatedAt);
+        }
     }
 
     /** 신고: 사유는 필수, 기타(ETC)면 detail 도 필수 */

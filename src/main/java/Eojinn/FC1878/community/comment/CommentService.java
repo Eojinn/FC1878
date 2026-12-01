@@ -3,6 +3,7 @@ package Eojinn.FC1878.community.comment;
 import Eojinn.FC1878.community.post.PostRepository;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
+import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -46,9 +47,15 @@ public class CommentService {
     public void delete(Long memberId, Long commentId) {
         Comment c = commentRepository.findById(commentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
-        if (!c.isWrittenBy(memberId)) throw new BusinessException(ErrorCode.FORBIDDEN);
+        // 글쓴이 또는 관리자 (욕설 · 광고 댓글 정리)
+        if (!c.isWrittenBy(memberId) && !isAdmin(memberId)) throw new BusinessException(ErrorCode.FORBIDDEN);
         Long postId = c.getPost().getId();
         commentRepository.delete(c);
         postRepository.addCommentCount(postId, -1);
+    }
+
+    private boolean isAdmin(Long memberId) {
+        Member m = memberService.getMember(memberId);
+        return m != null && m.isAdmin();
     }
 }

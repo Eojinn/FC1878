@@ -71,8 +71,25 @@ class CommentCountTest {
         Post post = withId(Post.create(member(1, "author"), PostCategory.FREE, "제목", "내용"), 100);
         Comment c = withId(Comment.create(post, member(2, "writer"), "댓글"), 7);
         when(commentRepository.findById(7L)).thenReturn(Optional.of(c));
+        when(memberService.getMember(3L)).thenReturn(member(3, "other"));
 
         assertThatThrownBy(() -> service.delete(3L, 7L)).isInstanceOf(BusinessException.class);
         verify(postRepository, never()).addCommentCount(anyLong(), anyInt());
+    }
+
+    @Test
+    @DisplayName("관리자는 남의 댓글도 지울 수 있음 (댓글 수 -1)")
+    void adminDelete() {
+        Post post = withId(Post.create(member(1, "author"), PostCategory.FREE, "제목", "내용"), 100);
+        Comment c = withId(Comment.create(post, member(2, "writer"), "광고 댓글"), 7);
+        Member admin = member(9, "admin");
+        admin.changeRole(Eojinn.FC1878.member.Role.ADMIN);
+        when(commentRepository.findById(7L)).thenReturn(Optional.of(c));
+        when(memberService.getMember(9L)).thenReturn(admin);
+
+        service.delete(9L, 7L);
+
+        verify(commentRepository).delete(c);
+        verify(postRepository).addCommentCount(100L, -1);
     }
 }

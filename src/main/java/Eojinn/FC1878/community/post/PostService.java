@@ -92,8 +92,11 @@ public class PostService {
     @Transactional
     public PostDetailResponse read(Long id, Long memberIdOrNull) {
         Post post = getVisiblePost(id, memberIdOrNull);
-        post.increaseView();
-        return detail(post, memberIdOrNull);
+        // 엔티티의 조회수를 올리면 글 전체가 다시 저장되면서 수정 시각이 바뀌고,
+        // 그 사이 다른 요청이 올린 좋아요 · 신고 수를 덮어쓸 수 있어서 DB 에서 바로 +1
+        PostDetailResponse res = detail(post, memberIdOrNull);
+        postRepository.addViewCount(id);
+        return res.viewedOnce();
     }
 
     @Transactional

@@ -118,7 +118,10 @@ class PostLikeServiceTest {
 
         assertThat(service.read(100L, 2L).liked()).isTrue();
         assertThat(service.read(100L, null).liked()).isFalse();
-        assertThat(post.getViewCount()).isEqualTo(2);
+        // 조회수는 엔티티가 아니라 DB 에서 바로 +1 (좋아요 · 신고 수를 덮어쓰지 않게), 응답에는 +1 한 값
+        verify(postRepository, times(2)).addViewCount(100L);
+        assertThat(post.getViewCount()).isZero();
+        assertThat(service.read(100L, null).viewCount()).isEqualTo(1);
     }
 
     @Test

@@ -109,6 +109,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         long getCount();
     }
 
+    /** 조회수 +1 (DB 에서 바로 더해서 동시에 봐도 숫자가 맞고, 다른 숫자 · 수정 시각을 건드리지 않음) */
+    @Modifying
+    @Query("update Post p set p.viewCount = p.viewCount + 1 where p.id = :id")
+    int addViewCount(@Param("id") Long id);
+
     /** 좋아요 수 +1 / -1 (동시에 눌러도 숫자가 틀어지지 않게 DB 에서 바로 더함, 0 아래로는 안 내려감) */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Post p set p.likeCount = case when p.likeCount + :delta < 0 then 0 else p.likeCount + :delta end where p.id = :id")

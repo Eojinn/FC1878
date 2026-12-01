@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
+ * DynamicUpdate: 바뀐 칸만 UPDATE. 좋아요 · 댓글 · 신고 수는 DB 에서 바로 더하는데(PostRepository),
+ * 글을 고치거나 관리자가 가릴 때 전체 칸을 덮어쓰면 그 사이 늘어난 숫자가 사라질 수 있어서
+ */
+@org.hibernate.annotations.DynamicUpdate
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
