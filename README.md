@@ -243,7 +243,7 @@ curl http://localhost:8080/actuator/health
 - 키는 **환경변수** 또는 **`config/application.yaml`**(프로젝트 루트, gitignore 처리)에 넣습니다.
   `src/main/resources/application.yaml`에는 `${FOOTBALL_API_KEY:}` 같은 **빈 자리만** 둡니다. (`:` 뒤에 실제 값을 쓰지 않기)
 - `config-example/application.yaml` 을 `config/application.yaml` 로 복사한 뒤, **쓰려는 줄만 맨 앞의 `#` 을 지우고** 값을 넣습니다.
-  값이 없는 줄의 `#` 은 지우지 마세요. 이 파일의 값은 비어 있어도 기본 설정을 덮어써서, 예를 들어 `jwt.secret` 이 빈 값이 되면 서버가 켜지지 않습니다.
+  값이 없는 줄의 `#` 은 지우지 마세요. 이 파일의 값은 비어 있어도 기본 설정을 덮어씁니다.
 - **커밋 전 검사**: 저장소를 받은 뒤 한 번만 아래 명령을 실행하면, 키·토큰·개인 키가 섞인 커밋을 자동으로 막습니다.
 
   ```bash
@@ -255,6 +255,20 @@ curl http://localhost:8080/actuator/health
 - **깃허브 검사**: push 할 때마다 GitHub Actions(`.github/workflows/secret-scan.yml`, gitleaks)가 커밋에 키가 섞였는지 한 번 더 검사합니다. 내 컴퓨터의 커밋 전 검사를 건너뛰었어도 깃허브 Actions 탭에 빨간 ✖ 로 알려 줍니다.
 - 키가 이미 올라갔다면: ① 키를 먼저 새로 발급(기존 키 폐기) ② `git filter-repo` 로 기록에서 지우고 강제 push. 기록에서 지워도 이미 복사된 곳이 있을 수 있어서 ①이 꼭 필요합니다.
 - 애플 로그인 키 파일(`.p8`)도 커밋하지 않습니다.
+- **JWT 비밀 값**(`jwt.secret` / `JWT_SECRET`): 로그인 토큰의 서명 키라서 이 값을 아는 사람은 아무 회원(관리자 포함)의 토큰을 만들 수 있습니다. 그래서 코드에는 기본값을 두지 않습니다.
+  - 비워 두면 서버를 켤 때마다 무작위 임시 키를 씁니다(로컬 개발용). 재시작하면 로그인 토큰이 바뀌지만 "로그인 상태 유지" 토큰(Redis)으로 화면이 자동으로 다시 받아서 다시 로그인할 필요는 없습니다.
+  - 예전 기본값(`local-dev-secret…change-me…`)처럼 공개된 값이나 32바이트보다 짧은 값을 넣으면 서버가 켜지지 않습니다.
+  - 운영 서버 · 서버 여러 대는 같은 무작위 값을 꼭 넣으세요. 만드는 방법:
+
+    ```powershell
+    # PowerShell
+    $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+    ```
+    ```bash
+    # Git Bash · macOS · Linux
+    openssl rand -base64 48
+    ```
+  - 값이 새어 나갔다면 바꾸기만 하면 됩니다. 기존 로그인 토큰은 모두 무효가 되고(최대 30분 안에 자동 재발급), 리프레시 토큰은 영향이 없습니다.
 - `compose.yaml`의 계정 정보는 **로컬 개발 전용** 값입니다.
 
 | 환경변수 | 용도 |
@@ -264,7 +278,7 @@ curl http://localhost:8080/actuator/health
 | `KAKAO_CLIENT_ID` · `KAKAO_CLIENT_SECRET` | 카카오 로그인 |
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 해외축구 뉴스 (네이버 API 허브) |
 | `GEMINI_API_KEY` | AI 축구 챗봇 (Google AI Studio 무료 키, 요즘 키는 `AQ.` 로 시작) · 모델은 `GEMINI_MODEL` 로 변경 가능 |
-| `JWT_SECRET` | JWT 서명 키 (운영 서버에서는 꼭 랜덤 값) |
+| `JWT_SECRET` | 로그인 토큰(JWT) 서명 키. 비우면 실행마다 임시 키, 운영은 64자 이상 무작위 값 필수 (아래 'JWT 비밀 값') |
 | `ADMIN_EMAILS` | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개, 비밀 값 아님) |
 | 애플 로그인 설정 | `docs/SOCIAL_LOGIN.md` 참고 |
 

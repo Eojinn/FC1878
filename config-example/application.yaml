@@ -13,7 +13,7 @@
 #     key: football-data.org_토큰_32자            # 영문·숫자로 된 토큰으로 바꾸기
 
 # jwt:
-#   secret: 32자_이상_아무_문자열                  # 안 쓰면 개발용 기본값 사용
+#   secret: 무작위_64자                           # 안 쓰면 실행마다 임시 키 (README 'JWT 비밀 값' 참고)
 
 # app:
 #   AI:
