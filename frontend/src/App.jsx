@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import ChatWidget from './components/ChatWidget';
+import MatchNotifier from './components/MatchNotifier';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
@@ -70,6 +71,7 @@ export default function App() {
       </main>
       <Footer />
       <ChatWidget />
+      <MatchNotifier />
     </div>
   );
 }

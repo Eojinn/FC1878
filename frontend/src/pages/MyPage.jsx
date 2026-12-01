@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import AccountSettings from '../components/AccountSettings';
+import AlertSettings from '../components/AlertSettings';
 import Emblem from '../components/Emblem';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -36,6 +37,8 @@ export default function MyPage() {
             : '아직 선택하지 않았어요'}</span>
         </div>
       </section>
+
+      <AlertSettings />
 
       <AccountSettings />
 

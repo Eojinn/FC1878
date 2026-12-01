@@ -12,6 +12,7 @@ import StateBox from '../components/StateBox';
 import TeamCompare from '../components/TeamCompare';
 import { useAsync } from '../hooks/useAsync';
 import { useLiveScores } from '../hooks/useLiveScores';
+import AlertButton from '../components/AlertButton';
 import { kickoffLabel, roundLabel } from '../utils/format';
 
 const STATUS = { SCHEDULED: '경기 전', LIVE: '진행 중', FINISHED: '경기 종료', POSTPONED: '연기', CANCELLED: '취소' };
@@ -50,6 +51,7 @@ export default function FixtureDetailPage() {
                 </div>
                 <Link to={`/teams/${f.away.id}`} className="pick-card__team team-link" title={`${f.away.name} 팀 정보`}><Emblem src={f.away.logoUrl} name={f.away.name} size={88} /><strong>{f.away.name}</strong><FormDots form={f.away.form} /><span className="muted small">팀 정보 →</span></Link>
               </div>
+              {(f.status === 'SCHEDULED' || f.status === 'LIVE') && <AlertButton fixture={f} />}
             </section>
             {f.status === 'FINISHED' && (
               <>

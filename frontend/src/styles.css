@@ -1256,3 +1256,30 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .attached-tactic { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--accent); }
 .attached-tactic .link-btn { margin-left: auto; }
 @media (max-width: 560px) { .tactic-list li { flex-direction: column; align-items: stretch; } .tactic-list__actions { justify-content: flex-end; } }
+
+/* ===== 경기 알림 ===== */
+.alert-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; text-align: center; }
+.alert-btn-wrap p { margin: 0; }
+.alert-btn { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+.alert-btn:hover { background: var(--card-hover); }
+.alert-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.alert-btn.is-static { display: inline-flex; align-items: center; cursor: default; font-weight: 500; }
+.alert-settings { display: flex; flex-direction: column; gap: 10px; }
+.alert-settings > p { margin: 0; }
+.perm--granted { color: var(--ok); }
+.perm--denied { color: var(--accent-ink); }
+.switch { position: relative; width: 46px; height: 26px; flex: none; border-radius: 13px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; padding: 0; }
+.switch__knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--sub); transition: transform .15s, background .15s; }
+.switch.is-on { background: var(--accent); border-color: var(--accent); }
+.switch.is-on .switch__knob { transform: translateX(20px); background: #fff; }
+.switch:disabled { opacity: .4; cursor: not-allowed; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.check-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.check-row input, .check-chip input { accent-color: var(--accent); }
+.alert-follow h3 { margin: 4px 0 6px; font-weight: 700; }
+.alert-follow ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.alert-follow li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.alert-follow li a { flex: 1; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-settings > .btn { align-self: flex-start; }
