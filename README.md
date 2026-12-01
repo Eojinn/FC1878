@@ -1,3 +1,5 @@
+[![ci](https://github.com/Eojinn/FC1878/actions/workflows/ci.yml/badge.svg)](https://github.com/Eojinn/FC1878/actions/workflows/ci.yml)
+
 # ⚽ FC1878
 
 > 축구 팬을 위한 올인원 축구 커뮤니티 플랫폼
@@ -67,7 +69,7 @@
 | External API | football-data.org v4, Wikidata(SPARQL), 네이버 API 허브(뉴스 검색), Google Gemini API |
 | Build | Gradle (Groovy DSL), npm |
 | Test | JUnit 5, Testcontainers |
-| DevOps | Docker Compose, Spring Boot Actuator |
+| DevOps | Docker Compose, GitHub Actions(CI), Spring Boot Actuator |
 | Tools | IntelliJ IDEA, Git, GitHub, Postman |
 
 <br/>
@@ -119,7 +121,7 @@ FC1878
 ├── compose.yaml                  # 로컬 개발용 MySQL · Redis 컨테이너
 ├── config-example/               # 내 컴퓨터 설정 예시 (복사해서 config/application.yaml 로, config/ 는 깃에 안 올라감)
 ├── .githooks/pre-commit          # 커밋 전 키 · 비밀 값 · 빌드 결과물 검사
-├── .github/workflows/            # push 마다 gitleaks 로 키 유출 검사 (.gitleaks.toml 규칙)
+├── .github/workflows/            # ci.yml: push · PR 마다 백엔드 테스트 · 프론트 빌드 / secret-scan.yml: gitleaks 키 유출 검사 (.gitleaks.toml 규칙)
 ├── docs/
 │   └── SOCIAL_LOGIN.md           # 소셜 로그인 키 발급 · 설정 방법
 ├── src/main
@@ -201,6 +203,8 @@ npm run dev        # http://localhost:5173
 # 단위 테스트만 빠르게 (DB · Docker 없이 몇 초)
 ./gradlew test --tests "*ServiceTest" --tests "*DomainTest" --tests "*PeriodTest" --tests "*DictionaryTest"
 ```
+
+> push · PR 마다 GitHub Actions(`.github/workflows/ci.yml`)가 `./gradlew test` 와 프론트엔드 `npm run build` 를 자동으로 돌립니다. 결과는 맨 위 ci 배지와 Actions 탭에서 확인하고, 실패하면 실행 화면의 Artifacts 에서 `test-report` 를 받아 원인을 볼 수 있습니다. (키 · 비밀 값 없이 동작, 테스트 중 외부 API 는 꺼 둠)
 
 | 테스트 | 확인하는 것 |
 |---|---|
@@ -470,7 +474,8 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] Swagger(springdoc-openapi) API 문서화 · 핵심 로직 단위 테스트
 - [x] 게시글 강화 (좋아요 · 인기글 · 신고 · 이미지 첨부 · 팀/선수 태그)
 - [ ] Docker 이미지 빌드 및 AWS 배포
-- [ ] CI/CD 파이프라인 및 보안 점검 (OWASP ZAP)
+- [x] CI: push · PR 마다 테스트 · 빌드 자동 실행 (GitHub Actions)
+- [ ] CD(테스트 통과 → 자동 배포) 및 보안 점검 (OWASP ZAP)
 
 <br/>
 
