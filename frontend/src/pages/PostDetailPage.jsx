@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import ImageGallery from '../components/ImageGallery';
+import AdminPostBar from '../components/AdminPostBar';
 import ReportDialog from '../components/ReportDialog';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -84,7 +85,7 @@ export default function PostDetailPage() {
           <article className="card post">
             {post.blinded && (
               <p className="blind-banner" role="status">
-                신고가 여러 건 쌓여 이 글은 <strong>다른 사람에게 보이지 않아요</strong>. 글쓴이와 관리자만 볼 수 있어요.
+                신고가 쌓이거나 관리자가 가려서 이 글은 <strong>다른 사람에게 보이지 않아요</strong>. 글쓴이와 관리자만 볼 수 있어요.
               </p>
             )}
             <span className="cat">{CATEGORY_LABEL[post.category]}</span>
@@ -116,6 +117,10 @@ export default function PostDetailPage() {
               </div>
             )}
             {reportMsg && <p className="muted small right" role="status">{reportMsg}</p>}
+            {user?.role === 'ADMIN' && (
+              <AdminPostBar post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))}
+                            onDeleted={() => navigate('/community')} />
+            )}
           </article>
         )}
       </StateBox>

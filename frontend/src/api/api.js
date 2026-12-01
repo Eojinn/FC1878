@@ -65,6 +65,16 @@ export const api = {
   unlikePost: (id) => request(`/posts/${id}/like`, { method: 'DELETE' }),
   uploadImage: (file) => upload('/uploads/images', file),
   reportPost: (id, reason, detail) => request(`/posts/${id}/report`, { method: 'POST', body: { reason, detail } }),
+
+  // 관리자 (ADMIN 만)
+  adminStats: () => request('/admin/stats'),
+  adminReports: (params) => request('/admin/reports', { params }),
+  adminPostReports: (postId) => request(`/admin/posts/${postId}/reports`),
+  adminBlind: (postId) => request(`/admin/posts/${postId}/blind`, { method: 'POST' }),
+  adminKeep: (postId) => request(`/admin/posts/${postId}/keep`, { method: 'POST' }),
+  adminDeletePost: (postId) => request(`/admin/posts/${postId}`, { method: 'DELETE' }),
+  adminMembers: (params) => request('/admin/members', { params }),
+  adminChangeRole: (memberId, role) => request(`/admin/members/${memberId}/role`, { method: 'PATCH', body: { role } }),
   comments: (postId) => request(`/posts/${postId}/comments`),
   createComment: (postId, content) => request(`/posts/${postId}/comments`, { method: 'POST', body: { content } }),
   deleteComment: (id) => request(`/comments/${id}`, { method: 'DELETE' }),

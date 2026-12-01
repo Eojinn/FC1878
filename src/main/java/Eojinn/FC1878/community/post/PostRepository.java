@@ -59,15 +59,55 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findByTag(@Param("type") TagType type, @Param("refId") Long refId, Pageable pageable);
 
     /**
-     * 신고 수 +1 하고, 기준(threshold) 이상이면 가림.
+     * 신고 수 +1 하고, 관리자 확인 뒤 들어온 신고가 기준(threshold) 이상이면 가림.
      * MySQL 은 SET 을 왼쪽부터 차례로 적용해서(앞에서 바꾼 값을 뒤에서 봄) blinded 를 먼저, 바뀌기 전 신고 수 + 1 로 판단
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
-            update Post p set p.blinded = case when p.reportCount + 1 >= :threshold then true else p.blinded end,
+            update Post p set p.blinded = case when p.reportCount + 1 - p.reportReviewedCount >= :threshold then true else p.blinded end,
                    p.reportCount = p.reportCount + 1
              where p.id = :id""")
     int addReport(@Param("id") Long id, @Param("threshold") int threshold);
+
+    // ===== 관리자 =====
+
+    /** 처리 대기: 관리자 확인 뒤 새 신고가 있는 글 (가려진 글 먼저, 신고 많은 순) */
+    @EntityGraph(attributePaths = "author")
+    @Query(value = """
+            select p from Post p where p.deleted = false and p.reportCount > p.reportReviewedCount
+             order by p.blinded desc, (p.reportCount - p.reportReviewedCount) desc, p.id desc""",
+            countQuery = "select count(p) from Post p where p.deleted = false and p.reportCount > p.reportReviewedCount")
+    Page<Post> findPendingReports(Pageable pageable);
+
+    /** 지금 가려진 글 */
+    @EntityGraph(attributePaths = "author")
+    @Query(value = "select p from Post p where p.deleted = false and p.blinded = true order by p.id desc",
+            countQuery = "select count(p) from Post p where p.deleted = false and p.blinded = true")
+    Page<Post> findBlinded(Pageable pageable);
+
+    /** 신고가 한 번이라도 들어온 글 (삭제한 글 포함) */
+    @EntityGraph(attributePaths = "author")
+    @Query(value = "select p from Post p where p.reportCount > 0 order by p.id desc",
+            countQuery = "select count(p) from Post p where p.reportCount > 0")
+    Page<Post> findReported(Pageable pageable);
+
+    @Query("select count(p) from Post p where p.deleted = false and p.reportCount > p.reportReviewedCount")
+    long countPendingReports();
+
+    long countByDeletedFalse();
+
+    long countByDeletedFalseAndBlindedTrue();
+
+    long countByDeletedFalseAndCreatedAtGreaterThanEqual(java.time.LocalDateTime from);
+
+    /** 회원별 글 수 (삭제한 글 제외) */
+    @Query("select p.author.id as memberId, count(p) as count from Post p where p.deleted = false and p.author.id in :ids group by p.author.id")
+    java.util.List<AuthorCount> countByAuthors(@Param("ids") java.util.Collection<Long> ids);
+
+    interface AuthorCount {
+        Long getMemberId();
+        long getCount();
+    }
 
     /** 좋아요 수 +1 / -1 (동시에 눌러도 숫자가 틀어지지 않게 DB 에서 바로 더함, 0 아래로는 안 내려감) */
     @Modifying(flushAutomatically = true, clearAutomatically = true)

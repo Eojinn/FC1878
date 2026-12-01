@@ -79,7 +79,7 @@ public final class MemberDtos {
     public record MemberResponse(Long id, String email, String nickname, int point,
                                  Long favoriteTeamId, String favoriteTeamName, String favoriteTeamLogo,
                                  boolean passwordLogin, java.util.List<String> socialProviders,
-                                 int currentStreak, int bestStreak) {
+                                 int currentStreak, int bestStreak, String role) {
         public static MemberResponse from(Member m, java.util.List<String> socialProviders) {
             var t = m.getFavoriteTeam();
             // 소셜 가입 시 이메일을 못 받은 경우 임시 주소 대신 빈 값으로 보여줌
@@ -87,7 +87,7 @@ public final class MemberDtos {
             return new MemberResponse(m.getId(), email, m.getNickname(), m.getPoint(),
                     t == null ? null : t.getId(), t == null ? null : t.getDisplayName(),
                     t == null ? null : t.getLogoUrl(), m.isPasswordLogin(), socialProviders,
-                    m.getCurrentStreak(), m.getBestStreak());
+                    m.getCurrentStreak(), m.getBestStreak(), m.getRole().name());
         }
     }
 }

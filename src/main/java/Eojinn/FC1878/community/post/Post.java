@@ -54,6 +54,10 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean blinded;
 
+    /** 관리자가 마지막으로 확인했을 때의 신고 수. reportCount 가 이보다 크면 처리 대기 */
+    @Column(nullable = false)
+    private int reportReviewedCount;
+
     /** 첨부 이미지 (순서대로, 최대 5장) */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder asc")
@@ -113,6 +117,29 @@ public class Post extends BaseTimeEntity {
 
     public void delete() {
         this.deleted = true;
+    }
+
+    /** 관리자 확인 뒤 새로 들어온 신고 수 */
+    public int pendingReportCount() {
+        return Math.max(0, reportCount - reportReviewedCount);
+    }
+
+    /** 관리자: 가리기 (지금까지 신고는 확인한 것으로) */
+    public void blindByAdmin() {
+        this.blinded = true;
+        this.reportReviewedCount = reportCount;
+    }
+
+    /** 관리자: 문제없음 → 가림 해제 (지금까지 신고는 확인한 것으로, 새 신고가 기준만큼 쌓이면 다시 가려짐) */
+    public void keepByAdmin() {
+        this.blinded = false;
+        this.reportReviewedCount = reportCount;
+    }
+
+    /** 관리자: 삭제 (신고도 처리한 것으로) */
+    public void deleteByAdmin() {
+        this.deleted = true;
+        this.reportReviewedCount = reportCount;
     }
 
     public boolean isWrittenBy(Long memberId) {

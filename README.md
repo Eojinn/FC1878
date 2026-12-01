@@ -47,6 +47,7 @@
 | **전술판** | 두 팀 포메이션(12종)을 한 피치에 배치, 선수 · 공 드래그, 패스 · 침투 화살표 · 선 · 펜, 벤치 · 스쿼드 교체, 실행 취소 / 다시 실행, 이미지(PNG) 저장. 왼쪽 패널에서 팀 설정 · 선수 교체, 팀은 영문 · 한글 · 별명으로 검색해서 선택 |
 | **해외축구 뉴스** | 네이버 뉴스 검색으로 주제별(해외축구 · 5대 리그 · 챔피언스리그 · 해외파 · 이적시장) 최신 기사, 검색 · 더 보기, 10분 캐시 |
 | **축구 사전** | 축구 용어 49개(규칙 · 전술 · 포지션 · 기록 · 대회 · 이적 · 팬 문화)와 더비 · 라이벌 매치 16개(로즈 더비 · 노스런던 더비 · 엘 클라시코 …)의 유래. 검색 · 분류, 관련 용어 바로가기, 팀 페이지 연결. 더비 경기 상세에는 "🔥 ○○ 더비" 배지. 카드마다 "AI에게 더 묻기"로 챗봇에 바로 질문 |
+| **관리자** | `/admin` (관리자에게만 헤더에 "관리자" 버튼). **대시보드**(회원 · 오늘 가입 · 게시글 · 오늘 글 · 처리 대기 신고 · 가려진 글), **신고 처리**(처리 대기 / 가려진 글 / 전체 기록, 사유별 신고 수 · 신고 내역, 문제없음(가림 해제) · 가리기 · 삭제. 문제없음 처리한 글은 새 신고가 기준만큼 다시 쌓여야 가려짐), **회원**(닉네임 · 이메일 검색, 권한별 보기, 글 수, 관리자 지정 · 해제). 글 상세에도 관리자 도구(가리기 · 가림 해제 · 삭제) |
 | **회원** | 이메일 가입 · 로그인, 구글 · 카카오 · 애플 소셜 로그인, 로그인 상태 유지, 닉네임 · 비밀번호 변경, 탈퇴 |
 | **보안** | JWT + 리프레시 토큰 회전(Redis), 로그인 시도 제한, 비밀번호 규칙(조합 · 연속 문자 · 흔한 단어 · 개인정보 금지) |
 | **팀 · 선수 페이지** | 팀: 구단 정보(감독 · 홈구장 · 창단), 시즌 순위 · 최근 5경기, 최근 / 다음 경기, 선수단(나이 · 경기 · 골 · 도움), 팀 내 득점 · 도움 순위 / 선수: 프로필(포지션 번호 · 키 · 포지션 · 국적), 대회별 기록, 커리어(소속팀 이력 · 팀별 경기 · 골 · 국가대표), 최근 이적 |
@@ -95,7 +96,7 @@
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V20`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V21`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -143,6 +144,7 @@ FC1878
 │   │   ├── career                # 선수 커리어 (Wikidata 조회, 24시간 캐시)
 │   │   ├── news                  # 해외축구 뉴스 (네이버 뉴스 검색, 10분 캐시)
 │   │   ├── chat                  # AI 축구 챗봇 (Gemini 함수 호출로 DB 조회, 하루 질문 수 제한)
+│   │   ├── admin                 # 관리자 (대시보드 · 신고 처리 · 회원 권한, ADMIN_EMAILS 로 첫 관리자 지정)
 │   │   └── dev                   # API 키가 없을 때 쓰는 샘플 데이터
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
@@ -219,6 +221,7 @@ npm run dev        # http://localhost:5173
 | `PostImageServiceTest` | 글 이미지: 순서 저장 · 중복 제거, 이미지 없이 쓰기, 외부 주소 거절, 6장 거절, 수정 시 통째로 교체 |
 | `PostTagTest` | 태그: 팀 · 선수 이름 붙이기(한글 우선), 중복 제거, 거절(없는 팀 · 선수 · 6개 · 값 빠짐), 저장 순서와 링크, 태그별 목록 |
 | `PostReportServiceTest` | 신고 저장 · 신고 수, 이번 신고로 가려짐, 거절(내 글 · 중복 · 기타 내용 없음), 가려진 글은 글쓴이 · 관리자만, 가려진 글 좋아요 · 신고 금지 |
+| `AdminServiceTest` | 관리자: DB 권한 확인(토큰만으로 통과 불가), 문제없음 · 가리기 · 삭제와 처리 대기 수, 확인 뒤 새 신고만 대기, 신고 목록 사유 집계 · 필터 · 페이지 크기, 권한 바꾸기(내 권한 · 탈퇴 회원 거절), `ADMIN_EMAILS` 읽기 |
 | `CommentCountTest` | 댓글 쓰기 · 지우기에 따라 글의 댓글 수 ±1, 남의 댓글 삭제 금지, 가려진 글 댓글 금지 |
 | `ReviewServiceTest` | AI 리뷰 상태(NOT_FINISHED · DISABLED · NEED_RATINGS · READY), 백그라운드 작성과 Gemini 응답(JSON · 일반 글) 읽기, 보낸 데이터 확인, 실패 시 10분 대기 |
 | `FootballDictionaryTest` | 챗봇 사전 검색(이름 · 약어 · 영문 · 두 팀 이름으로 더비 찾기), 사전 파일 복사 확인 |
@@ -260,6 +263,7 @@ curl http://localhost:8080/actuator/health
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 해외축구 뉴스 (네이버 API 허브) |
 | `GEMINI_API_KEY` | AI 축구 챗봇 (Google AI Studio 무료 키, 요즘 키는 `AQ.` 로 시작) · 모델은 `GEMINI_MODEL` 로 변경 가능 |
 | `JWT_SECRET` | JWT 서명 키 (운영 서버에서는 꼭 랜덤 값) |
+| `ADMIN_EMAILS` | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개, 비밀 값 아님) |
 | 애플 로그인 설정 | `docs/SOCIAL_LOGIN.md` 참고 |
 
 ```gitignore
@@ -321,6 +325,10 @@ frontend/dist/
 | 게시글 좋아요 / 취소 | POST / DELETE | `/api/posts/{id}/like` (응답: `liked`, `likeCount`) | ✅ |
 | 이미지 올리기 | POST | `/api/uploads/images` (multipart `file`, 응답 `url` → 글 저장 때 `imageUrls` 에 넣기) | ✅ |
 | 게시글 신고 | POST | `/api/posts/{id}/report` `{"reason":"SPAM","detail":"…"}` (사유: SPAM · ABUSE · ADULT · ILLEGAL · PRIVACY · ETC) | ✅ |
+| 관리자: 대시보드 숫자 | GET | `/api/admin/stats` | 관리자 |
+| 관리자: 신고 들어온 글 · 신고 내역 | GET | `/api/admin/reports?status=PENDING\|BLINDED\|ALL&page=0`, `/api/admin/posts/{id}/reports` | 관리자 |
+| 관리자: 문제없음 · 가리기 · 삭제 | POST / POST / DELETE | `/api/admin/posts/{id}/keep`, `/api/admin/posts/{id}/blind`, `/api/admin/posts/{id}` | 관리자 |
+| 관리자: 회원 목록 · 권한 바꾸기 | GET / PATCH | `/api/admin/members?q=&role=USER\|ADMIN\|WITHDRAWN`, `/api/admin/members/{id}/role` `{"role":"ADMIN"}` | 관리자 |
 | 댓글 | GET/POST/DELETE | `/api/posts/{id}/comments`, `/api/comments/{id}` | 쓰기 ✅ |
 | 이적시장 (기간·리그·한국 선수·검색·정렬) | GET | `/api/transfers?window=2026-summer&league=프리미어리그&korean=true&q=&sort=fee` | - |
 | 해외파 선수 목록 (지도 좌표 포함) | GET | `/api/overseas` | - |
@@ -430,6 +438,17 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - 용어는 `terms`, 더비는 `derbies` 배열에 객체 하나를 추가하면 바로 나옵니다. 형식은 `dictionary.js` 맨 위 주석에 있습니다. 더비의 `teams.en` 에 football-data 팀 이름(예: `Man United`)을 적으면 팀 엠블럼 · 팀 페이지가 연결되고, 두 팀이 맞붙는 경기 상세에 더비 배지가 뜹니다.
 - 주소로 바로 열 수 있습니다: `/dictionary?tab=derbies#roses`(로즈 더비 펼침), `/dictionary?q=오프사이드`
 
+### 관리자
+
+- **첫 관리자 만들기**: 그 이메일로 먼저 가입한 뒤 환경변수 `ADMIN_EMAILS`(또는 `config/application.yaml` 의 `app.admin.emails`)에 이메일을 넣고 서버를 다시 켜면 관리자가 됩니다. (쉼표로 여러 명)
+  그다음부터는 관리자 화면의 **회원** 탭에서 다른 회원을 관리자로 지정 · 해제할 수 있습니다. 내 권한은 직접 바꿀 수 없어서 관리자가 모두 사라지는 일은 없습니다.
+  DB 에서 바로 바꾸려면 `UPDATE member SET role = 'ADMIN' WHERE email = '내이메일';`
+- 권한은 로그인 토큰에 들어 있어서, 관리자가 된 회원은 **새로고침**(또는 다시 로그인)하면 헤더에 "관리자" 버튼이 생깁니다. 서버는 관리자 API 를 부를 때마다 DB 권한을 다시 확인해서, 권한을 해제하면 토큰이 남아 있어도 바로 막힙니다.
+- **신고 처리**: 글마다 관리자가 마지막으로 확인했을 때의 신고 수(`post.report_reviewed_count`, `V21`)를 저장합니다. 신고 수가 이보다 크면 "처리 대기"이고, 자동 가림은 이 뒤로 새로 들어온 신고 수로 판단합니다.
+  - **문제없음(가림 해제)**: 가림을 풀고 지금까지 신고는 처리한 것으로. 새 신고가 `app.community.blind-report-count`(기본 5)건 다시 쌓여야 또 가려집니다.
+  - **가리기**: 신고 수와 상관없이 바로 가림. **삭제**: 글쓴이가 지운 것과 같이 사라짐 (DB 에는 남음).
+  - 신고 기록(누가 · 왜)은 지우지 않아서, 같은 회원이 같은 글을 다시 신고할 수는 없습니다.
+
 ### 소셜 로그인
 
 - 키 발급 · 설정 방법은 `docs/SOCIAL_LOGIN.md` 에 있습니다. 로컬에서 등록할 돌아오는 주소는 `http://localhost:5173/login/oauth2/code/{google|kakao}` 입니다.
@@ -467,7 +486,8 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] AI 경기 리뷰 (팬 평점 기반)
 - [x] 승부예측 확장 (스코어 예측 · 보너스 · 연속 적중 · 내 예측 기록 · 주간 / 월간 랭킹)
 - [ ] 비밀번호 재설정 (이메일) · 이메일 인증
-- [ ] 관리자 기능 (해외파 · 이적 · 게시글 관리)
+- [x] 관리자 페이지 (대시보드 · 신고 처리 · 회원 권한)
+- [ ] 관리자: 해외파 · 이적 데이터 관리, 회원 이용 정지
 - [ ] 전술판 공유 링크 · 저장 목록 (로그인 사용자)
 - [ ] 팀빌더
 - [ ] 경기 상세 라인업 · 평점 (무료 데이터 확보 시)

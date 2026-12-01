@@ -106,6 +106,15 @@ public class Member extends BaseTimeEntity {
         this.favoriteTeam = null;
     }
 
+    /** 관리자가 권한 바꾸기 (USER ↔ ADMIN) */
+    public void changeRole(Role role) {
+        this.role = role;
+    }
+
+    public boolean isAdmin() {
+        return role == Role.ADMIN;
+    }
+
     public void changeFavoriteTeam(Team team) {
         this.favoriteTeam = team;
     }

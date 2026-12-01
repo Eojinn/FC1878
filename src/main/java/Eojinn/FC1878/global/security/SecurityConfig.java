@@ -56,6 +56,8 @@ public class SecurityConfig {
                                 "/api/leagues/**", "/api/teams/**", "/api/fixtures/**", "/api/rankings/**", "/api/posts/**", "/api/overseas/**", "/api/transfers/**", "/api/news/**", "/api/search/**", "/api/search", "/api/players/**", "/api/career", "/api/chat/status").permitAll()
                         // AI 챗봇: 손님도 질문 가능 (하루 질문 수는 ChatRateLimiter 가 제한)
                         .requestMatchers(HttpMethod.POST, "/api/chat").permitAll()
+                        // 관리자 (토큰의 권한으로 1차, AdminService 가 DB 권한으로 한 번 더 확인)
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 // 소셜 로그인: /oauth2/authorization/{google|kakao|apple} 로 시작 → /login/oauth2/code/{...} 로 돌아옴
                 .oauth2Login(o -> o

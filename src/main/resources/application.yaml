@@ -80,6 +80,8 @@ app:
       private-key: ${APPLE_PRIVATE_KEY:}
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
+  admin:
+    emails: ${ADMIN_EMAILS:}   # 서버를 켤 때 이 이메일로 가입한 회원을 관리자로 (쉼표로 여러 개, 가입 후 서버를 다시 켜면 적용)
   community:
     hot-like-count: 5      # 좋아요가 이만큼 모이면 목록에 "인기" 배지
     blind-report-count: 5  # 신고가 이만큼 쌓이면 글을 가림 (글쓴이 · 관리자만 열람)

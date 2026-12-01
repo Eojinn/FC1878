@@ -1,0 +1,71 @@
+package Eojinn.FC1878.admin;
+
+import Eojinn.FC1878.community.post.Post;
+import Eojinn.FC1878.community.post.PostCategory;
+import Eojinn.FC1878.community.post.PostReport;
+import Eojinn.FC1878.community.post.ReportReason;
+import Eojinn.FC1878.member.Member;
+import Eojinn.FC1878.member.Role;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class AdminDtos {
+
+    /** 대시보드 숫자 (회원은 탈퇴 제외, 글은 삭제 제외. today = 오늘 0시부터) */
+    public record Stats(long members, long membersToday, long admins,
+                        long posts, long postsToday,
+                        long pendingReports, long blindedPosts) {
+    }
+
+    public record ReasonStat(ReportReason reason, long count) {
+    }
+
+    /**
+     * 신고 들어온 글 한 줄
+     * @param pendingReports 관리자가 마지막으로 확인한 뒤 새로 들어온 신고 수
+     * @param reasons        사유별 신고 수 (많은 순)
+     */
+    public record ReportedPost(Long postId, PostCategory category, String title,
+                               Long authorId, String authorNickname,
+                               int reportCount, int pendingReports, boolean blinded, boolean deleted,
+                               List<ReasonStat> reasons, LocalDateTime lastReportedAt, LocalDateTime createdAt) {
+        public static ReportedPost of(Post p, List<ReasonStat> reasons, LocalDateTime lastReportedAt) {
+            return new ReportedPost(p.getId(), p.getCategory(), p.getTitle(),
+                    p.getAuthor().getId(), p.getAuthor().getNickname(),
+                    p.getReportCount(), p.pendingReportCount(), p.isBlinded(), p.isDeleted(),
+                    reasons, lastReportedAt, p.getCreatedAt());
+        }
+    }
+
+    /** 신고 한 건 */
+    public record ReportItem(Long id, Long reporterId, String reporterNickname,
+                             ReportReason reason, String detail, LocalDateTime createdAt) {
+        public static ReportItem from(PostReport r) {
+            return new ReportItem(r.getId(), r.getMember().getId(), r.getMember().getNickname(),
+                    r.getReason(), r.getDetail(), r.getCreatedAt());
+        }
+    }
+
+    /** 신고 처리 결과 */
+    public record PostActionResponse(Long postId, boolean blinded, boolean deleted, int pendingReports) {
+        public static PostActionResponse from(Post p) {
+            return new PostActionResponse(p.getId(), p.isBlinded(), p.isDeleted(), p.pendingReportCount());
+        }
+    }
+
+    /** 회원 한 줄 (소셜 가입 임시 이메일은 빈 값) */
+    public record MemberRow(Long id, String email, String nickname, Role role, int point,
+                            long postCount, boolean passwordLogin, LocalDateTime createdAt) {
+        public static MemberRow of(Member m, long postCount) {
+            String email = m.getEmail().endsWith("@social.fc1878") ? null : m.getEmail();
+            return new MemberRow(m.getId(), email, m.getNickname(), m.getRole(), m.getPoint(),
+                    postCount, m.isPasswordLogin(), m.getCreatedAt());
+        }
+    }
+
+    /** 권한 바꾸기: USER 또는 ADMIN */
+    public record RoleRequest(@NotNull Role role) {
+    }
+}

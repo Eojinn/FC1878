@@ -33,6 +33,7 @@ export default function Header() {
             <HeaderSearch />
             {user ? (
               <>
+                {user.role === 'ADMIN' && <Link to="/admin" className="btn btn--ghost admin-link">관리자</Link>}
                 <Link to="/me" className="user-chip">
                   {user.favoriteTeamLogo && <Emblem src={user.favoriteTeamLogo} name={user.favoriteTeamName} size={22} />}
                   <span>{user.nickname}</span>
