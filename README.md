@@ -97,7 +97,7 @@
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V22`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V23`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -145,8 +145,7 @@ FC1878
 │   │   ├── career                # 선수 커리어 (Wikidata 조회, 24시간 캐시)
 │   │   ├── news                  # 해외축구 뉴스 (네이버 뉴스 검색, 10분 캐시)
 │   │   ├── chat                  # AI 축구 챗봇 (Gemini 함수 호출로 DB 조회, 하루 질문 수 제한)
-│   │   ├── admin                 # 관리자 (대시보드 · 신고 처리 · 회원 권한, ADMIN_EMAILS 로 첫 관리자 지정)
-│   │   └── dev                   # API 키가 없을 때 쓰는 샘플 데이터
+│   │   └── admin                 # 관리자 (대시보드 · 신고 처리 · 회원 권한, ADMIN_EMAILS 로 첫 관리자 지정)
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
 │       └── db/migration          # Flyway SQL (V1__init.sql …)
@@ -273,7 +272,7 @@ curl http://localhost:8080/actuator/health
 
 | 환경변수 | 용도 |
 |---|---|
-| `FOOTBALL_API_KEY` | football-data.org 토큰 (없으면 샘플 데이터 사용) |
+| `FOOTBALL_API_KEY` | football-data.org 토큰 (없으면 경기 · 순위가 비어 있음) |
 | `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` | 구글 로그인 |
 | `KAKAO_CLIENT_ID` · `KAKAO_CLIENT_SECRET` | 카카오 로그인 |
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 해외축구 뉴스 (네이버 API 허브) |
@@ -380,7 +379,7 @@ frontend/dist/
 - **득점 · 도움 순위**: 3시간마다 받아 두는 대회별 득점 순위(football-data.org `GET /competitions/{code}/scorers`, 무료 플랜 최대 100명, `player_stat` 테이블)로 계산합니다. 득점은 골 → 도움 → 경기 수 적은 순, 도움은 도움 → 골 → 경기 수 적은 순으로 정렬합니다. 도움 순위는 이 100명 안에서만 매겨져서 골 없이 도움만 많은 선수는 빠질 수 있습니다.
 - **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
   플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
-- 토큰이 없으면 화면 확인용 **샘플 데이터**가 들어갑니다. 샘플에서 실제 데이터로 바꿀 때는 `docker compose down -v` 로 DB를 비우고 다시 실행하세요.
+- 토큰이 없으면 경기 · 순위 · 선수 데이터가 비어 있습니다. (예전의 샘플 데이터 기능은 운영에 가짜 데이터 · 공개 비밀번호 계정이 들어갈 수 있어서 없앴고, `V23` 이 남아 있던 샘플 계정을 탈퇴 처리합니다)
 
 ### 해외파
 
@@ -452,7 +451,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - 경기를 고르면 두 팀이 올라오고, 각 팀 스쿼드를 football-data.org 에서 받아와 **포지션별로 11명을 자동 배치**합니다.
   무료 플랜에서는 실제 선발 라인업을 받을 수 없어서, 실제 선발과 다를 수 있습니다. (벤치에서 교체 가능)
 - 스쿼드는 분당 요청 제한 때문에 팀마다 12시간 동안 서버 메모리에 저장해 두고 씁니다.
-- API 키가 없으면(샘플 데이터) 번호만 있는 선수로 표시되고, 이름은 직접 입력할 수 있습니다.
+- API 키가 없으면 번호만 있는 선수로 표시되고, 이름은 직접 입력할 수 있습니다.
 - 화면 왼쪽 패널에서 팀 설정 · 선수 교체를 하고, 팀은 이름(영문 · 한글 · 별명)으로 검색해서 고릅니다. (↑↓ · Enter 로도 선택)
 - 판은 브라우저(localStorage)에 자동 저장되고, `이미지로 저장` 을 누르면 팀 이름 · 포메이션이 들어간 PNG 로 받을 수 있습니다.
 - **저장 · 공유**(로그인): `저장` 하면 판 전체(JSON)가 `tactic_board` 테이블(`V22`)에 저장되고 10자리 공유 코드가 생깁니다. 회원당 30개, 판 하나 최대 200,000자.
