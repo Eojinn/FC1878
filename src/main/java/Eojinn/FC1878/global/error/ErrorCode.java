@@ -45,6 +45,9 @@ public enum ErrorCode {
     TOO_MANY_IMAGES(HttpStatus.BAD_REQUEST, "이미지는 5장까지 올릴 수 있어요."),
     TOO_MANY_TAGS(HttpStatus.BAD_REQUEST, "태그는 5개까지 달 수 있어요."),
     TAG_NOT_FOUND(HttpStatus.BAD_REQUEST, "태그한 팀이나 선수를 찾을 수 없어요."),
+    TACTIC_NOT_FOUND(HttpStatus.NOT_FOUND, "전술판을 찾을 수 없어요. 삭제됐을 수 있어요."),
+    TOO_MANY_TACTICS(HttpStatus.BAD_REQUEST, "전술판은 30개까지 저장할 수 있어요. 안 쓰는 판을 지워 주세요."),
+    INVALID_TACTIC(HttpStatus.BAD_REQUEST, "전술판 데이터가 올바르지 않아요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");
 

@@ -58,6 +58,10 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     private int reportReviewedCount;
 
+    /** 붙인 전술판 공유 코드 (없으면 null) → 상세에서 전술판을 그대로 보여 줌 */
+    @Column(length = 12)
+    private String tacticCode;
+
     /** 첨부 이미지 (순서대로, 최대 5장) */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder asc")
@@ -96,6 +100,10 @@ public class Post extends BaseTimeEntity {
     public void replaceImages(List<String> urls) {
         this.images.clear();
         for (int i = 0; i < urls.size(); i++) this.images.add(PostImage.of(this, urls.get(i), i));
+    }
+
+    public void attachTactic(String code) {
+        this.tacticCode = code;
     }
 
     /** 태그를 통째로 바꾸기 */

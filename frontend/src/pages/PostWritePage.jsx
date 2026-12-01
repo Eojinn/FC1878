@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import ImagePicker from '../components/ImagePicker';
@@ -14,11 +14,18 @@ export default function PostWritePage() {
   // 팀 · 선수 페이지의 "이야기 쓰기"로 오면 그 태그를 미리 달아 둠 (?tagType=TEAM&tagId=2&tagName=토트넘)
   const preset = !id && params.get('tagType') && params.get('tagId')
     ? [{ type: params.get('tagType'), id: Number(params.get('tagId')), name: params.get('tagName') || '태그' }] : [];
-  const [form, setForm] = useState({ category: 'FREE', title: '', content: '', imageUrls: [], tags: preset });
+  // 전술판의 "전술 게시판에 올리기"로 오면 카테고리 · 제목 · 전술판 · 판 이미지가 채워져 있음
+  const fromBoard = useLocation().state?.preset;
+  const [form, setForm] = useState({
+    category: fromBoard?.category ?? 'FREE', title: fromBoard?.title ?? '', content: '',
+    imageUrls: fromBoard?.imageUrls ?? [], tags: preset, tacticCode: fromBoard?.tacticCode ?? null,
+  });
+  const [tacticTitle, setTacticTitle] = useState(fromBoard?.tacticTitle ?? null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content, imageUrls: p.images || [], tags: (p.tags || []).map((t) => ({ type: t.type, id: t.id, name: t.name })) }));
+    if (id) api.post(id).then((p) => setForm({ category: p.category, title: p.title, content: p.content, imageUrls: p.images || [], tags: (p.tags || []).map((t) => ({ type: t.type, id: t.id, name: t.name })),
+      tacticCode: p.tacticCode ?? null }));
   }, [id]);
 
   if (!loading && !user) return <Navigate to="/login" state={{ from: '/community/write' }} replace />;
@@ -54,6 +61,14 @@ export default function PostWritePage() {
         <span>내용</span>
         <textarea required rows={12} value={form.content} onChange={set('content')} />
       </label>
+      {form.tacticCode && (
+        <div className="attached-tactic">
+          <span className="tag-chip tag-chip--tactic"><span className="tag-chip__kind">전술판</span>{tacticTitle || '첨부한 전술판'}</span>
+          <span className="muted small">글 상세에서 전술판이 그대로 보여요</span>
+          <Link to={`/tactics/${form.tacticCode}`} target="_blank" className="more">미리 보기</Link>
+          <button type="button" className="link-btn" onClick={() => { setForm((f) => ({ ...f, tacticCode: null })); setTacticTitle(null); }}>빼기</button>
+        </div>
+      )}
       <TagPicker tags={form.tags} onChange={(tags) => setForm((f) => ({ ...f, tags }))} />
       <ImagePicker urls={form.imageUrls} onChange={(imageUrls) => setForm((f) => ({ ...f, imageUrls }))} />
       {error && <p className="error-text">{error}</p>}

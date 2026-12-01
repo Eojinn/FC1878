@@ -4,6 +4,7 @@ import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import ImageGallery from '../components/ImageGallery';
 import AdminPostBar from '../components/AdminPostBar';
+import TacticEmbed from '../components/TacticEmbed';
 import ReportDialog from '../components/ReportDialog';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
@@ -101,6 +102,7 @@ export default function PostDetailPage() {
               </div>
             )}
             <div className="post__body">{post.content}</div>
+            {post.tacticCode && <TacticEmbed code={post.tacticCode} />}
             <ImageGallery images={post.images} />
             <LikeButton post={post} onChange={(patch) => setPost((p) => ({ ...p, ...patch }))} />
             {user?.id === post.authorId ? (

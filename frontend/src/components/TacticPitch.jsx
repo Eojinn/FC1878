@@ -94,7 +94,7 @@ const TacticPitch = forwardRef(function TacticPitch(
   };
 
   const onBackgroundDown = (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || tool === 'view') return; // 읽기 전용(공유 보기 · 게시글)
     if (tool === 'move') { onSelect(null); return; }
     if (tool === 'erase') return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -151,7 +151,7 @@ const TacticPitch = forwardRef(function TacticPitch(
   const erase = (id) => set((b) => ({ ...b, drawings: b.drawings.filter((d) => d.id !== id) }));
 
   const sides = board.show === 'both' ? ['home', 'away'] : [board.show];
-  const cursor = tool === 'move' ? 'default' : tool === 'erase' ? 'not-allowed' : 'crosshair';
+  const cursor = tool === 'move' || tool === 'view' ? 'default' : tool === 'erase' ? 'not-allowed' : 'crosshair';
 
   return (
     <svg ref={svgRef} className="tactic-pitch" viewBox={`-4 -4 ${PITCH_W + 8} ${PITCH_H + 8}`}

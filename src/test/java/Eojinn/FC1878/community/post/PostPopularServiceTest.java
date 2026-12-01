@@ -3,6 +3,7 @@ package Eojinn.FC1878.community.post;
 import Eojinn.FC1878.community.post.PostDtos.PostSummaryResponse;
 import Eojinn.FC1878.global.common.PageResponse;
 import Eojinn.FC1878.member.MemberService;
+import Eojinn.FC1878.tactic.TacticBoardService;
 import Eojinn.FC1878.upload.ImageStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,13 +38,14 @@ class PostPopularServiceTest {
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
     @Mock ImageStorage imageStorage;
+    @Mock TacticBoardService tacticBoardService;
     @Mock PostTagResolver tagResolver;
 
     PostService service;
 
     @BeforeEach
     void setUp() {
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, tagResolver);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, tagResolver, tacticBoardService);
         ReflectionTestUtils.setField(service, "hotLikeCount", 5);
     }
 

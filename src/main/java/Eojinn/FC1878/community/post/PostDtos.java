@@ -11,12 +11,16 @@ public final class PostDtos {
     private PostDtos() {
     }
 
-    /** imageUrls: POST /api/uploads/images 로 받은 주소들 (순서대로, 최대 5장, 생략하면 이미지 없음) */
+    /**
+     * imageUrls: POST /api/uploads/images 로 받은 주소들 (순서대로, 최대 5장, 생략하면 이미지 없음)
+     * tacticCode: 붙일 전술판 공유 코드 (POST /api/tactics 응답의 shareCode, 생략하면 없음)
+     */
     public record PostRequest(@NotNull PostCategory category,
                               @NotBlank @Size(max = 200) String title,
                               @NotBlank @Size(max = 20000) String content,
                               @Size(max = 5, message = "이미지는 5장까지 올릴 수 있어요.") List<String> imageUrls,
-                              @Size(max = 5, message = "태그는 5개까지 달 수 있어요.") List<TagRequest> tags) {
+                              @Size(max = 5, message = "태그는 5개까지 달 수 있어요.") List<TagRequest> tags,
+                              @Size(max = 12) String tacticCode) {
     }
 
     /** 태그 요청: TEAM 이면 팀 id, PLAYER 면 선수 id (선수 페이지가 있는 선수만) */
@@ -34,14 +38,15 @@ public final class PostDtos {
     /** hot: 반응이 많은 글 (좋아요가 app.community.hot-like-count 이상) → 목록에 "인기" 배지 */
     public record PostSummaryResponse(Long id, String category, String title, String authorNickname,
                                       int viewCount, int likeCount, int commentCount, boolean hot,
-                                      String thumbnail, int imageCount, List<TagResponse> tags, LocalDateTime createdAt) {
+                                      String thumbnail, int imageCount, List<TagResponse> tags, boolean hasTactic,
+                                      LocalDateTime createdAt) {
         /** thumbnail: 첫 번째 이미지 주소 (없으면 null) */
         public static PostSummaryResponse from(Post p, int hotLikeCount) {
             List<String> images = p.imageUrls();
             return new PostSummaryResponse(p.getId(), p.getCategory().name(), p.getTitle(),
                     p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), p.getCommentCount(),
                     p.getLikeCount() >= hotLikeCount, images.isEmpty() ? null : images.get(0), images.size(),
-                    TagResponse.of(p), p.getCreatedAt());
+                    TagResponse.of(p), p.getTacticCode() != null, p.getCreatedAt());
         }
     }
 
@@ -52,12 +57,12 @@ public final class PostDtos {
     public record PostDetailResponse(Long id, String category, String title, String content,
                                      Long authorId, String authorNickname, int viewCount, int likeCount, boolean liked,
                                      int commentCount, boolean reported, boolean blinded, List<String> images,
-                                     List<TagResponse> tags, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                                     List<TagResponse> tags, String tacticCode, LocalDateTime createdAt, LocalDateTime updatedAt) {
         public static PostDetailResponse from(Post p, boolean liked, boolean reported) {
             return new PostDetailResponse(p.getId(), p.getCategory().name(), p.getTitle(), p.getContent(),
                     p.getAuthor().getId(), p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), liked,
                     p.getCommentCount(), reported, p.isBlinded(), p.imageUrls(), TagResponse.of(p),
-                    p.getCreatedAt(), p.getUpdatedAt());
+                    p.getTacticCode(), p.getCreatedAt(), p.getUpdatedAt());
         }
     }
 

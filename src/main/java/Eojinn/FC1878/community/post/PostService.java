@@ -6,6 +6,7 @@ import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.MemberService;
 import Eojinn.FC1878.member.Role;
+import Eojinn.FC1878.tactic.TacticBoardService;
 import Eojinn.FC1878.upload.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,7 @@ public class PostService {
     private final MemberService memberService;
     private final ImageStorage imageStorage;
     private final PostTagResolver tagResolver;
+    private final TacticBoardService tacticBoardService;
 
     static final int MAX_IMAGES = 5;
 
@@ -99,6 +101,7 @@ public class PostService {
         Post post = Post.create(memberService.getMember(memberId), req.category(), req.title(), req.content());
         post.replaceImages(checkedImages(req.imageUrls()));
         post.replaceTags(tagResolver.resolve(req.tags()));
+        post.attachTactic(checkedTactic(req.tacticCode()));
         return postRepository.save(post).getId();
     }
 
@@ -108,6 +111,7 @@ public class PostService {
         post.edit(req.category(), req.title(), req.content());
         post.replaceImages(checkedImages(req.imageUrls()));
         post.replaceTags(tagResolver.resolve(req.tags()));
+        post.attachTactic(checkedTactic(req.tacticCode()));
         return detail(post, memberId);
     }
 
@@ -163,6 +167,13 @@ public class PostService {
         postRepository.addReport(postId, blindReportCount);
         boolean blinded = postRepository.findById(postId).map(Post::isBlinded).orElse(false);
         return new ReportResponse(postId, true, blinded);
+    }
+
+    /** 붙일 전술판이 실제로 있는지 (빈 값이면 붙이지 않음) */
+    private String checkedTactic(String code) {
+        if (code == null || code.isBlank()) return null;
+        if (!tacticBoardService.exists(code.strip())) throw new BusinessException(ErrorCode.TACTIC_NOT_FOUND);
+        return code.strip();
     }
 
     /** 우리 서버에 올린 이미지 주소만, 중복 없이, 5장까지 */

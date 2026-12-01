@@ -15,6 +15,7 @@ export default function PostRow({ p, rank }) {
         {rank != null && <span className={'post-rank' + (rank <= 3 ? ' is-top' : '')}>{rank}</span>}
         <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>
         {p.hot && <span className="hot-badge" title="좋아요가 많은 글">인기</span>}
+        {p.hasTactic && <span className="tactic-badge" title="전술판이 붙은 글">전술판</span>}
         <span className="ellipsis">{p.title}</span>
         {p.commentCount > 0 && <span className="comment-count" aria-label={`댓글 ${p.commentCount}개`}>[{num(p.commentCount)}]</span>}
       </span>

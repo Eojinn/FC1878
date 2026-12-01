@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
+import { useAuth } from '../auth/AuthContext';
+import TacticLibrary from '../components/TacticLibrary';
 import Emblem from '../components/Emblem';
 import TeamPicker from '../components/TeamPicker';
 import TacticPitch from '../components/TacticPitch';
@@ -10,8 +12,8 @@ import { POSITION_LABEL } from '../utils/countries';
 import { dateTabs, hhmm } from '../utils/format';
 import { positionNumber, slotNumbers } from '../utils/positionNumber';
 import { FORMATIONS, PITCH_H, PITCH_W, arrange, formationSlots, placeholderPlayers } from '../utils/formations';
+import { STORAGE_KEY, copyText, loadSavedMeta, shareUrl, storeSavedMeta } from '../utils/tacticStorage';
 
-const STORAGE_KEY = 'fc1878.tacticboard.v1';
 const DRAW_COLORS = ['#FFFFFF', '#FFE45C', '#FF4D63', '#5CC8FF'];
 const TEAM_COLORS = ['#D7263D', '#2F6FEB', '#F5F5F5', '#111111', '#7A1F3D', '#6CABDD', '#FDB913', '#1D8F5A'];
 const TOOLS = [
@@ -71,8 +73,26 @@ function pickLineup(squad, formation) {
   return chosen.map(fromSquad);
 }
 
-/** 피치 SVG → PNG 파일 저장 (위에 팀 이름·포메이션을 적어서) */
+/** 판 제목용 요약: "토트넘 4-3-3 vs 아스널 4-4-2" */
+function boardTitle(board) {
+  const { home, away } = board.teams;
+  return board.show === 'both'
+    ? `${home.name} ${home.formation}  vs  ${away.name} ${away.formation}`
+    : `${board.teams[board.show].name} ${board.teams[board.show].formation}`;
+}
+
+/** 피치 SVG → PNG 파일 저장 */
 async function savePng(svg, board) {
+  const blob = await renderPng(svg, board);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fc1878-tactics-${new Date().toISOString().slice(0, 10)}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** 피치 SVG → PNG 이미지 (위에 팀 이름·포메이션을 적어서). 게시판에 올릴 때도 씀 */
+export async function renderPng(svg, board) {
   const W = 2100;
   const H = Math.round((W * (PITCH_H + 8)) / (PITCH_W + 8));
   const head = 120;
@@ -94,10 +114,7 @@ async function savePng(svg, board) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#140B0D';
     ctx.fillRect(0, 0, W, H + head);
-    const { home, away } = board.teams;
-    const title = board.show === 'both'
-      ? `${home.name} ${home.formation}  vs  ${away.name} ${away.formation}`
-      : `${board.teams[board.show].name} ${board.teams[board.show].formation}`;
+    const title = boardTitle(board);
     ctx.fillStyle = '#F3E9EB';
     ctx.font = '700 52px "Noto Sans KR", sans-serif';
     ctx.textBaseline = 'middle';
@@ -107,10 +124,7 @@ async function savePng(svg, board) {
     ctx.textAlign = 'right';
     ctx.fillText('FC1878', W - 48, head / 2);
     ctx.drawImage(img, 0, head, W, H);
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `fc1878-tactics-${new Date().toISOString().slice(0, 10)}.png`;
-    a.click();
+    return await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('이미지를 만들지 못했어요'))), 'image/png'));
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -164,6 +178,12 @@ export default function TacticBoardPage() {
   const [squadLoading, setSquadLoading] = useState({ home: false, away: false });
   const [benchQuery, setBenchQuery] = useState('');
   const [notice, setNotice] = useState('');
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState(loadSavedMeta);   // 지금 판이 서버의 어느 저장본인지 { id, title, shareCode }
+  const [library, setLibrary] = useState(null);        // 'save' | 'list' | null
+  const [afterSave, setAfterSave] = useState(null);    // 저장 뒤 이어서 할 일: 'share' | 'post'
+  const [posting, setPosting] = useState(false);
   const svgRef = useRef(null);
   const wrapRef = useRef(null);
   const { data: teams } = useAsync(() => api.teams(), []);
@@ -314,6 +334,63 @@ export default function TacticBoardPage() {
     setSelected(null);
     setSquads({ home: null, away: null });
     set(initialBoard());
+    detachSaved();
+  };
+
+  /* ===== 저장 · 공유 · 게시판에 올리기 ===== */
+  const detachSaved = () => { setSaved(null); storeSavedMeta(null); };
+  const needLogin = () => {
+    if (user) return false;
+    navigate('/login', { state: { from: '/tacticboard' } });
+    return true;
+  };
+
+  const share = async (meta = saved) => {
+    if (needLogin()) return;
+    if (!meta) { setAfterSave('share'); setLibrary('save'); return; }
+    const url = shareUrl(meta.shareCode);
+    setNotice((await copyText(url)) ? `공유 링크를 복사했어요: ${url}` : `공유 링크: ${url}`);
+  };
+
+  const postToBoard = async (meta = saved) => {
+    if (needLogin()) return;
+    if (!meta) { setAfterSave('post'); setLibrary('save'); return; }
+    setPosting(true);
+    try {
+      // 게시글에는 지금 모습이 보이게 저장본을 최신으로 맞추고, 이미지도 만들어 첨부
+      const latest = await api.updateTactic(meta.id, meta.title, board)
+        .catch((e) => (e.status === 404 || e.status === 403 ? api.saveTactic(meta.title, board) : Promise.reject(e)));
+      const m = { id: latest.id, title: latest.title, shareCode: latest.shareCode };
+      setSaved(m); storeSavedMeta(m);
+      const png = await renderPng(svgRef.current, board);
+      const { url } = await api.uploadImage(new File([png], 'tactics.png', { type: 'image/png' }));
+      navigate('/community/write', {
+        state: { preset: { category: 'TACTICS', title: m.title, tacticCode: m.shareCode, tacticTitle: m.title, imageUrls: [url] } },
+      });
+    } catch (e) {
+      setNotice(`게시판에 올리지 못했어요: ${e.message}`);
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const onSaved = (meta, deleted = false) => {
+    if (deleted) { detachSaved(); return; }
+    setSaved(meta); storeSavedMeta(meta); setLibrary(null);
+    setNotice(`'${meta.title}' 저장했어요. 공유 링크: ${shareUrl(meta.shareCode)}`);
+    const next = afterSave;
+    setAfterSave(null);
+    if (next === 'share') share(meta);
+    if (next === 'post') postToBoard(meta);
+  };
+
+  const openSaved = (b, meta) => {
+    setLibrary(null);
+    setSelected(null);
+    set(b);
+    setSaved(meta); storeSavedMeta(meta);
+    ['home', 'away'].forEach((side) => loadSquad(side, b.teams?.[side]?.teamId ?? null, false));
+    setNotice(`'${meta.title}' 전술판을 열었어요.`);
   };
 
   const team = board.teams[panelSide];
@@ -362,10 +439,18 @@ export default function TacticBoardPage() {
                       onClick={() => set((b) => ({ ...b, drawings: [] }))}>그림 지우기</button>
             </div>
             <span className="grow" />
+            <div className="tb-group tb-group--share" aria-label="저장 · 공유">
+              <button type="button" className="tb-tool" onClick={() => !needLogin() && setLibrary('save')}>저장</button>
+              <button type="button" className="tb-tool" onClick={() => !needLogin() && setLibrary('list')}>내 전술판</button>
+              <button type="button" className="tb-tool" onClick={() => share()}>공유 링크</button>
+              <button type="button" className="btn btn--primary btn--sm" disabled={posting} onClick={() => postToBoard()}>
+                {posting ? '올릴 준비 중…' : '전술 게시판에 올리기'}
+              </button>
+            </div>
             <div className="tb-group">
               <button type="button" className="tb-tool" onClick={toggleFullscreen}>⛶ 전체 화면</button>
               <button type="button" className="tb-tool" onClick={resetBoard}>초기화</button>
-              <button type="button" className="btn btn--primary btn--sm" onClick={() => savePng(svgRef.current, board)}>
+              <button type="button" className="tb-tool" onClick={() => savePng(svgRef.current, board)}>
                 이미지로 저장
               </button>
             </div>
@@ -384,11 +469,18 @@ export default function TacticBoardPage() {
             <TacticPitch ref={svgRef} board={board} tool={tool} color={color} colors={DRAW_COLORS}
                          showNames={showNames} selected={selected} history={history}
                          onSelect={(sel) => { setSelected(sel); if (sel) setSideTab('players'); }} />
+            {saved && (
+              <p className="tb-saved muted small">
+                저장본: <strong>{saved.title}</strong>
+                {' · '}<a href={`/tactics/${saved.shareCode}`} target="_blank" rel="noreferrer">공유 보기</a>
+                {' · '}<button type="button" className="link-btn" onClick={detachSaved} title="다음 저장은 새 전술판으로">새 판으로 분리</button>
+              </p>
+            )}
             {notice && <p className="tb-notice" role="status">{notice}</p>}
           </div>
           <p className="muted small">
             이동 도구로 선수·공을 끌어 옮기고, 선수를 누르면 왼쪽 ‘선수 교체’에서 벤치 선수와 바꿀 수 있어요.
-            판은 이 브라우저에 자동으로 저장돼요.
+            판은 이 브라우저에 자동으로 저장되고, 로그인하면 ‘저장’으로 서버에 보관하고 공유 링크를 만들 수 있어요.
           </p>
         </div>
 
@@ -514,6 +606,10 @@ export default function TacticBoardPage() {
           )}
         </aside>
       </div>
+      {library && (
+        <TacticLibrary mode={library} board={board} saved={saved} defaultTitle={boardTitle(board).replace(/\s+/g, ' ')}
+                       onClose={() => { setLibrary(null); setAfterSave(null); }} onSaved={onSaved} onOpen={openSaved} />
+      )}
     </div>
   );
 }

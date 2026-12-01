@@ -64,6 +64,11 @@ export const api = {
   likePost: (id) => request(`/posts/${id}/like`, { method: 'POST' }),
   unlikePost: (id) => request(`/posts/${id}/like`, { method: 'DELETE' }),
   uploadImage: (file) => upload('/uploads/images', file),
+  myTactics: () => request('/tactics/me'),
+  saveTactic: (title, board) => request('/tactics', { method: 'POST', body: { title, data: JSON.stringify(board) } }),
+  updateTactic: (id, title, board) => request(`/tactics/${id}`, { method: 'PUT', body: { title, data: JSON.stringify(board) } }),
+  deleteTactic: (id) => request(`/tactics/${id}`, { method: 'DELETE' }),
+  sharedTactic: (code) => request(`/tactics/shared/${code}`),
   reportPost: (id, reason, detail) => request(`/posts/${id}/report`, { method: 'POST', body: { reason, detail } }),
 
   // 관리자 (ADMIN 만)

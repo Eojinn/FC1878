@@ -10,6 +10,7 @@ import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.MemberService;
 import Eojinn.FC1878.player.Player;
 import Eojinn.FC1878.player.PlayerRepository;
+import Eojinn.FC1878.tactic.TacticBoardService;
 import Eojinn.FC1878.upload.ImageStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -46,6 +47,7 @@ class PostTagTest {
     @Mock PostReportRepository reportRepository;
     @Mock MemberService memberService;
     @Mock ImageStorage imageStorage;
+    @Mock TacticBoardService tacticBoardService;
 
     PostTagResolver resolver;
     PostService service;
@@ -53,7 +55,7 @@ class PostTagTest {
     @BeforeEach
     void setUp() {
         resolver = new PostTagResolver(teamRepository, playerRepository);
-        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, resolver);
+        service = new PostService(postRepository, likeRepository, reportRepository, memberService, imageStorage, resolver, tacticBoardService);
         ReflectionTestUtils.setField(service, "hotLikeCount", 5);
 
         Team spurs = team(2, "Tottenham");
@@ -103,7 +105,7 @@ class PostTagTest {
         when(postRepository.save(any())).thenAnswer(inv -> withId(inv.getArgument(0), 100));
 
         service.create(1L, new PostRequest(PostCategory.FREE, "제목", "내용", null,
-                List.of(new TagRequest(TagType.PLAYER, 22L), new TagRequest(TagType.TEAM, 2L))));
+                List.of(new TagRequest(TagType.PLAYER, 22L), new TagRequest(TagType.TEAM, 2L)), null));
 
         ArgumentCaptor<Post> saved = ArgumentCaptor.forClass(Post.class);
         verify(postRepository).save(saved.capture());

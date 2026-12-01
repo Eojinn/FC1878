@@ -1234,3 +1234,25 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .admin-report-items__detail { grid-column: 1 / -1; }
   .admin-preview li { flex-wrap: wrap; }
 }
+/* ===== 전술판 저장 · 공유 ===== */
+.tb-group--share { flex-wrap: wrap; }
+.tb-saved { margin: 6px 0 0; }
+.tb-saved strong { color: var(--text); }
+.tactic-library { width: min(560px, 100%); }
+.tactic-library .tb-tabs { grid-template-columns: repeat(2, 1fr); }
+.tactic-library .field input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.tactic-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; }
+.tactic-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.tactic-list li.is-current { border-color: var(--accent); background: var(--accent-soft); }
+.tactic-list__main { display: flex; flex-direction: column; min-width: 0; }
+.tactic-list__main > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tactic-list__actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tactic-view .tactic-pitch { width: 100%; height: auto; display: block; border-radius: 10px; }
+.tactic-shared { padding: 14px; }
+.tactic-embed { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+.tactic-embed__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tag-chip--tactic .tag-chip__kind { background: var(--accent-soft); color: var(--accent-ink); }
+.tactic-badge { flex: none; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; color: var(--accent-ink); border: 1px solid var(--accent); }
+.attached-tactic { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--accent); }
+.attached-tactic .link-btn { margin-left: auto; }
+@media (max-width: 560px) { .tactic-list li { flex-direction: column; align-items: stretch; } .tactic-list__actions { justify-content: flex-end; } }
