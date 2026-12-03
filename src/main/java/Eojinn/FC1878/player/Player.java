@@ -69,10 +69,42 @@ public class Player extends BaseTimeEntity {
 
     private LocalDateTime photoCheckedAt;
 
-    /** 사진 조회 결과 기록 (못 찾았으면 사진은 그대로 두고 시각만) */
+    /** 사진 속 얼굴 위치 (FaceLocator, 사진 크기에 대한 비율). photoRatio 가 있으면 분석을 마친 것 */
+    // 이름이 대문자 한 글자로 끝나면(photoFaceX) 기본 규칙이 photo_facex 로 바꿔서 칸 이름을 직접 적음
+    @Column(name = "photo_face_x")
+    private Double photoFaceX;
+    @Column(name = "photo_face_y")
+    private Double photoFaceY;
+    @Column(name = "photo_face_w")
+    private Double photoFaceW;
+    @Column(name = "photo_ratio")
+    private Double photoRatio;
+
+    /** 사진 조회 결과 기록 (못 찾았으면 사진은 그대로 두고 시각만). 사진이 바뀌면 얼굴 위치를 다시 찾게 비움 */
     public void markPhoto(String file, LocalDateTime checkedAt) {
-        if (file != null && !file.isBlank()) this.photo = file;
+        if (file != null && !file.isBlank() && !file.equals(this.photo)) {
+            this.photo = file;
+            markFace(null, null);
+        }
         this.photoCheckedAt = checkedAt;
+    }
+
+    /** 얼굴 분석 결과 (ratio 만 있고 face 가 null 이면 얼굴을 못 찾은 사진) */
+    public void markFace(Double ratio, PhotoFocus face) {
+        this.photoRatio = ratio;
+        this.photoFaceX = face == null ? null : face.x();
+        this.photoFaceY = face == null ? null : face.y();
+        this.photoFaceW = face == null ? null : face.w();
+    }
+
+    public boolean needsFaceAnalysis() {
+        return photo != null && photoRatio == null;
+    }
+
+    /** 얼굴을 찾은 사진이면 그 위치, 아니면 null (화면은 위쪽 가운데 기준) */
+    public PhotoFocus photoFocus() {
+        if (photo == null || photoFaceW == null || photoRatio == null) return null;
+        return new PhotoFocus(photoFaceX, photoFaceY, photoFaceW, photoRatio);
     }
 
     public String photoUrl(int width) {

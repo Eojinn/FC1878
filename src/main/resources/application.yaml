@@ -80,6 +80,8 @@ app:
       private-key: ${APPLE_PRIVATE_KEY:}
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
+  player-photo:
+    face-detect: ${PLAYER_PHOTO_FACE_DETECT:true}   # 선수 사진 얼굴 인식 (OpenCV). false 면 사진을 위쪽 가운데 기준으로만 자름
   admin:
     emails: ${ADMIN_EMAILS:}   # 서버를 켤 때 이 이메일로 가입한 회원을 관리자로 (쉼표로 여러 개, 가입 후 서버를 다시 켜면 적용)
   community:

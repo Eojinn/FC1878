@@ -11,9 +11,12 @@ import java.nio.charset.StandardCharsets;
  */
 public final class PlayerPhoto {
 
-    /** 목록용 (검색 · 선수단 · 순위) / 선수 페이지용 크기 (px) */
-    public static final int SMALL = 96;
-    public static final int LARGE = 320;
+    /**
+     * 목록용 (검색 · 선수단 · 순위) / 선수 페이지 · 얼굴 분석용 크기 (px).
+     * 얼굴 중심으로 2~3배 확대해도 흐리지 않게 넉넉히, 위키미디어 표준 썸네일 크기로
+     */
+    public static final int SMALL = 250;
+    public static final int LARGE = 500;
 
     private static final String COMMONS = "https://commons.wikimedia.org/wiki/";
     private static final String FILE_PATH = "Special:FilePath/";

@@ -54,6 +54,10 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     List<Player> findNeedingPhoto(@Param("missingBefore") LocalDateTime missingBefore,
                                   @Param("foundBefore") LocalDateTime foundBefore, Pageable pageable);
 
+    /** 사진은 있는데 얼굴 위치를 아직 안 찾은 선수 (얼굴 인식을 넣기 전에 찾은 사진 등) */
+    @Query("select p from Player p where p.photo is not null and p.photoRatio is null order by p.id")
+    List<Player> findNeedingFace(Pageable pageable);
+
     /** 등번호가 없고, 아직 안 찾아봤거나 찾아본 지 오래된 선수 */
     @Query("""
             select p from Player p

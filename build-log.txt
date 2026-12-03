@@ -1,0 +1,1037 @@
+
+> Task :compileJava
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerRepository.java:55: error: Query is not a repeatable annotation interface
+    @Query("select p from Player p where p.photo is not null and p.photoRatio is null order by p.id")
+    ^
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:36: error: cannot find symbol
+        boolean korea = p.getNationality() != null && p.getNationality().toLowerCase(Locale.ROOT).contains("korea");
+                         ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:36: error: cannot find symbol
+        boolean korea = p.getNationality() != null && p.getNationality().toLowerCase(Locale.ROOT).contains("korea");
+                                                       ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:37: error: cannot find symbol
+        CareerResponse res = careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+                                                   ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:37: error: cannot find symbol
+        CareerResponse res = careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+                                                                      ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:39: error: cannot find symbol
+        if (res.found() && res.koreanName() != null && p.getKoreanName() == null) {
+                                                        ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatService.java:101: error: cannot find symbol
+                log.debug("챗봇 도구 호출: {} {}", name, args);
+                ^
+  symbol:   variable log
+  location: class ChatService
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatService.java:121: error: cannot find symbol
+        log.debug("Gemini 빈 응답: {}", res);
+        ^
+  symbol:   variable log
+  location: class ChatService
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:53: error: cannot find symbol
+            if (!seen.add(NameQuery.key(p.getName()))) continue;
+                                         ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:54: error: cannot find symbol
+            if (p.getKoreanName() != null) seen.add(NameQuery.key(p.getKoreanName()));
+                 ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:54: error: cannot find symbol
+            if (p.getKoreanName() != null) seen.add(NameQuery.key(p.getKoreanName()));
+                                                                   ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:55: error: cannot find symbol
+            Long teamId = p.getTeam() != null ? p.getTeam().getId() : null;
+                           ^
+  symbol:   method getTeam()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:55: error: cannot find symbol
+            Long teamId = p.getTeam() != null ? p.getTeam().getId() : null;
+                                                 ^
+  symbol:   method getTeam()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:56: error: cannot find symbol
+            String ko = p.getKoreanName();
+                         ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+            players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                               ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                    p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                                                                                    ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+            players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                                                                             ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+            players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                                                                                                       ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                    Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                         ^
+  symbol:   method getPosition()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                    Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                                                      ^
+  symbol:   method getRole()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                    Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                                                                   ^
+  symbol:   method getTeamName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                    p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                     ^
+  symbol:   method getTeamLogoUrl()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                    p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                                         ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatTools.java:107: error: cannot find symbol
+            log.warn("챗봇 도구 {} 실패: {}", name, e.toString());
+            ^
+  symbol:   variable log
+  location: class ChatTools
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:104: error: invalid method reference
+                .findByPlayersAndSeason(players.stream().map(Player::getId).toList(), season).stream()
+                                                             ^
+  cannot find symbol
+    symbol:   method getId()
+    location: class Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:105: error: cannot find symbol
+                .collect(Collectors.groupingBy(s -> s.getPlayer().getId()));
+                                                     ^
+  symbol:   method getPlayer()
+  location: variable s of type Object
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:107: error: cannot find symbol
+            List<PlayerStat> list = stats.getOrDefault(p.getId(), List.of());
+                                                        ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                    ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                               ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                            ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                               ^
+  symbol:   method getShirtNumber()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                                                   ^
+  symbol:   method getRole()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+            return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                                                                ^
+  symbol:   method getPosition()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:109: error: cannot find symbol
+                    p.getNationality(), age(p.getDateOfBirth()),
+                     ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:109: error: cannot find symbol
+                    p.getNationality(), age(p.getDateOfBirth()),
+                                             ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:110: error: invalid method reference
+                    sum(list, PlayerStat::getPlayedMatches), list.isEmpty() ? null : list.stream().mapToInt(PlayerStat::getGoals).sum(),
+                              ^
+  cannot find symbol
+    symbol:   method getPlayedMatches(PlayerStat)
+    location: class PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:110: error: invalid method reference
+                    sum(list, PlayerStat::getPlayedMatches), list.isEmpty() ? null : list.stream().mapToInt(PlayerStat::getGoals).sum(),
+                                                                                                            ^
+  cannot find symbol
+    symbol:   method getGoals(T)
+    location: class PlayerStat
+  where T is a type-variable:
+    T extends Object declared in interface Stream
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:111: error: invalid method reference
+                    sum(list, PlayerStat::getAssists), p.photoUrl(PlayerPhoto.SMALL), p.photoFocus());
+                              ^
+  cannot find symbol
+    symbol:   method getAssists(PlayerStat)
+    location: class PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                    ^
+  symbol:   method getLeague()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                                    ^
+  symbol:   method getSeason()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                                                   ^
+  symbol:   method getPlayedMatches()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                        s.getGoals(), s.getAssists(), s.getPenalties()))
+                         ^
+  symbol:   method getGoals()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                        s.getGoals(), s.getAssists(), s.getPenalties()))
+                                       ^
+  symbol:   method getAssists()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                        s.getGoals(), s.getAssists(), s.getPenalties()))
+                                                       ^
+  symbol:   method getPenalties()
+  location: variable s of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:124: error: cannot find symbol
+        List<RecentTransfer> transfers = transferRepository.findTop5ByPlayerNameEnIgnoreCaseOrderByTransferDateDesc(p.getName())
+                                                                                                                     ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:126: error: cannot find symbol
+        Team team = p.getTeam();
+                     ^
+  symbol:   method getTeam()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                          ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                     ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                  ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                     ^
+  symbol:   method getRole()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                                  ^
+  symbol:   method getPosition()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+        return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                                                   ^
+  symbol:   method getShirtNumber()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                 ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                                     ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                                                             ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:129: error: cannot find symbol
+                team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers,
+                                                                ^
+  symbol:   method getTeamName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:129: error: cannot find symbol
+                team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers,
+                                                                                 ^
+  symbol:   method getTeamLogoUrl()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:130: error: cannot find symbol
+                p.photoUrl(PlayerPhoto.LARGE), PlayerPhoto.page(p.getPhoto()), p.photoFocus());
+                                                                 ^
+  symbol:   method getPhoto()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                    .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                        ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                    .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                      ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                    .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                                                    ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                    .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                                                                        ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:48: error: incompatible types: bad type in switch expression
+                    .orElseThrow(() -> new BusinessException(ErrorCode.TAG_NOT_FOUND));
+                                ^
+    no instance(s) of type variable(s) X exist so that Object conforms to String
+  where X,T are type-variables:
+    X extends Throwable declared in method <X>orElseThrow(Supplier<? extends X>)
+    T extends Object declared in class Optional
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\FaceLocator.java:95: error: cannot find symbol
+            log.warn("얼굴 인식(OpenCV)을 쓸 수 없어서 선수 사진은 위쪽 가운데 기준으로 보여요: {}", e.toString());
+            ^
+  symbol:   variable log
+  location: class FaceLocator
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:45: error: cannot find symbol
+        log.info("선수 한글 이름 찾기: {}명 중 {}명 찾음", targets.size(), found);
+        ^
+  symbol:   variable log
+  location: class KoreanNameSyncService
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:50: error: invalid method reference
+        String values = batch.stream().map(Player::getName).distinct()
+                                           ^
+  cannot find symbol
+    symbol:   method getName()
+    location: class Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:70: error: cannot find symbol
+            Player p = playerRepository.findById(detached.getId()).orElse(null);
+                                                         ^
+  symbol:   method getId()
+  location: variable detached of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:72: error: cannot find symbol
+            String ko = pick(byName.getOrDefault(p.getName().toLowerCase(Locale.ROOT), List.of()), p);
+                                                  ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:82: error: cannot find symbol
+        if (names.size() == 1 && (p.getDateOfBirth() == null || candidates.stream()
+                                   ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:83: error: cannot find symbol
+                .allMatch(r -> r.get("dob") == null || r.get("dob").startsWith(p.getDateOfBirth().toString())))) {
+                                                                                ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:86: error: cannot find symbol
+        if (p.getDateOfBirth() == null) return null;
+             ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:88: error: cannot find symbol
+                .filter(r -> r.get("dob") != null && r.get("dob").startsWith(p.getDateOfBirth().toString()))
+                                                                              ^
+  symbol:   method getDateOfBirth()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:41: error: invalid method reference
+        ToIntFunction<PlayerStat> goals = PlayerStat::getGoals;
+                                          ^
+  cannot find symbol
+    symbol:   method getGoals(PlayerStat)
+    location: class PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:42: error: cannot find symbol
+        ToIntFunction<PlayerStat> assists = st -> st.getAssists() == null ? 0 : st.getAssists();
+                                                    ^
+  symbol:   method getAssists()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:42: error: cannot find symbol
+        ToIntFunction<PlayerStat> assists = st -> st.getAssists() == null ? 0 : st.getAssists();
+                                                                                  ^
+  symbol:   method getAssists()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:48: error: cannot find symbol
+                .thenComparingInt(st -> st.getPlayedMatches() == null ? Integer.MAX_VALUE : st.getPlayedMatches())
+                                          ^
+  symbol:   method getPlayedMatches()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:48: error: cannot find symbol
+                .thenComparingInt(st -> st.getPlayedMatches() == null ? Integer.MAX_VALUE : st.getPlayedMatches())
+                                                                                              ^
+  symbol:   method getPlayedMatches()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:49: error: cannot find symbol
+                .thenComparing(st -> st.getPlayer().getName(), Comparator.nullsLast(Comparator.naturalOrder()));
+                                       ^
+  symbol:   method getPlayer()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:83: error: cannot find symbol
+        Player p = st.getPlayer();
+                     ^
+  symbol:   method getPlayer()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:84: error: cannot find symbol
+        TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
+                              ^
+  symbol:   method getTeam()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:84: error: cannot find symbol
+        TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
+                                                                       ^
+  symbol:   method getTeam()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                   ^
+  symbol:   method getTeamName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                                                                    ^
+  symbol:   method getTeamName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                                                                                     ^
+  symbol:   method getTeamLogoUrl()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                    ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                               ^
+  symbol:   method getName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                            ^
+  symbol:   method getKoreanName()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                               ^
+  symbol:   method getRole()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                                            ^
+  symbol:   method getPosition()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+        return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                                                             ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                          ^
+  symbol:   method getNationality()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                      ^
+  symbol:   method getPlayedMatches()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                             ^
+  symbol:   method getGoals()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                                            ^
+  symbol:   method getAssists()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                                                             ^
+  symbol:   method getPenalties()
+  location: variable st of type PlayerStat
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:69: error: cannot find symbol
+        log.info("선수 사진 찾기: {}명 중 {}명 찾음", targets.size(), found);
+        ^
+  symbol:   variable log
+  location: class PlayerPhotoSyncService
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:80: error: cannot find symbol
+            byte[] image = download(p.getPhoto());
+                                     ^
+  symbol:   method getPhoto()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:85: error: cannot find symbol
+            tx.executeWithoutResult(s -> playerRepository.findById(p.getId()).ifPresent(fresh -> {
+                                                                    ^
+  symbol:   method getId()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:86: error: cannot find symbol
+                if (Objects.equals(fresh.getPhoto(), p.getPhoto())) fresh.markFace(ratio, face);
+                                                      ^
+  symbol:   method getPhoto()
+  location: variable p of type Player
+C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:91: error: cannot find symbol
+        log.info("선수 사진 얼굴 찾기: {}장 중 {}장 얼굴 찾음", done, faces);
+        ^
+  symbol:   variable log
+  location: class PlayerPhotoSyncService
+100 errors
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/User/FC1878/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerRepository.java:55: error: Query is not a repeatable annotation interface
+      @Query("select p from Player p where p.photo is not null and p.photoRatio is null order by p.id")
+      ^
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:36: error: cannot find symbol
+          boolean korea = p.getNationality() != null && p.getNationality().toLowerCase(Locale.ROOT).contains("korea");
+                           ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:36: error: cannot find symbol
+          boolean korea = p.getNationality() != null && p.getNationality().toLowerCase(Locale.ROOT).contains("korea");
+                                                         ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:37: error: cannot find symbol
+          CareerResponse res = careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+                                                     ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:37: error: cannot find symbol
+          CareerResponse res = careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+                                                                        ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\career\CareerController.java:39: error: cannot find symbol
+          if (res.found() && res.koreanName() != null && p.getKoreanName() == null) {
+                                                          ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatService.java:101: error: cannot find symbol
+                  log.debug("챗봇 도구 호출: {} {}", name, args);
+                  ^
+    symbol:   variable log
+    location: class ChatService
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatService.java:121: error: cannot find symbol
+          log.debug("Gemini 빈 응답: {}", res);
+          ^
+    symbol:   variable log
+    location: class ChatService
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:53: error: cannot find symbol
+              if (!seen.add(NameQuery.key(p.getName()))) continue;
+                                           ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:54: error: cannot find symbol
+              if (p.getKoreanName() != null) seen.add(NameQuery.key(p.getKoreanName()));
+                   ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:54: error: cannot find symbol
+              if (p.getKoreanName() != null) seen.add(NameQuery.key(p.getKoreanName()));
+                                                                     ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:55: error: cannot find symbol
+              Long teamId = p.getTeam() != null ? p.getTeam().getId() : null;
+                             ^
+    symbol:   method getTeam()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:55: error: cannot find symbol
+              Long teamId = p.getTeam() != null ? p.getTeam().getId() : null;
+                                                   ^
+    symbol:   method getTeam()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:56: error: cannot find symbol
+              String ko = p.getKoreanName();
+                           ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+              players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                                 ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                      p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                                                                                      ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+              players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                                                                               ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:57: error: cannot find symbol
+              players.put("p" + p.getId(), new PlayerResult(ko != null ? ko : p.getName(), ko != null ? p.getName() : null,
+                                                                                                         ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                      Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                           ^
+    symbol:   method getPosition()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                      Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                                                        ^
+    symbol:   method getRole()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:58: error: cannot find symbol
+                      Optional.ofNullable(p.getPosition()).orElse(""), p.getRole(), p.getTeamName(), teamId,
+                                                                                     ^
+    symbol:   method getTeamName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                      p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                       ^
+    symbol:   method getTeamLogoUrl()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\search\SearchService.java:59: error: cannot find symbol
+                      p.getTeamLogoUrl(), p.getNationality(), "SQUAD", "/players/" + p.getId(),
+                                           ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\chat\ChatTools.java:107: error: cannot find symbol
+              log.warn("챗봇 도구 {} 실패: {}", name, e.toString());
+              ^
+    symbol:   variable log
+    location: class ChatTools
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:104: error: invalid method reference
+                  .findByPlayersAndSeason(players.stream().map(Player::getId).toList(), season).stream()
+                                                               ^
+    cannot find symbol
+      symbol:   method getId()
+      location: class Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:105: error: cannot find symbol
+                  .collect(Collectors.groupingBy(s -> s.getPlayer().getId()));
+                                                       ^
+    symbol:   method getPlayer()
+    location: variable s of type Object
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:107: error: cannot find symbol
+              List<PlayerStat> list = stats.getOrDefault(p.getId(), List.of());
+                                                          ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                      ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                 ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                              ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                                 ^
+    symbol:   method getShirtNumber()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                                                     ^
+    symbol:   method getRole()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:108: error: cannot find symbol
+              return new SquadMember(p.getId(), p.getName(), p.getKoreanName(), p.getShirtNumber(), p.getRole(), p.getPosition(),
+                                                                                                                  ^
+    symbol:   method getPosition()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:109: error: cannot find symbol
+                      p.getNationality(), age(p.getDateOfBirth()),
+                       ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:109: error: cannot find symbol
+                      p.getNationality(), age(p.getDateOfBirth()),
+                                               ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:110: error: invalid method reference
+                      sum(list, PlayerStat::getPlayedMatches), list.isEmpty() ? null : list.stream().mapToInt(PlayerStat::getGoals).sum(),
+                                ^
+    cannot find symbol
+      symbol:   method getPlayedMatches(PlayerStat)
+      location: class PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:110: error: invalid method reference
+                      sum(list, PlayerStat::getPlayedMatches), list.isEmpty() ? null : list.stream().mapToInt(PlayerStat::getGoals).sum(),
+                                                                                                              ^
+    cannot find symbol
+      symbol:   method getGoals(T)
+      location: class PlayerStat
+    where T is a type-variable:
+      T extends Object declared in interface Stream
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:111: error: invalid method reference
+                      sum(list, PlayerStat::getAssists), p.photoUrl(PlayerPhoto.SMALL), p.photoFocus());
+                                ^
+    cannot find symbol
+      symbol:   method getAssists(PlayerStat)
+      location: class PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                  .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                      ^
+    symbol:   method getLeague()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                  .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                                      ^
+    symbol:   method getSeason()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:121: error: cannot find symbol
+                  .map(s -> new PlayerSeasonStat(LeagueResponse.from(s.getLeague()), s.getSeason(), s.getPlayedMatches(),
+                                                                                                     ^
+    symbol:   method getPlayedMatches()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                          s.getGoals(), s.getAssists(), s.getPenalties()))
+                           ^
+    symbol:   method getGoals()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                          s.getGoals(), s.getAssists(), s.getPenalties()))
+                                         ^
+    symbol:   method getAssists()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:122: error: cannot find symbol
+                          s.getGoals(), s.getAssists(), s.getPenalties()))
+                                                         ^
+    symbol:   method getPenalties()
+    location: variable s of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:124: error: cannot find symbol
+          List<RecentTransfer> transfers = transferRepository.findTop5ByPlayerNameEnIgnoreCaseOrderByTransferDateDesc(p.getName())
+                                                                                                                       ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:126: error: cannot find symbol
+          Team team = p.getTeam();
+                       ^
+    symbol:   method getTeam()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                            ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                       ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                    ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                       ^
+    symbol:   method getRole()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                                    ^
+    symbol:   method getPosition()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:127: error: cannot find symbol
+          return new PlayerProfileResponse(p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getShirtNumber(),
+                                                                                                                     ^
+    symbol:   method getShirtNumber()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                  p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                   ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                  p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                                       ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:128: error: cannot find symbol
+                  p.getNationality(), p.getDateOfBirth(), age(p.getDateOfBirth()),
+                                                               ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:129: error: cannot find symbol
+                  team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers,
+                                                                  ^
+    symbol:   method getTeamName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:129: error: cannot find symbol
+                  team == null ? null : TeamResponse.from(team), p.getTeamName(), p.getTeamLogoUrl(), stats, transfers,
+                                                                                   ^
+    symbol:   method getTeamLogoUrl()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\team\ProfileService.java:130: error: cannot find symbol
+                  p.photoUrl(PlayerPhoto.LARGE), PlayerPhoto.page(p.getPhoto()), p.photoFocus());
+                                                                   ^
+    symbol:   method getPhoto()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                      .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                          ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                      .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                        ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                      .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                                                      ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:47: error: cannot find symbol
+                      .map((Player p) -> p.getKoreanName() != null && !p.getKoreanName().isBlank() ? p.getKoreanName() : p.getName())
+                                                                                                                          ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\community\post\PostTagResolver.java:48: error: incompatible types: bad type in switch expression
+                      .orElseThrow(() -> new BusinessException(ErrorCode.TAG_NOT_FOUND));
+                                  ^
+      no instance(s) of type variable(s) X exist so that Object conforms to String
+    where X,T are type-variables:
+      X extends Throwable declared in method <X>orElseThrow(Supplier<? extends X>)
+      T extends Object declared in class Optional
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\FaceLocator.java:95: error: cannot find symbol
+              log.warn("얼굴 인식(OpenCV)을 쓸 수 없어서 선수 사진은 위쪽 가운데 기준으로 보여요: {}", e.toString());
+              ^
+    symbol:   variable log
+    location: class FaceLocator
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:45: error: cannot find symbol
+          log.info("선수 한글 이름 찾기: {}명 중 {}명 찾음", targets.size(), found);
+          ^
+    symbol:   variable log
+    location: class KoreanNameSyncService
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:50: error: invalid method reference
+          String values = batch.stream().map(Player::getName).distinct()
+                                             ^
+    cannot find symbol
+      symbol:   method getName()
+      location: class Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:70: error: cannot find symbol
+              Player p = playerRepository.findById(detached.getId()).orElse(null);
+                                                           ^
+    symbol:   method getId()
+    location: variable detached of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:72: error: cannot find symbol
+              String ko = pick(byName.getOrDefault(p.getName().toLowerCase(Locale.ROOT), List.of()), p);
+                                                    ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:82: error: cannot find symbol
+          if (names.size() == 1 && (p.getDateOfBirth() == null || candidates.stream()
+                                     ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:83: error: cannot find symbol
+                  .allMatch(r -> r.get("dob") == null || r.get("dob").startsWith(p.getDateOfBirth().toString())))) {
+                                                                                  ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:86: error: cannot find symbol
+          if (p.getDateOfBirth() == null) return null;
+               ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\KoreanNameSyncService.java:88: error: cannot find symbol
+                  .filter(r -> r.get("dob") != null && r.get("dob").startsWith(p.getDateOfBirth().toString()))
+                                                                                ^
+    symbol:   method getDateOfBirth()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:41: error: invalid method reference
+          ToIntFunction<PlayerStat> goals = PlayerStat::getGoals;
+                                            ^
+    cannot find symbol
+      symbol:   method getGoals(PlayerStat)
+      location: class PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:42: error: cannot find symbol
+          ToIntFunction<PlayerStat> assists = st -> st.getAssists() == null ? 0 : st.getAssists();
+                                                      ^
+    symbol:   method getAssists()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:42: error: cannot find symbol
+          ToIntFunction<PlayerStat> assists = st -> st.getAssists() == null ? 0 : st.getAssists();
+                                                                                    ^
+    symbol:   method getAssists()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:48: error: cannot find symbol
+                  .thenComparingInt(st -> st.getPlayedMatches() == null ? Integer.MAX_VALUE : st.getPlayedMatches())
+                                            ^
+    symbol:   method getPlayedMatches()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:48: error: cannot find symbol
+                  .thenComparingInt(st -> st.getPlayedMatches() == null ? Integer.MAX_VALUE : st.getPlayedMatches())
+                                                                                                ^
+    symbol:   method getPlayedMatches()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:49: error: cannot find symbol
+                  .thenComparing(st -> st.getPlayer().getName(), Comparator.nullsLast(Comparator.naturalOrder()));
+                                         ^
+    symbol:   method getPlayer()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:83: error: cannot find symbol
+          Player p = st.getPlayer();
+                       ^
+    symbol:   method getPlayer()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:84: error: cannot find symbol
+          TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
+                                ^
+    symbol:   method getTeam()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:84: error: cannot find symbol
+          TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())
+                                                                         ^
+    symbol:   method getTeam()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                  : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                     ^
+    symbol:   method getTeamName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                  : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                                                                      ^
+    symbol:   method getTeamName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:85: error: cannot find symbol
+                  : p.getTeamName() != null ? new TeamResponse(null, p.getTeamName(), p.getTeamLogoUrl(), null) : null;
+                                                                                       ^
+    symbol:   method getTeamLogoUrl()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                      ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                 ^
+    symbol:   method getName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                              ^
+    symbol:   method getKoreanName()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                                 ^
+    symbol:   method getRole()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                                              ^
+    symbol:   method getPosition()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:86: error: cannot find symbol
+          return new LeaderRow(rank, p.getId(), p.getName(), p.getKoreanName(), p.getRole(), p.getPosition(), p.getNationality(),
+                                                                                                               ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                  isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                            ^
+    symbol:   method getNationality()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                  isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                        ^
+    symbol:   method getPlayedMatches()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                  isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                               ^
+    symbol:   method getGoals()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                  isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                                              ^
+    symbol:   method getAssists()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\LeaderService.java:87: error: cannot find symbol
+                  isKorean(p.getNationality()), team, st.getPlayedMatches(), st.getGoals(), st.getAssists(), st.getPenalties(),
+                                                                                                               ^
+    symbol:   method getPenalties()
+    location: variable st of type PlayerStat
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:69: error: cannot find symbol
+          log.info("선수 사진 찾기: {}명 중 {}명 찾음", targets.size(), found);
+          ^
+    symbol:   variable log
+    location: class PlayerPhotoSyncService
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:80: error: cannot find symbol
+              byte[] image = download(p.getPhoto());
+                                       ^
+    symbol:   method getPhoto()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:85: error: cannot find symbol
+              tx.executeWithoutResult(s -> playerRepository.findById(p.getId()).ifPresent(fresh -> {
+                                                                      ^
+    symbol:   method getId()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:86: error: cannot find symbol
+                  if (Objects.equals(fresh.getPhoto(), p.getPhoto())) fresh.markFace(ratio, face);
+                                                        ^
+    symbol:   method getPhoto()
+    location: variable p of type Player
+  C:\Users\User\FC1878\src\main\java\Eojinn\FC1878\player\PlayerPhotoSyncService.java:91: error: cannot find symbol
+          log.info("선수 사진 얼굴 찾기: {}장 중 {}장 얼굴 찾음", done, faces);
+          ^
+    symbol:   variable log
+    location: class PlayerPhotoSyncService
+  100 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 15s
+1 actionable task: 1 executed

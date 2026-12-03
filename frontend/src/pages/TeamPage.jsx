@@ -181,7 +181,7 @@ export default function TeamPage() {
                               <tr key={`${p.name}-${p.playerId ?? ''}`}>
                                 <td className="left">
                                   <span className="squad-player">
-                                    <PlayerAvatar src={p.photoUrl} name={p.name} role={p.role} size={34} />
+                                    <PlayerAvatar src={p.photoUrl} focus={p.photoFocus} name={p.name} role={p.role} size={34} />
                                     {p.playerId ? <Link to={`/players/${p.playerId}`}>{p.name}</Link> : <span>{p.name}</span>}
                                     {p.koreanName && <span className="muted small">{p.koreanName}</span>}
                                   </span>

@@ -100,7 +100,7 @@ export default function HeaderSearch() {
                   </>
                 ) : (
                   <>
-                    <PlayerAvatar src={it.data.photoUrl} name={it.data.name} role={it.data.role} size={34} />
+                    <PlayerAvatar src={it.data.photoUrl} focus={it.data.photoFocus} name={it.data.name} role={it.data.role} size={34} />
                     <span className="hsearch__text">
                       <strong>{it.data.name}
                         {it.data.nameEn && <span className="hsearch__en">{it.data.nameEn}</span>}

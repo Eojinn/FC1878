@@ -52,7 +52,7 @@ export default function SearchPage() {
                 {players.map((p, i) => {
                   const body = (
                     <>
-                      <span title={ROLE_LABEL[p.role]}><PlayerAvatar src={p.photoUrl} name={p.name} role={p.role} size={40} /></span>
+                      <span title={ROLE_LABEL[p.role]}><PlayerAvatar src={p.photoUrl} focus={p.photoFocus} name={p.name} role={p.role} size={40} /></span>
                       <span className="search-player__text">
                         <strong>{p.name}{p.nameEn && <span className="hsearch__en">{p.nameEn}</span>}</strong>
                         <span className="muted small">{[p.nationality, p.detail].filter(Boolean).join(' · ')}</span>

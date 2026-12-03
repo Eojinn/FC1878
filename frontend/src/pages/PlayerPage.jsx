@@ -31,7 +31,7 @@ export default function PlayerPage() {
             <section className="card player-hero">
               {p.photoUrl && (
                 <figure className="player-hero__photo">
-                  <PlayerAvatar src={p.photoUrl} name={p.koreanName ?? p.name} size={120} />
+                  <PlayerAvatar src={p.photoUrl} focus={p.photoFocus} faceScale={0.36} name={p.koreanName ?? p.name} size={120} />
                   <figcaption><a href={p.photoPage} target="_blank" rel="noopener noreferrer" className="muted">사진: 위키미디어 공용</a></figcaption>
                 </figure>
               )}

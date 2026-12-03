@@ -30,6 +30,8 @@ dependencies {
 	implementation 'org.flywaydb:flyway-mysql'
 	// API 문서: /swagger-ui.html (Spring Boot 4.1 → springdoc 3.1.x ~ 3.2.x)
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+	// 선수 사진 얼굴 인식 (OpenCV, 윈도우 · 맥 · 리눅스 네이티브 라이브러리 포함)
+	implementation 'org.openpnp:opencv:4.9.0-0'
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'

@@ -39,7 +39,7 @@ export function KorBadge() {
 function PlayerName({ row }) {
   return (
     <span className="leaders-player">
-      {row.role && <PlayerAvatar src={row.photoUrl} name={row.name} role={row.role} size={38} />}
+      {row.role && <PlayerAvatar src={row.photoUrl} focus={row.photoFocus} name={row.name} role={row.role} size={38} />}
       <span className="leaders-player__line">
         {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
         {row.korean && <KorBadge />}
@@ -60,7 +60,7 @@ function Podium({ rows, meta }) {
         <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}` + (r.korean ? ' is-korean' : '')}>
           <span className="leaders-podium__rank">{r.rank}위</span>
           {r.photoUrl
-            ? <PlayerAvatar src={r.photoUrl} name={r.name} size={52} />
+            ? <PlayerAvatar src={r.photoUrl} focus={r.photoFocus} name={r.name} size={52} />
             : <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />}
           <div className="leaders-podium__who">
             <span className="leaders-podium__line">

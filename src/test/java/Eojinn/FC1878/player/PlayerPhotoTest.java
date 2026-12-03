@@ -74,7 +74,7 @@ class PlayerPhotoTest {
 
         assertThat(p.getPhoto()).isEqualTo("Son.jpg");
         assertThat(p.getPhotoCheckedAt()).isEqualTo(t1.plusDays(90));
-        assertThat(p.photoUrl(PlayerPhoto.SMALL)).endsWith("Son.jpg?width=96");
+        assertThat(p.photoUrl(PlayerPhoto.SMALL)).endsWith("Son.jpg?width=" + PlayerPhoto.SMALL);
     }
 
     private static Player withDob(Player p, String dob) {

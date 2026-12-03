@@ -35,7 +35,7 @@ public final class ProfileDtos {
     /** playerId 가 null 이면 선수 페이지가 없는 선수 (DB 동기화 전, API 에서 바로 받은 스쿼드) */
     public record SquadMember(Long playerId, String name, String koreanName, Integer number, String role, String position,
                               String nationality, Integer age, Integer played, Integer goals, Integer assists,
-                              String photoUrl) {
+                              String photoUrl, Eojinn.FC1878.player.PhotoFocus photoFocus) {
     }
 
     /* ===== 선수 페이지 ===== */
@@ -44,7 +44,7 @@ public final class ProfileDtos {
                                         String nationality, LocalDate dateOfBirth, Integer age, TeamResponse team,
                                         String teamName, String teamLogoUrl, List<PlayerSeasonStat> stats,
                                         List<RecentTransfer> transfers,
-                                        String photoUrl, String photoPage) {
+                                        String photoUrl, String photoPage, Eojinn.FC1878.player.PhotoFocus photoFocus) {
     }
 
     public record PlayerSeasonStat(LeagueResponse league, Integer season, Integer played, int goals, Integer assists,

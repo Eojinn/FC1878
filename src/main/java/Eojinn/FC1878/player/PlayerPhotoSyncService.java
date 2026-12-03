@@ -1,37 +1,61 @@
 package Eojinn.FC1878.player;
 
 import Eojinn.FC1878.career.WikidataClient;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 선수 사진 채우기 (Wikidata 의 사진 P18 → 위키미디어 공용 파일).
+ * 선수 사진 채우기 (Wikidata 의 사진 P18 → 위키미디어 공용 파일) + 사진 속 얼굴 위치 찾기.
  * 서버 시작 12분 뒤, 이후 10분마다 아직 안 찾아본 선수 400명씩 (전체 약 3,100명이 1시간 20분쯤에 한 번 돎).
  * 다른 사람 사진이 붙지 않게 영문 이름 + 생년월일이 둘 다 맞는 축구 선수만 (생년월일을 모르면 넣지 않음).
- * 못 찾은 선수는 30일, 찾은 선수는 90일 뒤에 다시 확인 (사진이 바뀌거나 새로 올라올 수 있어서)
+ * 못 찾은 선수는 30일, 찾은 선수는 90일 뒤에 다시 확인 (사진이 바뀌거나 새로 올라올 수 있어서).
+ * 얼굴 위치: 새로 찾은 사진 + 예전에 찾은 사진을 한 번에 FACE_PER_RUN 장씩 내려받아 FaceLocator 로 분석 (이미지는 저장 안 함)
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class PlayerPhotoSyncService {
 
     static final int PER_RUN = 400;
+    static final int FACE_PER_RUN = 150;
     private static final int BATCH = 40;
+    private static final String USER_AGENT = "FC1878/1.0 (https://github.com/Eojinn/FC1878; football community side project)";
 
     private final PlayerRepository playerRepository;
     private final WikidataClient wikidata;
     private final TransactionTemplate tx;
+    private final FaceLocator faceLocator;
+    private final RestClient images;
+
+    public PlayerPhotoSyncService(PlayerRepository playerRepository, WikidataClient wikidata,
+                                  TransactionTemplate tx, FaceLocator faceLocator) {
+        this.playerRepository = playerRepository;
+        this.wikidata = wikidata;
+        this.tx = tx;
+        this.faceLocator = faceLocator;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(15));
+        this.images = RestClient.builder().requestFactory(factory).defaultHeader("User-Agent", USER_AGENT).build();
+    }
 
     @Scheduled(initialDelay = 720_000, fixedDelay = 600_000)
     public void fillPhotos() {
+        findPhotos();
+        locateFaces();
+    }
+
+    private void findPhotos() {
         LocalDateTime now = LocalDateTime.now();
         List<Player> targets = playerRepository.findNeedingPhoto(now.minusDays(30), now.minusDays(90), PageRequest.of(0, PER_RUN));
         if (targets.isEmpty()) return;
@@ -43,6 +67,37 @@ public class PlayerPhotoSyncService {
             found += tx.execute(s -> save(batch, byName, now));
         }
         log.info("선수 사진 찾기: {}명 중 {}명 찾음", targets.size(), found);
+    }
+
+    /** 사진은 있는데 얼굴 위치를 아직 안 찾은 선수 → 이미지를 받아 얼굴 찾기 */
+    private void locateFaces() {
+        if (!faceLocator.available()) return;
+        List<Player> targets = playerRepository.findNeedingFace(PageRequest.of(0, FACE_PER_RUN));
+        if (targets.isEmpty()) return;
+        int faces = 0;
+        int done = 0;
+        for (Player p : targets) {
+            byte[] image = download(p.getPhoto());
+            if (image == null) continue;   // 이번엔 못 받음 → 다음 차례에
+            Optional<FaceLocator.Analysis> result = faceLocator.analyze(image);
+            Double ratio = result.map(FaceLocator.Analysis::ratio).orElse(0.0);   // 0 = 이미지를 못 읽음 (다시 시도 안 함)
+            PhotoFocus face = result.map(FaceLocator.Analysis::face).orElse(null);
+            tx.executeWithoutResult(s -> playerRepository.findById(p.getId()).ifPresent(fresh -> {
+                if (Objects.equals(fresh.getPhoto(), p.getPhoto())) fresh.markFace(ratio, face);
+            }));
+            done++;
+            if (face != null) faces++;
+        }
+        log.info("선수 사진 얼굴 찾기: {}장 중 {}장 얼굴 찾음", done, faces);
+    }
+
+    private byte[] download(String file) {
+        try {
+            return images.get().uri(PlayerPhoto.url(file, PlayerPhoto.LARGE)).retrieve().body(byte[].class);
+        } catch (RestClientException e) {
+            log.debug("선수 사진 받기 실패 ({}): {}", file, e.getMessage());
+            return null;
+        }
     }
 
     /** 영문 이름 → [{img, dob}] (사진이 있는 축구 선수만) */
