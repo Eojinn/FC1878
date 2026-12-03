@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import PlayerAvatar from '../components/PlayerAvatar';
+import ShirtNo from '../components/ShirtNo';
 import TaggedPosts from '../components/TaggedPosts';
 import FormDots from '../components/FormDots';
 import StateBox from '../components/StateBox';
@@ -181,6 +182,7 @@ export default function TeamPage() {
                               <tr key={`${p.name}-${p.playerId ?? ''}`}>
                                 <td className="left">
                                   <span className="squad-player">
+                                    <ShirtNo number={p.number} position={p.position} role={p.role} />
                                     <PlayerAvatar src={p.photoUrl} focus={p.photoFocus} name={p.name} role={p.role} size={34} />
                                     {p.playerId ? <Link to={`/players/${p.playerId}`}>{p.name}</Link> : <span>{p.name}</span>}
                                     {p.koreanName && <span className="muted small">{p.koreanName}</span>}

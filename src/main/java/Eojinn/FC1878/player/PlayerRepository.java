@@ -43,13 +43,19 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             """)
     List<Player> findNeedingKoreanName(@Param("before") LocalDateTime before, Pageable pageable);
 
-    /** 사진: 아직 안 찾아봤거나, 못 찾은 지 missingBefore 보다 오래됐거나, 찾은 지 foundBefore 보다 오래된 선수 */
+    /**
+     * 사진 · 등번호(Wikidata)를 찾을 선수:
+     * 사진을 아직 안 찾아봤거나 못 찾은 지 missingBefore · 찾은 지 foundBefore 보다 오래됐거나,
+     * 등번호를 아직 안 찾아봤거나(이적하면 다시 비워짐) 찾아본 지 missingBefore 보다 오래된 선수
+     */
     @Query("""
             select p from Player p
             where p.photoCheckedAt is null
                or (p.photo is null and p.photoCheckedAt < :missingBefore)
                or p.photoCheckedAt < :foundBefore
-            order by p.photoCheckedAt asc nulls first, p.id
+               or p.shirtNumberCheckedAt is null
+               or p.shirtNumberCheckedAt < :missingBefore
+            order by p.photoCheckedAt asc nulls first, p.shirtNumberCheckedAt asc nulls first, p.id
             """)
     List<Player> findNeedingPhoto(@Param("missingBefore") LocalDateTime missingBefore,
                                   @Param("foundBefore") LocalDateTime foundBefore, Pageable pageable);

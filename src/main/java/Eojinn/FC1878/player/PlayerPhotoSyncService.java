@@ -16,7 +16,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 선수 사진 채우기 (Wikidata 의 사진 P18 → 위키미디어 공용 파일) + 사진 속 얼굴 위치 찾기.
+ * 선수 사진 채우기 (Wikidata 의 사진 P18 → 위키미디어 공용 파일) + 사진 속 얼굴 위치 찾기 + 실제 등번호.
+ * 등번호: Wikidata 소속팀 기록(P54) 중 끝나지 않은 기록의 등번호(P1618), 그 팀 이름이 우리 DB 의 지금 팀과 같을 때만.
  * 서버 시작 12분 뒤, 이후 10분마다 아직 안 찾아본 선수 400명씩 (전체 약 3,100명이 1시간 20분쯤에 한 번 돎).
  * 다른 사람 사진이 붙지 않게 영문 이름 + 생년월일이 둘 다 맞는 축구 선수만 (생년월일을 모르면 넣지 않음).
  * 못 찾은 선수는 30일, 찾은 선수는 90일 뒤에 다시 확인 (사진이 바뀌거나 새로 올라올 수 있어서).
@@ -59,14 +60,16 @@ public class PlayerPhotoSyncService {
         LocalDateTime now = LocalDateTime.now();
         List<Player> targets = playerRepository.findNeedingPhoto(now.minusDays(30), now.minusDays(90), PageRequest.of(0, PER_RUN));
         if (targets.isEmpty()) return;
-        int found = 0;
+        int[] found = new int[2];   // 사진, 등번호
         for (int i = 0; i < targets.size(); i += BATCH) {
             List<Player> batch = targets.subList(i, Math.min(i + BATCH, targets.size()));
             Map<String, List<Map<String, String>>> byName = lookup(batch);
             if (byName == null) return; // Wikidata 연결 실패 → 다음 차례에
-            found += tx.execute(s -> save(batch, byName, now));
+            int[] n = tx.execute(s -> save(batch, byName, now));
+            found[0] += n[0];
+            found[1] += n[1];
         }
-        log.info("선수 사진 찾기: {}명 중 {}명 찾음", targets.size(), found);
+        log.info("선수 사진 · 등번호 찾기: {}명 중 사진 {}명, 등번호 {}명 찾음", targets.size(), found[0], found[1]);
     }
 
     /** 사진은 있는데 얼굴 위치를 아직 안 찾은 선수 → 이미지를 받아 얼굴 찾기 */
@@ -105,12 +108,19 @@ public class PlayerPhotoSyncService {
         String values = batch.stream().map(Player::getName).distinct()
                 .map(n -> "\"" + n.replace("\\", "\\\\").replace("\"", "\\\"") + "\"@en")
                 .collect(Collectors.joining(" "));
+        // 사진 · 생년월일 · (끝나지 않은 소속팀 기록의) 등번호와 그 팀 영문 이름
         List<Map<String, String>> rows = wikidata.query("""
-                SELECT ?name ?p ?img ?dob WHERE {
+                SELECT ?name ?p ?img ?dob ?num ?teamName WHERE {
                   VALUES ?name { %s }
                   { ?p rdfs:label ?name } UNION { ?p skos:altLabel ?name }
-                  ?p wdt:P106 wd:Q937857 ; wdt:P18 ?img .
+                  ?p wdt:P106 wd:Q937857 .
+                  OPTIONAL { ?p wdt:P18 ?img }
                   OPTIONAL { ?p wdt:P569 ?dob }
+                  OPTIONAL {
+                    ?p p:P54 ?st . ?st ps:P54 ?team ; pq:P1618 ?num .
+                    FILTER NOT EXISTS { ?st pq:P582 ?end }
+                    ?team rdfs:label ?teamName . FILTER(LANG(?teamName) = "en")
+                  }
                 }
                 """.formatted(values));
         if (rows == null) return null;
@@ -118,16 +128,75 @@ public class PlayerPhotoSyncService {
                 .collect(Collectors.groupingBy(r -> r.get("name").toLowerCase(Locale.ROOT)));
     }
 
-    private int save(List<Player> batch, Map<String, List<Map<String, String>>> byName, LocalDateTime now) {
-        int n = 0;
+    private int[] save(List<Player> batch, Map<String, List<Map<String, String>>> byName, LocalDateTime now) {
+        int[] n = new int[2];
         for (Player detached : batch) {
             Player p = playerRepository.findById(detached.getId()).orElse(null);
             if (p == null) continue;
-            String file = pick(byName.getOrDefault(p.getName().toLowerCase(Locale.ROOT), List.of()), p);
+            List<Map<String, String>> candidates = byName.getOrDefault(p.getName().toLowerCase(Locale.ROOT), List.of());
+            String file = pick(candidates, p);
             p.markPhoto(file, now);
-            if (file != null) n++;
+            if (file != null) n[0]++;
+            Integer number = pickNumber(candidates, p);
+            p.markShirtNumber(number, now);
+            if (number != null) n[1]++;
         }
         return n;
+    }
+
+    /**
+     * 실제 등번호: 생년월일이 같은 한 사람의 끝나지 않은 소속팀 기록 중, 팀 이름이 우리 DB 의 지금 팀과 같은 기록의 번호.
+     * (대표팀 번호 · 예전 팀 번호는 팀 이름이 달라서 빠짐) 번호가 둘 이상으로 갈리면 넣지 않음
+     */
+    static Integer pickNumber(List<Map<String, String>> candidates, Player p) {
+        if (p.getDateOfBirth() == null) return null;
+        List<String> ours = p.teamNames().stream().map(PlayerPhotoSyncService::teamKey).filter(k -> !k.isEmpty()).toList();
+        if (ours.isEmpty()) return null;
+        String dob = p.getDateOfBirth().toString();
+        List<Map<String, String>> same = candidates.stream()
+                .filter(r -> r.get("dob") != null && r.get("dob").startsWith(dob))
+                .toList();
+        if (same.stream().map(r -> r.get("p")).filter(Objects::nonNull).distinct().count() != 1) return null;
+        Set<Integer> numbers = same.stream()
+                .filter(r -> r.get("num") != null && r.get("teamName") != null)
+                .filter(r -> sameTeam(teamKey(r.get("teamName")), ours))
+                .map(r -> parseNumber(r.get("num")))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        return numbers.size() == 1 ? numbers.iterator().next() : null;
+    }
+
+    /** 팀 이름 비교용: 소문자, 악센트 · 점 · 기호 제거, FC · AFC · CF 같은 꼬리 떼기 ("Tottenham Hotspur F.C." → "tottenham hotspur") */
+    static String teamKey(String name) {
+        if (name == null) return "";
+        String s = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replace(".", "").replaceAll("[^a-z0-9가-힣 ]", " ");
+        s = s.replaceAll("\\b(fc|afc|cf|sc|ac|ssc|as|club|de|futbol|football|calcio|1|04|05|09)\\b", " ")
+                .replaceAll("\\s+", " ").trim();
+        return s;
+    }
+
+    /**
+     * 같은 팀인지: 정리한 이름이 같거나, 한쪽 단어가 다른 쪽 단어에 모두 들어 있음 ("bayern munchen" ⊂ "bayern munchen fussball").
+     * 글자 일부만 겹치는 건 아님 ("roma" ≠ "romania"), 대표팀 기록은 제외
+     */
+    static boolean sameTeam(String theirs, List<String> ours) {
+        if (theirs.isEmpty() || theirs.contains("national")) return false;
+        Set<String> t = Set.of(theirs.split(" "));
+        return ours.stream().anyMatch(o -> {
+            if (o.equals(theirs)) return true;
+            Set<String> w = Set.of(o.split(" "));
+            return t.containsAll(w) || w.containsAll(t);
+        });
+    }
+
+    private static Integer parseNumber(String raw) {
+        try {
+            int n = (int) Double.parseDouble(raw.trim());
+            return n > 0 && n < 100 ? n : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /**

@@ -35,7 +35,12 @@ export default function PlayerPage() {
                   <figcaption><a href={p.photoPage} target="_blank" rel="noopener noreferrer" className="muted">사진: 위키미디어 공용</a></figcaption>
                 </figure>
               )}
-              <span className={'player-hero__num num'} aria-label="포지션 대표 번호">{positionNumber(p.position, p.role) ?? '-'}</span>
+              {p.number != null ? (
+                <span className="player-hero__num num" aria-label="등번호" title="등번호">{p.number}</span>
+              ) : (
+                <span className="player-hero__num num is-position" aria-label="포지션 대표 번호 (실제 등번호를 모름)"
+                      title="실제 등번호를 아직 몰라서 포지션 대표 번호를 보여 줘요">{positionNumber(p.position, p.role) ?? '-'}</span>
+              )}
               <div className="player-hero__main">
                 <span className={'pos-badge pos-badge--' + p.role}>{p.role}</span>
                 <h1 className="h1">{p.koreanName ?? career.data?.koreanName ?? p.name}</h1>

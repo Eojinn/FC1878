@@ -59,8 +59,8 @@ function loadBoard() {
   return initialBoard();
 }
 
-// 등번호는 피치에 놓일 때 자리 번호로 정해짐 (arrange · 교체)
-const fromSquad = (p) => ({ key: `s${p.id}`, name: p.name, role: p.role });
+// 등번호는 피치에 놓일 때 자리 번호로 정해짐 (arrange · 교체). 실제 등번호는 shirt 에 따로 (보기 옵션)
+const fromSquad = (p) => ({ key: `s${p.id}`, name: p.name, role: p.role, shirt: p.number ?? null });
 
 /** 스쿼드에서 포메이션에 맞게 11명 고르기 (포지션별 등번호 순). 실제 선발과는 다를 수 있음 */
 function pickLineup(squad, formation) {
@@ -543,6 +543,10 @@ export default function TacticBoardPage() {
             <label className="tb-check">
               <input type="checkbox" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} /> 선수 이름 표시
             </label>
+            <label className="tb-check" title="끄면 포메이션 자리 번호(4-3-3 → 1 · 2 3 4 5 …), 켜면 실제 등번호 (모르는 선수는 자리 번호)">
+              <input type="checkbox" checked={Boolean(board.showShirt)}
+                     onChange={(e) => set((b) => ({ ...b, showShirt: e.target.checked }))} /> 실제 등번호
+            </label>
             </>
           ) : (
             <>
@@ -593,7 +597,9 @@ export default function TacticBoardPage() {
                     {list.map((p) => (
                       <button key={p.id} type="button" className="tb-bench__player" onClick={() => substitute(p)}
                               title={selectedPlayer ? `${selectedPlayer.name || selectedPlayer.number} 대신 투입` : '피치에서 선수를 먼저 누르세요'}>
-                        <span className="num tb-bench__num">{positionNumber(p.position, p.role) ?? '-'}</span>
+                        <span className={'num tb-bench__num' + (board.showShirt && p.number != null ? '' : ' is-position')}>
+                          {board.showShirt && p.number != null ? p.number : positionNumber(p.position, p.role) ?? '-'}
+                        </span>
                         <span className="tb-bench__name">{p.name}</span>
                         <span className="muted small">{p.position}</span>
                       </button>

@@ -1295,3 +1295,9 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .player-hero__photo figcaption { font-size: 11px; }
 .player-hero__photo figcaption a:hover { text-decoration: underline; }
 .leaders-player .player-avatar { grid-row: span 3; }
+
+/* ===== 등번호 ===== */
+.player-hero__num.is-position { background: transparent; color: var(--sub); border: 2px dashed var(--line); }
+.shirt-no { flex: none; width: 24px; text-align: right; font-weight: 800; color: var(--text); }
+.shirt-no.is-position { color: var(--sub); opacity: .55; font-weight: 600; }
+.tb-bench__num.is-position { opacity: .6; }

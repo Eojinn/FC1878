@@ -184,6 +184,7 @@ const TacticPitch = forwardRef(function TacticPitch(
               const fill = isGk ? team.gkColor : team.color;
               const isSelected = selected?.side === side && selected.key === p.key;
               const label = showNames ? shortName(p.name) : '';
+              const num = board.showShirt && p.shirt != null ? p.shirt : p.number;
               return (
                 <g key={p.key} transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`}
                    style={{ cursor: tool === 'move' ? 'grab' : undefined, pointerEvents: tool === 'move' ? 'auto' : 'none' }}
@@ -191,11 +192,11 @@ const TacticPitch = forwardRef(function TacticPitch(
                      onSelect({ side, key: p.key });
                      startDrag(e, { type: 'player', side, key: p.key, x: p.x, y: p.y });
                    }}>
-                  <title>{[p.number, p.name || `${side === 'home' ? '홈' : '원정'} 선수`].filter(Boolean).join(' ')}</title>
+                  <title>{[num, p.name || `${side === 'home' ? '홈' : '원정'} 선수`].filter(Boolean).join(' ')}</title>
                   {isSelected && <circle data-export-hide="true" r={2.75} fill="none" stroke="#FFE45C" strokeWidth={0.4} />}
                   <circle r={1.95} fill={fill} stroke="#FFFFFF" strokeWidth={0.28} />
                   <text textAnchor="middle" dy="0.62" fontSize="1.75" fontWeight="700" fill={textOn(fill)}>
-                    {p.number ?? ''}
+                    {num ?? ''}
                   </text>
                   {label && (
                     <text textAnchor="middle" y="3.9" fontSize="1.45" fontWeight="700" fill="#FFFFFF"

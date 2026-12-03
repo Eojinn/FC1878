@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /** 선수 한 명. football-data.org 스쿼드 동기화로 채워짐 */
 @Entity
@@ -118,6 +120,14 @@ public class Player extends BaseTimeEntity {
     }
 
     /** 등번호 조회 결과 기록 (못 찾았으면 번호는 그대로 두고 시각만) */
+    /** 지금 팀 이름 후보 (등번호를 찾을 때 Wikidata 의 소속팀과 비교): 영문 이름 · 화면 이름 */
+    public List<String> teamNames() {
+        List<String> names = new ArrayList<>();
+        if (team != null && team.getName() != null) names.add(team.getName());
+        if (teamName != null) names.add(teamName);
+        return names;
+    }
+
     public void markShirtNumber(Integer number, LocalDateTime checkedAt) {
         if (number != null && number > 0 && number < 100) this.shirtNumber = number;
         this.shirtNumberCheckedAt = checkedAt;
@@ -144,10 +154,17 @@ public class Player extends BaseTimeEntity {
         if (dateOfBirth != null) this.dateOfBirth = dateOfBirth;
         this.position = position;
         this.role = PlayerRole.of(position);
-        if (shirtNumber != null || this.shirtNumber == null) this.shirtNumber = shirtNumber;
+        String newTeamName = team != null ? team.getDisplayName() : teamName;
+        boolean moved = this.teamName != null && newTeamName != null && !this.teamName.equals(newTeamName);
+        if (shirtNumber != null) this.shirtNumber = shirtNumber;
+        else if (moved) {
+            // 이적: 예전 팀 등번호는 버리고 곧 다시 찾게 (Wikidata)
+            this.shirtNumber = null;
+            this.shirtNumberCheckedAt = null;
+        }
         this.nationality = nationality;
         this.team = team;
-        this.teamName = team != null ? team.getDisplayName() : teamName;
+        this.teamName = newTeamName;
         this.teamLogoUrl = team != null && team.getLogoUrl() != null ? team.getLogoUrl() : teamLogoUrl;
         this.syncedAt = syncedAt;
     }
