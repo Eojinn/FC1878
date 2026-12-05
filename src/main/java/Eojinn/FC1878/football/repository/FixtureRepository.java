@@ -52,4 +52,16 @@ public interface FixtureRepository extends JpaRepository<Fixture, Long> {
             """)
     List<Fixture> findUpcoming(@Param("status") FixtureStatus status, @Param("now") LocalDateTime now,
                                org.springframework.data.domain.Pageable pageable);
+
+    /** 실시간 순위표 후보: 진행 중인 경기 + 최근에 끝난 경기 */
+    @Query("""
+            select f from Fixture f
+              join fetch f.league join fetch f.homeTeam join fetch f.awayTeam
+            where f.league.id = :leagueId and f.season = :season
+              and (f.status = Eojinn.FC1878.football.domain.FixtureStatus.LIVE
+                   or (f.status = Eojinn.FC1878.football.domain.FixtureStatus.FINISHED and f.finishedAt >= :finishedSince))
+            order by f.kickoffAt, f.id
+            """)
+    List<Fixture> findLiveTableCandidates(@Param("leagueId") Long leagueId, @Param("season") Integer season,
+                                          @Param("finishedSince") LocalDateTime finishedSince);
 }

@@ -59,4 +59,11 @@ public class FootballController {
                                             @RequestParam(required = false) Integer season) {
         return queryService.standings(leagueId, season != null ? season : apiProperties.season());
     }
+
+    /** 실시간 순위표: GET /api/leagues/1/standings/live (순위표 + 진행 중·방금 끝난 경기) */
+    @GetMapping("/leagues/{leagueId}/standings/live")
+    public LiveTableResponse liveStandings(@PathVariable Long leagueId,
+                                           @RequestParam(required = false) Integer season) {
+        return queryService.liveTable(leagueId, season != null ? season : apiProperties.season());
+    }
 }

@@ -39,6 +39,9 @@ public class Standing extends BaseTimeEntity {
     private int points;
     private String form;
 
+    /** 경기 수(played)가 마지막으로 바뀐 시각 = 순위표에 새 경기 결과가 들어간 시각 */
+    private java.time.LocalDateTime playedChangedAt;
+
     public static Standing of(League league, Team team, Integer season) {
         Standing s = new Standing();
         s.league = league;
@@ -49,6 +52,9 @@ public class Standing extends BaseTimeEntity {
 
     public void update(int rank, int played, int win, int draw, int lose,
                        int goalsFor, int goalsAgainst, int points, String form) {
+        if (this.played != played || this.playedChangedAt == null) {
+            this.playedChangedAt = Eojinn.FC1878.global.common.TimeUtil.nowKst();
+        }
         this.rank = rank;
         this.played = played;
         this.win = win;

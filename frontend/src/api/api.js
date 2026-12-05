@@ -42,6 +42,7 @@ export const api = {
   chat: (messages) => request('/chat', { method: 'POST', body: { messages } }),
   leaders: (leagueId, type = 'goals', size = 50) => request(`/leagues/${leagueId}/leaders`, { params: { type, size } }),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
+  liveStandings: (leagueId) => request(`/leagues/${leagueId}/standings/live`),
 
   // 승부예측 / 랭킹
   predictionStats: (fixtureId) => request(`/fixtures/${fixtureId}/predictions`),

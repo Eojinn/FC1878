@@ -1,6 +1,7 @@
 package Eojinn.FC1878.football.domain;
 
 import Eojinn.FC1878.global.common.BaseTimeEntity;
+import Eojinn.FC1878.global.common.TimeUtil;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,6 +58,9 @@ public class Fixture extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean settled;
 
+    /** 처음 FINISHED 가 된 시각 (실시간 순위표에서 순위표에 아직 안 들어간 경기 판단용) */
+    private LocalDateTime finishedAt;
+
     public static Fixture of(Integer externalId, League league, Team home, Team away, Integer season) {
         Fixture f = new Fixture();
         f.externalId = externalId;
@@ -75,6 +79,9 @@ public class Fixture extends BaseTimeEntity {
                 || !Objects.equals(this.homeScore, homeScore)
                 || !Objects.equals(this.awayScore, awayScore)
                 || !Objects.equals(this.elapsed, elapsed);
+        if (status == FixtureStatus.FINISHED && this.status != FixtureStatus.FINISHED) {
+            this.finishedAt = TimeUtil.nowKst();
+        }
         this.round = round;
         this.kickoffAt = kickoffAt;
         this.status = status;

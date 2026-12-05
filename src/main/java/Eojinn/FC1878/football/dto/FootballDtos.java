@@ -50,4 +50,16 @@ public final class FootballDtos {
                     s.getPoints(), s.getForm());
         }
     }
+
+    /**
+     * 실시간 순위표의 경기 한 건.
+     * homePending/awayPending: 그 팀의 순위표 줄에 이 경기 결과를 더해야 하면 true
+     * (진행 중이면 둘 다 true, 끝난 경기는 순위표가 아직 갱신되지 않은 팀만 true)
+     */
+    public record LiveTableMatch(FixtureResponse fixture, boolean homePending, boolean awayPending) {
+    }
+
+    /** 실시간 순위표: 저장된 순위표 + 아직 반영 안 된 경기 (계산은 프론트에서, 실시간 스코어가 오면 다시 계산) */
+    public record LiveTableResponse(List<StandingResponse> standings, List<LiveTableMatch> matches) {
+    }
 }
