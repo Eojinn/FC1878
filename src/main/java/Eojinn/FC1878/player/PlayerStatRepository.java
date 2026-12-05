@@ -18,6 +18,15 @@ public interface PlayerStatRepository extends JpaRepository<PlayerStat, Long> {
     @Query("select s from PlayerStat s join fetch s.league where s.player.id in :playerIds and s.season = :season")
     List<PlayerStat> findByPlayersAndSeason(@Param("playerIds") Collection<Long> playerIds, @Param("season") Integer season);
 
+    /** 선수별 출전 수 합계 (팀빌더에서 팀을 불러올 때 많이 뛴 선수부터) */
+    @Query("select s.player.id as playerId, sum(coalesce(s.playedMatches, 0)) as played from PlayerStat s where s.player.id in :ids group by s.player.id")
+    List<PlayedCount> sumPlayed(@Param("ids") Collection<Long> ids);
+
+    interface PlayedCount {
+        Long getPlayerId();
+        Long getPlayed();
+    }
+
     /** 이 대회에서 기록이 있는 가장 최근 시즌 (없으면 null) */
     @Query("select max(s.season) from PlayerStat s where s.league.id = :leagueId")
     Integer findLatestSeason(@Param("leagueId") Long leagueId);

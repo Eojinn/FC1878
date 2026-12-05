@@ -16,6 +16,21 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
 
     List<Player> findByTeamId(Long teamId);
 
+    /**
+     * 팀빌더 "인기 선수": 그 포지션에서 골 + 도움이 많은 순 → 출전이 많은 순 → 사진 있는 선수 먼저.
+     * (골키퍼 · 수비수는 기록이 거의 없어서 사진이 있는 유명 선수가 앞으로 옴)
+     */
+    @Query("""
+            select p from Player p left join PlayerStat s on s.player = p
+            where p.role = :role
+            group by p
+            order by coalesce(sum(s.goals), 0) + coalesce(sum(s.assists), 0) desc,
+                     coalesce(sum(s.playedMatches), 0) desc,
+                     case when p.photo is null then 1 else 0 end,
+                     p.id
+            """)
+    List<Player> findPopular(@Param("role") String role, Pageable pageable);
+
     List<Player> findByExternalIdIn(java.util.Collection<Integer> externalIds);
 
     /**

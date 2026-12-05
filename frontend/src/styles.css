@@ -1301,3 +1301,72 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .shirt-no { flex: none; width: 24px; text-align: right; font-weight: 800; color: var(--text); }
 .shirt-no.is-position { color: var(--sub); opacity: .55; font-weight: 600; }
 .tb-bench__num.is-position { opacity: .6; }
+
+/* ===== 팀빌더 ===== */
+.lb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.lb-board { display: flex; flex-direction: column; gap: 10px; }
+.lb-title { height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 20px; font-weight: 800; }
+.lb-pitch { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 68 / 88; border-radius: 16px; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #2f7d43 0 10%, #348a4a 10% 20%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.lb-pitch__lines > span { position: absolute; border: 2px solid rgba(255,255,255,.55); }
+.lb-pitch__lines::before { content: ''; position: absolute; inset: 2.5%; border: 2px solid rgba(255,255,255,.55); border-radius: 4px; }
+.lb-pitch__half { left: 2.5%; right: 2.5%; top: 50%; height: 0; border-width: 2px 0 0 !important; }
+.lb-pitch__circle { left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.lb-pitch__box { left: 22%; right: 22%; height: 13%; }
+.lb-pitch__box--top { top: 2.5%; border-top: 0 !important; }
+.lb-pitch__box--bottom { bottom: 2.5%; border-bottom: 0 !important; }
+.lb-slot { position: absolute; transform: translate(-50%, -38%); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 104px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; font: inherit; }
+.lb-slot__face { position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(0,0,0,.35); transition: transform .12s; }
+.lb-slot:not(.is-filled) .lb-slot__face { background: rgba(255,255,255,.14) !important; box-shadow: 0 0 0 2px rgba(255,255,255,.7); border: 0; }
+.lb-slot:hover .lb-slot__face, .lb-slot:focus-visible .lb-slot__face { transform: scale(1.06); }
+.lb-slot.is-selected .lb-slot__face { box-shadow: 0 0 0 3px #FFE45C, 0 0 0 7px rgba(255,228,92,.35); }
+.lb-slot .player-avatar__clip { border: 0; }
+.lb-slot__num { font-size: 22px; font-weight: 800; }
+.lb-slot__num.is-position { opacity: .6; }
+.lb-slot__badge { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; font-size: 12px; font-weight: 800; line-height: 22px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.lb-slot__badge.is-position { opacity: .75; }
+.lb-slot__name { max-width: 100%; font-size: 13px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-slot__team { max-width: 100%; margin-top: -3px; font-size: 11px; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-role--GK { background: #C9A227; } .lb-role--DF { background: #3B6FD8; } .lb-role--MF { background: #2E9E5B; } .lb-role--FW { background: #D2354A; }
+.lb-notice { text-align: center; margin: 0; }
+.lb-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+.lb-panel { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.lb-panel .h3 { margin: 4px 0 0; }
+.lb-panel > p { margin: 0; }
+.lb-team { display: flex; gap: 8px; align-items: center; }
+.lb-team > :first-child { flex: 1; min-width: 0; }
+.lb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lb-saved li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lb-saved li:first-child { border-top: 0; }
+.lb-saved li.is-current .lb-saved__open strong { color: var(--accent-ink); }
+.lb-saved__open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lb-picker { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 100px); }
+.lb-picker__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lb-picker__label { margin: 0; }
+.lb-picker__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
+.lb-pick { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ava text team" "ava placed placed"; align-items: center; column-gap: 10px;
+  padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lb-pick:hover { background: var(--card-hover); }
+.lb-pick > :first-child { grid-area: ava; }
+.lb-pick__text { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
+.lb-pick__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-pick__team { grid-area: team; display: inline-flex; align-items: center; gap: 5px; max-width: 120px; color: var(--sub); }
+.lb-pick__team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-pick__placed { grid-area: placed; color: var(--accent-ink); }
+.lb-pick.is-placed { opacity: .8; }
+.lb-picker__custom { display: flex; gap: 6px; }
+.lb-picker__custom input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.lb-picker__clear { align-self: flex-start; }
+@media (max-width: 900px) {
+  .lb-layout { grid-template-columns: 1fr; }
+  .lb-side { position: static; }
+  .lb-slot { width: 76px; }
+  .lb-slot__face { width: 46px; height: 46px; }
+  .lb-slot .player-avatar { width: 46px !important; height: 46px !important; }
+  .lb-slot__name { font-size: 11px; }
+  .lb-slot__team { display: none; }
+}
+.lb > .section-head > span { white-space: nowrap; }

@@ -53,7 +53,7 @@ public class SecurityConfig {
                         // 게시글 이미지 파일 (올리기는 로그인 필요: /api/uploads/images)
                         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/leagues/**", "/api/teams/**", "/api/fixtures/**", "/api/rankings/**", "/api/posts/**", "/api/overseas/**", "/api/transfers/**", "/api/news/**", "/api/search/**", "/api/search", "/api/players/**", "/api/career", "/api/chat/status", "/api/tactics/shared/**").permitAll()
+                                "/api/leagues/**", "/api/teams/**", "/api/fixtures/**", "/api/rankings/**", "/api/posts/**", "/api/overseas/**", "/api/transfers/**", "/api/news/**", "/api/search/**", "/api/search", "/api/players/**", "/api/career", "/api/chat/status", "/api/tactics/shared/**", "/api/lineup/**").permitAll()
                         // AI 챗봇: 손님도 질문 가능 (하루 질문 수는 ChatRateLimiter 가 제한)
                         .requestMatchers(HttpMethod.POST, "/api/chat").permitAll()
                         // 관리자 (토큰의 권한으로 1차, AdminService 가 DB 권한으로 한 번 더 확인)

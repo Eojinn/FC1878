@@ -30,6 +30,7 @@ const TransfersPage = lazy(() => import('./pages/TransfersPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 const MyPredictionsPage = lazy(() => import('./pages/MyPredictionsPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage'));
 const TacticSharedPage = lazy(() => import('./pages/TacticSharedPage'));
 
 export default function App() {
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/tactics/:code" element={<TacticSharedPage />} />
             <Route path="/dictionary" element={<DictionaryPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/teambuilder" element={<TeamBuilderPage />} />
             <Route path="*" element={<ComingSoonPage title="페이지를 찾을 수 없어요" />} />
           </Routes>
         </Suspense>

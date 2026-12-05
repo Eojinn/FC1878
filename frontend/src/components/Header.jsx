@@ -14,6 +14,7 @@ const MENU = [
   { to: '/transfers', label: '이적시장' },
   { to: '/overseas', label: '해외파' },
   { to: '/tacticboard', label: '전술판' },
+  { to: '/teambuilder', label: '팀빌더' },
   { to: '/dictionary', label: '축구 사전' },
 ];
 
