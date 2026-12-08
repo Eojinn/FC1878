@@ -68,15 +68,9 @@ export default function HomePage() {
       </aside>
       <div className="stack-lg home-layout__main">
       {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
-      {/* 가운데: 승부예측 → 경기 일정 / 오른쪽: 순위 · 득점 · 랭킹 · 인기글을 맨 위부터 */}
+      {/* 가운데: 경기 일정을 크게 / 오른쪽: 작은 승부예측 카드 → 순위 · 득점 · 랭킹 · 인기글 */}
       <div className="row row--top">
         <div className="col-main stack-lg">
-          {featured ? <PredictionCard fixture={featured} /> : (
-            <section className="card pick-card pick-card--large">
-              <h2 className="h2">오늘의 승부예측</h2>
-              <p className="muted">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
-            </section>
-          )}
           <section className="stack" aria-labelledby="fx-title">
             <div className="section-head">
               <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
@@ -86,6 +80,12 @@ export default function HomePage() {
           </section>
         </div>
         <aside className="col-side stack-lg">
+          {featured ? <PredictionCard fixture={featured} compact /> : (
+            <section className="card pick-card pick-card--compact">
+              <h2 className="h3 titled titled--blue">오늘의 승부예측</h2>
+              <p className="muted small">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
+            </section>
+          )}
           <FollowBanner />
           <StandingsMini league={epl} />
           <ScorersMini league={epl} />

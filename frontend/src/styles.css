@@ -1481,3 +1481,23 @@ a.player-hero__team:hover { border-color: var(--accent); }
 
 /* 커리어: Wikidata 가 느릴 때 안내 + 다시 시도 */
 .career__retry { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ===== 홈 오른쪽 작은 승부예측 카드 (남색 유지, 크기만 줄임) ===== */
+.pick-card--compact { padding: 18px; gap: 14px; background: #111A2F; border-color: #26355A; }
+.pick-card--compact .pick-card__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+.pick-card--compact .pick-card__head .muted { font-size: 12px; }
+.pick-card--compact .badge-soft { font-size: 11px; }
+.pick-card--compact .muted, .pick-card--compact .pick-card__vs > span { color: #A9B4CC; }
+.pick-card--compact .pick-card__team { font-size: 14px; gap: 6px; }
+.pick-card--compact .pick-card__vs > span { font-size: 20px; }
+.pick-card--compact .pick-card__vs small { font-size: 11px; }
+.pick-card--compact .ratio { height: 8px; background: #0A1222; }
+.pick-card--compact .ratio__labels { font-size: 12px; margin-top: 6px; }
+.pick-card--compact .pick-card__buttons { gap: 6px; }
+.pick-card--compact .pick-btn { height: 44px; font-size: 13px; padding: 0 4px; border-color: #34466F; background: rgba(255, 255, 255, .04); }
+.pick-card--compact .pick-btn.is-picked { background: var(--accent); border-color: var(--accent-ink); }
+.pick-card--compact .score-step__box { gap: 4px; }
+.pick-card--compact .pick-rules { font-size: 12px; }
+.pick-card--compact .score-pick { padding: 12px; gap: 10px; }
+.pick-card--compact .score-pick__row { gap: 6px; }
+.pick-card--compact .score-step__box button { width: 30px; height: 30px; }

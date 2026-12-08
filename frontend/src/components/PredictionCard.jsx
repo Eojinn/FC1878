@@ -52,8 +52,11 @@ function SettledResult({ s, rules }) {
   );
 }
 
-/** 승무패 + 정확한 스코어 예측 카드 */
-export default function PredictionCard({ fixture, title = '오늘의 승부예측', large = true }) {
+/**
+ * 승무패 + 정확한 스코어 예측 카드
+ * large: 크게 (기본), compact: 홈 오른쪽 사이드용 작은 카드 (엠블럼 · 글자 · 버튼을 줄임)
+ */
+export default function PredictionCard({ fixture, title = '오늘의 승부예측', large = true, compact = false }) {
   const { user, refresh } = useAuth();
   const navigate = useNavigate();
   const { data: stats, setData: setStats } = useAsync(() => api.predictionStats(fixture.id), [fixture.id, user?.id]);
@@ -101,10 +104,10 @@ export default function PredictionCard({ fixture, title = '오늘의 승부예�
   ];
 
   return (
-    <section className={'card pick-card' + (large ? ' pick-card--large' : '')} aria-label={title}>
+    <section className={'card pick-card' + (compact ? ' pick-card--compact' : large ? ' pick-card--large' : '')} aria-label={title}>
       <div className="pick-card__head">
         <div>
-          <h2 className="h2">{title}</h2>
+          <h2 className={compact ? 'h3 titled titled--blue' : 'h2'}>{title}</h2>
           <p className="muted">
             {fixture.league.name} · {roundLabel(fixture.round)} · {kickoffLabel(fixture.kickoffAt)} 킥오프
           </p>
@@ -114,7 +117,7 @@ export default function PredictionCard({ fixture, title = '오늘의 승부예�
 
       <div className="pick-card__teams">
         <div className="pick-card__team">
-          <Emblem src={fixture.home.logoUrl} name={fixture.home.name} size={large ? 80 : 56} />
+          <Emblem src={fixture.home.logoUrl} name={fixture.home.name} size={compact ? 44 : large ? 80 : 56} />
           <strong>{fixture.home.name}</strong>
         </div>
         <div className="pick-card__vs">
@@ -122,7 +125,7 @@ export default function PredictionCard({ fixture, title = '오늘의 승부예�
           <small className="muted">참여 {num(s.total)}명</small>
         </div>
         <div className="pick-card__team">
-          <Emblem src={fixture.away.logoUrl} name={fixture.away.name} size={large ? 80 : 56} />
+          <Emblem src={fixture.away.logoUrl} name={fixture.away.name} size={compact ? 44 : large ? 80 : 56} />
           <strong>{fixture.away.name}</strong>
         </div>
       </div>
