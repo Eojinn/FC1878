@@ -10,6 +10,7 @@ import { copyText, putBoard, shareUrl } from '../utils/tacticStorage';
 
 /* 공유된 전술판 보기 (/tactics/:code): 누구나 읽기 전용. 내 전술판으로 가져가서 고칠 수 있음 */
 
+/** 공유 링크로 연 전술판 보기 (/tactics/코드), 내 전술판으로 복사 · 전술 게시판에 올리기 */
 export default function TacticSharedPage() {
   const { code } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -19,6 +20,7 @@ export default function TacticSharedPage() {
   const board = useMemo(() => { try { return data ? JSON.parse(data.data) : null; } catch { return null; } }, [data]);
   const [copied, setCopied] = useState(false);
 
+  /** 공유 링크 복사 (잠깐 "복사됨" 표시) */
   const copy = async () => {
     await copyText(shareUrl(code));
     setCopied(true);

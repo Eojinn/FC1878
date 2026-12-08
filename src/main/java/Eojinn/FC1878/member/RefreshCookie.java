@@ -18,6 +18,7 @@ public class RefreshCookie {
     @Value("${app.auth.cookie-secure:false}")
     private boolean secure;
 
+    /** 리프레시 토큰 쿠키 만들기 (자바스크립트로 못 읽게 httpOnly, 로그인 유지면 기간 있는 쿠키) */
     public ResponseCookie create(RefreshTokenService.Issued issued) {
         ResponseCookie.ResponseCookieBuilder b = ResponseCookie.from(NAME, issued.token())
                 .httpOnly(true).secure(secure).sameSite("Lax").path(PATH);
@@ -26,6 +27,7 @@ public class RefreshCookie {
         return b.build();
     }
 
+    /** 리프레시 토큰 쿠키 지우기 (로그아웃) */
     public ResponseCookie clear() {
         return ResponseCookie.from(NAME, "").httpOnly(true).secure(secure).sameSite("Lax").path(PATH).maxAge(0).build();
     }

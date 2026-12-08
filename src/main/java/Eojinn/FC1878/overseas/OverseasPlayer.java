@@ -62,9 +62,11 @@ public class OverseasPlayer extends BaseTimeEntity {
     @Column(nullable = false)
     private Integer sortOrder;
 
+    /** 임대 중인지 (원소속팀이 적혀 있으면 임대) */
     public boolean isOnLoan() {
         return parentClub != null && !parentClub.isBlank();
     }
 
+    /** 포지션: 골키퍼 / 수비수 / 미드필더 / 공격수 */
     public enum Position { GK, DF, MF, FW }
 }

@@ -38,6 +38,7 @@ public class PlayerPhotoSyncService {
     private final FaceLocator faceLocator;
     private final RestClient images;
 
+    /** 선수 사진 동기화에 필요한 것들 준비 */
     public PlayerPhotoSyncService(PlayerRepository playerRepository, WikidataClient wikidata,
                                   TransactionTemplate tx, FaceLocator faceLocator) {
         this.playerRepository = playerRepository;
@@ -50,12 +51,14 @@ public class PlayerPhotoSyncService {
         this.images = RestClient.builder().requestFactory(factory).defaultHeader("User-Agent", USER_AGENT).build();
     }
 
+    /** 주기적으로 실행: 사진이 없는 선수의 사진 찾기 → 사진은 있는데 얼굴 위치를 모르는 선수의 얼굴 찾기 */
     @Scheduled(initialDelay = 720_000, fixedDelay = 600_000)
     public void fillPhotos() {
         findPhotos();
         locateFaces();
     }
 
+    /** 사진 · 등번호가 없는 선수를 조금씩 골라 Wikidata 에서 사진 파일 이름과 지금 팀의 등번호를 찾음 */
     private void findPhotos() {
         LocalDateTime now = LocalDateTime.now();
         List<Player> targets = playerRepository.findNeedingPhoto(now.minusDays(30), now.minusDays(90), PageRequest.of(0, PER_RUN));
@@ -94,6 +97,7 @@ public class PlayerPhotoSyncService {
         log.info("선수 사진 얼굴 찾기: {}장 중 {}장 얼굴 찾음", done, faces);
     }
 
+    /** 얼굴 인식용 큰 사진 받기 (실패하면 null) */
     private byte[] download(String file) {
         try {
             return images.get().uri(PlayerPhoto.url(file, PlayerPhoto.LARGE)).retrieve().body(byte[].class);
@@ -128,6 +132,7 @@ public class PlayerPhotoSyncService {
                 .collect(Collectors.groupingBy(r -> r.get("name").toLowerCase(Locale.ROOT)));
     }
 
+    /** 찾은 사진 · 등번호를 선수에게 저장 (생년월일 · 팀 이름이 맞는 사람만). @return [사진 찾은 수, 등번호 찾은 수] */
     private int[] save(List<Player> batch, Map<String, List<Map<String, String>>> byName, LocalDateTime now) {
         int[] n = new int[2];
         for (Player detached : batch) {
@@ -190,6 +195,7 @@ public class PlayerPhotoSyncService {
         });
     }
 
+    /** "7" 이나 "7.0" 같은 값을 등번호로 (1~99 가 아니면 null) */
     private static Integer parseNumber(String raw) {
         try {
             int n = (int) Double.parseDouble(raw.trim());

@@ -26,6 +26,7 @@ public class PostLike extends BaseTimeEntity {
     @JoinColumn(name = "member_id")
     private Member member;
 
+    /** "이 회원이 이 글에 좋아요를 눌렀다" 기록 만들기 */
     public static PostLike of(Post post, Member member) {
         PostLike l = new PostLike();
         l.post = post;

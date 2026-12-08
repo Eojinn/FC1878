@@ -23,23 +23,29 @@ public class FootballDictionary {
     private final ObjectMapper objectMapper;
     private volatile Data data;
 
+    /** 축구 사전 데이터 준비 (처음 쓸 때 JSON 파일을 읽음) */
     public FootballDictionary(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    /** 축구 용어 (id, 한글, 영문, 분류, 설명, 관련 용어) */
     public record Term(String id, String ko, String en, String category, String desc, List<String> see) {
     }
 
+    /** 더비에 나오는 팀 (한글 이름, 영문 이름들) */
     public record DerbyTeam(String ko, List<String> en) {
     }
 
+    /** 더비 (이름, 나라, 팀들, 시작 연도, 요약, 유래, 볼거리, 관련 용어) */
     public record Derby(String id, String name, String en, String country, List<DerbyTeam> teams, Integer since,
                         String summary, List<String> origin, List<String> points, List<String> terms) {
     }
 
+    /** 용어 분류 (전술, 규칙 등) */
     public record Category(String key, String label) {
     }
 
+    /** 사전 파일 전체 */
     public record Data(List<Category> categories, List<Term> terms, List<Derby> derbies) {
     }
 
@@ -47,6 +53,7 @@ public class FootballDictionary {
     public record Result(List<Term> terms, List<Derby> derbies) {
     }
 
+    /** 사전 파일을 처음 한 번만 읽어 둠 (여러 요청이 동시에 와도 한 번만) */
     private Data data() {
         Data d = data;
         if (d != null) return d;
@@ -69,6 +76,7 @@ public class FootballDictionary {
         }
     }
 
+    /** id 로 용어 찾기 */
     public Optional<Term> term(String id) {
         return data().terms().stream().filter(t -> t.id().equals(id)).findFirst();
     }
@@ -124,6 +132,7 @@ public class FootballDictionary {
         return best;
     }
 
+    /** 점수 높은 순으로 n 개 */
     private static <T> List<T> top(Map<T, Integer> scores, int n) {
         return scores.entrySet().stream()
                 .sorted(Map.Entry.<T, Integer>comparingByValue().reversed())

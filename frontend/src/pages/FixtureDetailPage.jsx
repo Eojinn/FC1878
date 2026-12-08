@@ -17,6 +17,7 @@ import { kickoffLabel, roundLabel } from '../utils/format';
 
 const STATUS = { SCHEDULED: '경기 전', LIVE: '진행 중', FINISHED: '경기 종료', POSTPONED: '연기', CANCELLED: '취소' };
 
+/** 경기 상세 (스코어, 승부예측, 순위 비교, 상대 전적, 팬 평점, AI 리뷰). 실시간 스코어를 받으면 바로 바뀜 */
 export default function FixtureDetailPage() {
   const { id } = useParams();
   const { data: f, loading, error, setData } = useAsync(() => api.fixture(id), [id]);

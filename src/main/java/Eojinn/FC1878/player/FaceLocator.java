@@ -40,6 +40,7 @@ public class FaceLocator {
     private CascadeClassifier classifier;
     private boolean unavailable;
 
+    /** 얼굴 인식 켜기 / 끄기 설정값 */
     public FaceLocator(@Value("${app.player-photo.face-detect:true}") boolean enabled) {
         this.enabled = enabled;
     }
@@ -73,10 +74,12 @@ public class FaceLocator {
         }
     }
 
+    /** 얼굴 인식을 쓸 수 있는지 (설정이 켜져 있고 OpenCV 를 불러왔는지) */
     public boolean available() {
         return enabled && classifier() != null;
     }
 
+    /** OpenCV 얼굴 인식기를 처음 한 번만 준비 (실패하면 다시 시도하지 않음) */
     private CascadeClassifier classifier() {
         if (classifier != null || unavailable) return classifier;
         try {
@@ -97,6 +100,7 @@ public class FaceLocator {
         return classifier;
     }
 
+    /** 소수점 넷째 자리까지 반올림 */
     private static double round(double v) {
         return Math.round(v * 10000) / 10000.0;
     }

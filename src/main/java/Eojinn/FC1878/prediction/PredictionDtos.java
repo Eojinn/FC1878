@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/** 승부예측 요청 · 응답 형식 모음 */
 public final class PredictionDtos {
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private PredictionDtos() {
     }
 
@@ -40,11 +42,13 @@ public final class PredictionDtos {
                             long exactHits, long upsetHits, long earned, int currentStreak, int bestStreak) {
     }
 
+    /** 내 예측 목록의 한 줄 (경기, 고른 것, 스코어 예측, 결과, 얻은 포인트와 보너스 내역) */
     public record MyPredictionItem(Long id, FixtureResponse fixture, Pick pick, Integer homeScorePick,
                                    Integer awayScorePick, PredictionResult result, int earnedPoint,
                                    boolean exactHit, boolean upsetHit, int streakBonus) {
     }
 
+    /** 내 예측 화면 응답 (통계 요약, 목록, 페이지 정보, 포인트 규칙) */
     public record MyPredictionsResponse(MySummary summary, List<MyPredictionItem> items, int page, boolean hasMore,
                                         PointRules rules) {
     }

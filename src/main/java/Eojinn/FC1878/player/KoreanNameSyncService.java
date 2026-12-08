@@ -30,6 +30,7 @@ public class KoreanNameSyncService {
     private final WikidataClient wikidata;
     private final TransactionTemplate tx;
 
+    /** 한글 이름이 없는 선수를 조금씩 골라 Wikidata 에서 한글 이름을 찾아 채움 (30일 안에 찾아본 선수는 건너뜀) */
     @Scheduled(initialDelay = 600_000, fixedDelay = 21_600_000)
     public void fillKoreanNames() {
         LocalDateTime now = LocalDateTime.now();
@@ -64,6 +65,7 @@ public class KoreanNameSyncService {
                 .collect(Collectors.groupingBy(r -> r.get("name").toLowerCase(Locale.ROOT)));
     }
 
+    /** 찾은 한글 이름을 선수에게 저장 (못 찾아도 찾아본 시각은 기록) */
     private int save(List<Player> batch, Map<String, List<Map<String, String>>> byName, LocalDateTime now) {
         int n = 0;
         for (Player detached : batch) {

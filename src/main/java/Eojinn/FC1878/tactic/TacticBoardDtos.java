@@ -5,8 +5,10 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
+/** 전술판 저장 · 공유 요청 · 응답 형식 모음 */
 public final class TacticBoardDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private TacticBoardDtos() {
     }
 

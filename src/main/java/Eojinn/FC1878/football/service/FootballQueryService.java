@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 리그 · 경기 · 팀 · 순위 조회 (읽기 전용) */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,6 +27,7 @@ public class FootballQueryService {
     private final StandingRepository standingRepository;
     private final Eojinn.FC1878.football.repository.TeamRepository teamRepository;
 
+    /** 리그 목록 */
     public List<LeagueResponse> leagues() {
         return leagueRepository.findAll().stream().map(LeagueResponse::from).toList();
     }
@@ -52,16 +54,19 @@ public class FootballQueryService {
                 .stream().findFirst().map(FixtureResponse::from);
     }
 
+    /** 팀 목록 (이름순) */
     public List<TeamResponse> teams() {
         return teamRepository.findAll().stream().map(TeamResponse::from)
                 .sorted(java.util.Comparator.comparing(TeamResponse::name)).toList();
     }
 
+    /** 경기 하나 (없으면 오류) */
     public FixtureResponse fixture(Long id) {
         return fixtureRepository.findDetail(id).map(FixtureResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.FIXTURE_NOT_FOUND));
     }
 
+    /** 리그 순위표 (리그가 없으면 오류) */
     public List<StandingResponse> standings(Long leagueId, Integer season) {
         if (!leagueRepository.existsById(leagueId)) throw new BusinessException(ErrorCode.LEAGUE_NOT_FOUND);
         return standingRepository.findTable(leagueId, season).stream().map(StandingResponse::from).toList();

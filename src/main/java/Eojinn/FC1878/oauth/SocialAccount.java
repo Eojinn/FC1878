@@ -33,6 +33,7 @@ public class SocialAccount extends BaseTimeEntity {
     @Column(length = 100)
     private String email;
 
+    /** 회원과 소셜 계정(구글 · 카카오 · 애플)의 연결 만들기 */
     public static SocialAccount of(Member member, String provider, String providerUserId, String email) {
         SocialAccount s = new SocialAccount();
         s.member = member;

@@ -7,6 +7,7 @@
 
 export const LIVE_STATUSES = ['LIVE', 'FINISHED'];
 
+/** 득점 · 실점으로 승(W) / 무(D) / 패(L) */
 function resultOf(gf, ga) {
   if (gf > ga) return 'W';
   if (gf < ga) return 'L';
@@ -29,6 +30,7 @@ function sideOf(fixture, home) {
   };
 }
 
+/** 저장된 순위표에 진행 중 · 반영 전 경기를 더해서 예상 순위표를 만듦 */
 export function applyLive(standings = [], matches = []) {
   const extra = new Map(); // teamId → [경기]
   for (const m of matches) {

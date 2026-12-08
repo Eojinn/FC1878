@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/** 게시판 API (목록 · 상세는 누구나, 쓰기 · 수정 · 삭제 · 좋아요 · 신고는 로그인 필요) */
 @Tag(name = "커뮤니티 · 게시글")
 @RestController
 @RequestMapping("/api/posts")
@@ -67,18 +68,21 @@ public class PostController {
         return postService.unlike(memberId, id);
     }
 
+    /** 글쓰기. 새 글 id 를 돌려줌 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> create(@AuthenticationPrincipal Long memberId, @Valid @RequestBody PostRequest req) {
         return Map.of("id", postService.create(memberId, req));
     }
 
+    /** 글 수정 (내 글만) */
     @PutMapping("/{id}")
     public PostDetailResponse update(@AuthenticationPrincipal Long memberId, @PathVariable Long id,
                                      @Valid @RequestBody PostRequest req) {
         return postService.update(memberId, id, req);
     }
 
+    /** 글 삭제 (내 글만) */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Long memberId, @PathVariable Long id) {

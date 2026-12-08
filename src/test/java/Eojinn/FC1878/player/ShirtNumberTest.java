@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** 실제 등번호 (Wikidata): 지금 팀의 끝나지 않은 기록만, 팀 이름 비교, 동명이인 · 번호 갈림 거절, 이적하면 비움 */
 class ShirtNumberTest {
 
+    /** 테스트용 손흥민 (생년월일 · 팀 이름 포함) */
     private static Player son(String teamName) {
         Player p = player(1, "Son Heung-min", "Offence", "Korea Republic", null);
         ReflectionTestUtils.setField(p, "dateOfBirth", LocalDate.parse("1992-07-08"));
@@ -25,6 +26,7 @@ class ShirtNumberTest {
         return p;
     }
 
+    /** Wikidata 등번호 조회 결과 한 줄을 테스트용으로 만들기 (사람, 생년월일, 번호, 팀) */
     private static Map<String, String> row(String person, String dob, String num, String team) {
         Map<String, String> m = new HashMap<>();
         m.put("p", person);

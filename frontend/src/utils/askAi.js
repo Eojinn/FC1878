@@ -4,6 +4,7 @@
  */
 export const ASK_EVENT = 'fc1878:ask';
 
+/** 챗봇 창을 열고 이 질문을 바로 보내게 함 (어느 화면에서든) */
 export function askAi(question) {
   window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: { question } }));
 }

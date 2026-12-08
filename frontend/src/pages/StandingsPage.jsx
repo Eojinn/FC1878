@@ -17,12 +17,14 @@ const TABS = [
   { key: 'assists', label: '도움 순위' },
 ];
 
+/** 순위 화면 (팀 순위 · 득점 순위 · 도움 순위 탭, 리그 고르기) */
 export default function StandingsPage() {
   const { leagues } = useLeagues();
   const [params, setParams] = useSearchParams();
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
   const league = leagues.find((l) => l.id === leagueId);
   const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
+  /** 탭 · 리그를 주소에 반영 (기본 탭은 주소에서 뺌) */
   const go = (next) => {
     const merged = { league: leagueId, type, ...next };
     setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null && !(k === 'type' && v === 'teams'))));
@@ -52,6 +54,7 @@ export default function StandingsPage() {
   );
 }
 
+/** 팀 순위표 (진행 중인 경기가 있으면 실시간 스코어와 예상 순위) */
 function TeamTable({ league, leagueId }) {
   const { data, loading, error, setData } = useAsync(
     () => (leagueId ? api.liveStandings(leagueId) : Promise.resolve({ standings: [], matches: [] })), [leagueId]);

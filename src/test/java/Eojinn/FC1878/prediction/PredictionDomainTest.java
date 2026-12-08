@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import static Eojinn.FC1878.support.TestEntities.member;
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** 승부예측 엔티티 자체 규칙 테스트 (승무패 계산, 정산 결과) */
 class PredictionDomainTest {
 
     @Test

@@ -11,13 +11,17 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** 승부예측 DB 조회 */
 public interface PredictionRepository extends JpaRepository<Prediction, Long> {
 
+    /** 이 회원의 이 경기 예측 */
     Optional<Prediction> findByMemberIdAndFixtureId(Long memberId, Long fixtureId);
 
+    /** 경기별 선택(홈 / 무 / 원정)마다 예측 수 */
     @Query("select p.pick, count(p) from Prediction p where p.fixture.id = :fixtureId group by p.pick")
     List<Object[]> countByPick(@Param("fixtureId") Long fixtureId);
 
+    /** 이 경기의 결과별 예측들 (정산할 때 회원 정보도 함께) */
     @EntityGraph(attributePaths = "member")
     List<Prediction> findByFixtureIdAndResult(Long fixtureId, PredictionResult result);
 

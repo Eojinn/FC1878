@@ -34,11 +34,13 @@ public class TacticBoardService {
     private final MemberService memberService;
     private final ObjectMapper objectMapper;
 
+    /** 내 전술판 목록 */
     @Transactional(readOnly = true)
     public List<TacticSummary> mine(Long memberId) {
         return repository.findByMemberIdOrderByUpdatedAtDesc(memberId).stream().map(this::summary).toList();
     }
 
+    /** 전술판 저장 (회원당 개수 제한, 내용 크기 · 형식 확인, 공유 코드 발급) */
     @Transactional
     public TacticDetail create(Long memberId, TacticSaveRequest req) {
         if (repository.countByMemberId(memberId) >= MAX_PER_MEMBER) throw new BusinessException(ErrorCode.TOO_MANY_TACTICS);
@@ -47,6 +49,7 @@ public class TacticBoardService {
         return detail(b, memberId);
     }
 
+    /** 전술판 수정 (내 것만) */
     @Transactional
     public TacticDetail update(Long memberId, Long id, TacticSaveRequest req) {
         TacticBoard b = owned(memberId, id);
@@ -54,6 +57,7 @@ public class TacticBoardService {
         return detail(b, memberId);
     }
 
+    /** 전술판 삭제 (내 것만) */
     @Transactional
     public void delete(Long memberId, Long id) {
         repository.delete(owned(memberId, id));
@@ -71,10 +75,12 @@ public class TacticBoardService {
         return code != null && repository.existsByShareCode(code);
     }
 
+    /** 공유 코드로 찾기 (없으면 오류) */
     private TacticBoard find(String code) {
         return repository.findByShareCode(code).orElseThrow(() -> new BusinessException(ErrorCode.TACTIC_NOT_FOUND));
     }
 
+    /** 내 전술판 찾기 (남의 것이면 오류) */
     private TacticBoard owned(Long memberId, Long id) {
         TacticBoard b = repository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.TACTIC_NOT_FOUND));
         if (!b.isOwnedBy(memberId)) throw new BusinessException(ErrorCode.FORBIDDEN);
@@ -94,6 +100,7 @@ public class TacticBoardService {
         return objectMapper.writeValueAsString(root);
     }
 
+    /** 겹치지 않는 공유 코드 만들기 (무작위, 겹치면 다시 시도) */
     private String newCode() {
         for (int attempt = 0; attempt < 5; attempt++) {
             StringBuilder sb = new StringBuilder(CODE_LENGTH);
@@ -103,10 +110,12 @@ public class TacticBoardService {
         throw new BusinessException(ErrorCode.INTERNAL_ERROR);
     }
 
+    /** 목록용 요약 (팀 · 포메이션 설명 포함) */
     private TacticSummary summary(TacticBoard b) {
         return new TacticSummary(b.getId(), b.getTitle(), b.getShareCode(), describe(b.getData()), b.getUpdatedAt());
     }
 
+    /** 상세 응답 (내 것인지 포함) */
     private TacticDetail detail(TacticBoard b, Long memberIdOrNull) {
         return new TacticDetail(b.getId(), b.getTitle(), b.getShareCode(), b.getData(), b.getMember().getNickname(),
                 memberIdOrNull != null && b.isOwnedBy(memberIdOrNull), b.getUpdatedAt());
@@ -128,6 +137,7 @@ public class TacticBoardService {
         }
     }
 
+    /** 판 데이터의 팀 하나를 "토트넘 4-3-3" 같은 설명으로 */
     private static String team(Object t) {
         if (!(t instanceof Map<?, ?> m)) return "";
         Object name = m.get("name");

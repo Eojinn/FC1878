@@ -20,6 +20,7 @@ public class LeaderController {
 
     private final LeaderService leaderService;
 
+    /** 득점 · 도움 순위 (type: goals / assists, season 생략하면 가장 최근 시즌) */
     @GetMapping("/api/leagues/{id}/leaders")
     public LeadersResponse leaders(@PathVariable Long id,
                                    @RequestParam(defaultValue = "goals") String type,

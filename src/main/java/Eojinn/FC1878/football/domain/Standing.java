@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 리그 순위표의 한 줄 (리그 · 시즌 · 팀마다 하나): 순위, 경기 수, 승무패, 득실, 승점, 최근 5경기 */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -42,6 +43,7 @@ public class Standing extends BaseTimeEntity {
     /** 경기 수(played)가 마지막으로 바뀐 시각 = 순위표에 새 경기 결과가 들어간 시각 */
     private java.time.LocalDateTime playedChangedAt;
 
+    /** 새 순위표 줄 만들기 (숫자는 update 로 채움) */
     public static Standing of(League league, Team team, Integer season) {
         Standing s = new Standing();
         s.league = league;
@@ -50,6 +52,7 @@ public class Standing extends BaseTimeEntity {
         return s;
     }
 
+    /** 순위표 값 갱신. 경기 수가 바뀌면 그 시각을 기록 (실시간 순위표에서 끝난 경기가 반영됐는지 판단용) */
     public void update(int rank, int played, int win, int draw, int lose,
                        int goalsFor, int goalsAgainst, int points, String form) {
         if (this.played != played || this.playedChangedAt == null) {
@@ -71,6 +74,7 @@ public class Standing extends BaseTimeEntity {
         this.form = form;
     }
 
+    /** 득실차 (득점 - 실점) */
     public int getGoalDiff() {
         return goalsFor - goalsAgainst;
     }

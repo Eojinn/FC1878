@@ -92,6 +92,7 @@ class LineupServiceTest {
         assertThat(service.team(9L)).isEmpty();
     }
 
+    /** 선수별 출전 수 합계 한 줄을 테스트용으로 만들기 */
     private static PlayerStatRepository.PlayedCount played(Long id, Long n) {
         return new PlayerStatRepository.PlayedCount() {
             public Long getPlayerId() { return id; }

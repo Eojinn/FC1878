@@ -17,6 +17,7 @@ public class SquadController {
 
     private final SquadService squadService;
 
+    /** 전술판에서 고를 팀 선수단 */
     @GetMapping("/api/teams/{id}/squad")
     public List<SquadPlayerResponse> squad(@PathVariable Long id) {
         return squadService.squad(id);

@@ -42,6 +42,7 @@ public class PlayerRating {
     @Column(nullable = false)
     private Integer score;
 
+    /** 선수 평점 한 개 만들기 (1~10점, 선수 이름도 저장해 둠) */
     public static PlayerRating of(Fixture fixture, Player player, Side side, int score) {
         PlayerRating r = new PlayerRating();
         r.fixture = fixture;

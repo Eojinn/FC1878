@@ -10,17 +10,22 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
+/** 게시글 DB 조회 (삭제 · 가려진 글을 빼는 조건이 이름에 들어 있음) */
 public interface PostRepository extends JpaRepository<Post, Long> {
 
+    /** 전체 글 목록 (삭제 · 가려진 글 제외, 글쓴이 함께) */
     @EntityGraph(attributePaths = "author")
     Page<Post> findByDeletedFalseAndBlindedFalse(Pageable pageable);
 
+    /** 카테고리별 글 목록 */
     @EntityGraph(attributePaths = "author")
     Page<Post> findByCategoryAndDeletedFalseAndBlindedFalse(PostCategory category, Pageable pageable);
 
+    /** 제목 검색 */
     @EntityGraph(attributePaths = "author")
     Page<Post> findByTitleContainingAndDeletedFalseAndBlindedFalse(String keyword, Pageable pageable);
 
+    /** 삭제되지 않은 글 하나 */
     @EntityGraph(attributePaths = "author")
     Optional<Post> findByIdAndDeletedFalse(Long id);
 
@@ -91,21 +96,28 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             countQuery = "select count(p) from Post p where p.reportCount > 0")
     Page<Post> findReported(Pageable pageable);
 
+    /** 관리자 확인을 기다리는 신고 글 수 */
     @Query("select count(p) from Post p where p.deleted = false and p.reportCount > p.reportReviewedCount")
     long countPendingReports();
 
+    /** 삭제되지 않은 글 수 */
     long countByDeletedFalse();
 
+    /** 가려진 글 수 */
     long countByDeletedFalseAndBlindedTrue();
 
+    /** 이 시각 이후 쓴 글 수 (예: 오늘 글) */
     long countByDeletedFalseAndCreatedAtGreaterThanEqual(java.time.LocalDateTime from);
 
     /** 회원별 글 수 (삭제한 글 제외) */
     @Query("select p.author.id as memberId, count(p) as count from Post p where p.deleted = false and p.author.id in :ids group by p.author.id")
     java.util.List<AuthorCount> countByAuthors(@Param("ids") java.util.Collection<Long> ids);
 
+    /** 회원별 글 수 조회 결과 한 줄 */
     interface AuthorCount {
+        /** 회원 id */
         Long getMemberId();
+        /** 그 회원의 글 수 */
         long getCount();
     }
 

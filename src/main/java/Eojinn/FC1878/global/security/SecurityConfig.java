@@ -22,6 +22,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+/** Spring Security 설정: 어떤 주소는 누구나, 어떤 주소는 로그인해야 쓸 수 있는지, JWT 필터 · 소셜 로그인 · CORS 연결 */
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -34,6 +35,7 @@ public class SecurityConfig {
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
+    /** 보안 규칙 본체. 세션 없이(JWT 사용) 동작하고, 공개 주소 목록 외에는 로그인이 필요함 */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -70,6 +72,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /** CORS: 허용한 프론트 주소(예: localhost:5173)에서 오는 요청만 받도록 설정 */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

@@ -10,11 +10,13 @@ import { api } from '../api/api';
 const POLL_MS = 4000;
 const MAX_POLLS = 15;
 
+/** "2026-12-05T23:10" → "12.05 23:10" */
 function writtenLabel(dt) {
   if (!dt) return '';
   return `${dt.slice(5, 7)}.${dt.slice(8, 10)} ${dt.slice(11, 16)}`;
 }
 
+/** 경기 상세의 AI 리뷰 카드. 리뷰를 쓰는 중이면 잠시 뒤 다시 확인함 */
 export default function AiReview({ fixtureId, version = 0, onGoRatings }) {
   const [data, setData] = useState(null);
   const polls = useRef(0);

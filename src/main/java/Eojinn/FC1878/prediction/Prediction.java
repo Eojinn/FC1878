@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/** 승부예측 한 건 (누가, 어느 경기에, 무엇을 골랐고, 스코어 예측, 결과와 얻은 포인트) */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -56,6 +57,7 @@ public class Prediction extends BaseTimeEntity {
 
     private LocalDateTime settledAt;
 
+    /** 새 예측 만들기 (결과는 경기 끝날 때까지 PENDING) */
     public static Prediction of(Member member, Fixture fixture, Pick pick, Integer homeScore, Integer awayScore) {
         Prediction p = new Prediction();
         p.member = member;
@@ -72,6 +74,7 @@ public class Prediction extends BaseTimeEntity {
         this.awayScorePick = awayScore;
     }
 
+    /** 스코어까지 예측했는지 */
     public boolean hasScorePick() {
         return homeScorePick != null && awayScorePick != null;
     }

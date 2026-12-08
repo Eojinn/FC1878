@@ -15,6 +15,7 @@ public enum ReportReason {
         this.label = label;
     }
 
+    /** 화면에 보여 줄 한국어 이름 */
     public String label() {
         return label;
     }

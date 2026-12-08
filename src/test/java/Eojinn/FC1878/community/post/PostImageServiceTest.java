@@ -44,6 +44,7 @@ class PostImageServiceTest {
     PostService service;
     Member author;
 
+    /** 테스트용 업로드 이미지 주소 (n 번째) */
     static String img(int n) {
         return "/uploads/posts/2026/11/0000000" + n + "-0000-0000-0000-000000000000.png";
     }
@@ -57,6 +58,7 @@ class PostImageServiceTest {
         when(postRepository.save(any())).thenAnswer(inv -> withId(inv.getArgument(0), 100));
     }
 
+    /** 저장된 글을 꺼내 봄 (postRepository.save 에 넘어간 값) */
     private Post created() {
         ArgumentCaptor<Post> saved = ArgumentCaptor.forClass(Post.class);
         verify(postRepository).save(saved.capture());

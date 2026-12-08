@@ -6,6 +6,7 @@ export function kstToday(offsetDays = 0) {
   return now.toISOString().slice(0, 10);
 }
 
+/** 경기일정 날짜 탭 (어제부터 5일 뒤까지, "12.05 (토)") */
 export function dateTabs() {
   return [-1, 0, 1, 2, 3, 4, 5].map((o) => {
     const iso = kstToday(o);
@@ -34,6 +35,7 @@ export function roundLabel(round) {
   return m && round.startsWith('Regular Season') ? `${m[1]}라운드` : round;
 }
 
+/** "방금 전", "3분 전", "2시간 전" 같은 상대 시간 (하루가 넘으면 "12.05" 처럼 날짜) */
 export function relativeTime(dt) {
   if (!dt) return '';
   const diff = (Date.now() - new Date(dt + '+09:00').getTime()) / 1000;
@@ -43,6 +45,7 @@ export function relativeTime(dt) {
   return dt.slice(5, 10).replace('-', '.');
 }
 
+/** 숫자에 천 단위 쉼표 (없으면 0) */
 export const num = (n) => (n ?? 0).toLocaleString('ko-KR');
 
 export const CATEGORY_LABEL = { FREE: '자유', MATCH: '경기', TRANSFER: '이적', OVERSEAS: '해외파', TACTICS: '전술' };

@@ -5,10 +5,12 @@
 export const STORAGE_KEY = 'fc1878.tacticboard.v1';
 export const SAVED_KEY = 'fc1878.tacticboard.saved'; // { id, title, shareCode } — 서버에 저장한 판이면
 
+/** 지금 열어 둔 저장 전술판 정보 불러오기 (새로고침해도 이어서 저장하려고) */
 export function loadSavedMeta() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || null; } catch { return null; }
 }
 
+/** 지금 열어 둔 저장 전술판 정보 기록 (null 이면 지움) */
 export function storeSavedMeta(meta) {
   try {
     if (meta) localStorage.setItem(SAVED_KEY, JSON.stringify(meta));
@@ -22,6 +24,7 @@ export function putBoard(board, meta = null) {
   storeSavedMeta(meta);
 }
 
+/** 전술판 공유 주소 */
 export const shareUrl = (code) => `${window.location.origin}/tactics/${code}`;
 
 /** 클립보드 복사 (안 되는 환경이면 false) */

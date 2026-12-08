@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 회원 엔티티: 이메일 · 비밀번호(암호화) · 닉네임 · 권한 · 포인트 · 좋아하는 팀 · 예측 연속 적중 기록 */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -47,6 +48,7 @@ public class Member extends BaseTimeEntity {
     @Column(nullable = false)
     private int bestStreak;
 
+    /** 새 회원 만들기 (일반 회원 권한, 포인트 0) */
     public static Member create(String email, String encodedPassword, String nickname) {
         Member m = new Member();
         m.email = email;
@@ -65,6 +67,7 @@ public class Member extends BaseTimeEntity {
         return m;
     }
 
+    /** 포인트 더하기 (빼려면 음수) */
     public void addPoint(int amount) {
         this.point += amount;
     }
@@ -81,14 +84,17 @@ public class Member extends BaseTimeEntity {
         this.currentStreak = 0;
     }
 
+    /** 비밀번호 바꾸기 (암호화된 값을 받음) */
     public void changePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
 
+    /** 닉네임 바꾸기 */
     public void changeNickname(String nickname) {
         this.nickname = nickname;
     }
 
+    /** 탈퇴한 회원인지 */
     public boolean isWithdrawn() {
         return role == Role.WITHDRAWN;
     }
@@ -111,10 +117,12 @@ public class Member extends BaseTimeEntity {
         this.role = role;
     }
 
+    /** 관리자인지 */
     public boolean isAdmin() {
         return role == Role.ADMIN;
     }
 
+    /** 좋아하는 팀 바꾸기 (null 이면 해제) */
     public void changeFavoriteTeam(Team team) {
         this.favoriteTeam = team;
     }

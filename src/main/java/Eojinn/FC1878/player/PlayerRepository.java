@@ -10,10 +10,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** 선수 DB 조회 */
 public interface PlayerRepository extends JpaRepository<Player, Long> {
 
+    /** football-data.org 선수 id 로 찾기 */
     Optional<Player> findByExternalId(Integer externalId);
 
+    /** 한 팀의 선수들 */
     List<Player> findByTeamId(Long teamId);
 
     /**
@@ -31,6 +34,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             """)
     List<Player> findPopular(@Param("role") String role, Pageable pageable);
 
+    /** football-data.org 선수 id 목록으로 한꺼번에 찾기 */
     List<Player> findByExternalIdIn(java.util.Collection<Integer> externalIds);
 
     /**
@@ -87,6 +91,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             """)
     List<Player> findNeedingShirtNumber(@Param("before") LocalDateTime before, Pageable pageable);
 
+    /** 이 시각 이후 한 번도 동기화되지 않은 선수 지우기 (더 이상 스쿼드에 없는 선수 정리). @return 지운 수 */
     @Modifying
     @Query("delete from Player p where p.syncedAt < :before")
     int deleteNotSyncedSince(@Param("before") LocalDateTime before);

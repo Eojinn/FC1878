@@ -18,6 +18,7 @@ import {
 const RELOAD_MS = 10 * 60 * 1000;
 const SOON_CHECK_MS = 30 * 1000;
 
+/** 화면에 보이지 않는 경기 알림 담당. 실시간 스코어를 받아 킥오프 · 골 · 종료 등을 브라우저 알림으로 띄움 */
 export default function MatchNotifier() {
   const alerts = useAlerts();
   const { user } = useAuth();
@@ -30,11 +31,13 @@ export default function MatchNotifier() {
   const settings = useRef({ alerts, favId });
   useEffect(() => { settings.current = { alerts, favId }; });
 
+  /** 알림을 받는 경기인지 (알림 켠 경기이거나 좋아하는 팀 경기) */
   const watching = (f) => {
     const { alerts: a, favId: fav } = settings.current;
     return Boolean(a.fixtures[f.id]) || (fav != null && (f.home?.id === fav || f.away?.id === fav));
   };
 
+  /** 알림 한 번 띄우기 (같은 알림이 여러 탭에서 겹치지 않게) */
   const fire = (event, prev, f) => {
     if (!settings.current.alerts.events[event]) return;
     const key = `${f.id}:${event}:${event === 'goal' ? `${f.homeScore}-${f.awayScore}` : ''}`;
@@ -49,6 +52,7 @@ export default function MatchNotifier() {
     if (left > 0 && left <= SOON_MINUTES * 60 * 1000) fire('kickoffSoon', null, f);
   };
 
+  /** 경기 변경 하나 처리: 이전 상태와 비교해 생긴 일(골 등)마다 알림 */
   const handle = (f) => {
     if (!f?.id || !watching(f)) return;
     const prev = known.current.get(f.id);

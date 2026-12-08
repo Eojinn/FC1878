@@ -22,6 +22,7 @@ public class NewsController {
 
     private final NewsService newsService;
 
+    /** 축구 뉴스 목록 (topic: 주제, q: 검색어, start: 몇 번째 기사부터) */
     @GetMapping
     public NewsPageResponse list(@RequestParam(required = false) String topic,
                                  @RequestParam(required = false) String q,

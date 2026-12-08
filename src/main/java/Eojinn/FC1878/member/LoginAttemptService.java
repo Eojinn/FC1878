@@ -27,6 +27,7 @@ public class LoginAttemptService {
     private final int ipMaxAttempts;
     private final Duration lockTime;
 
+    /** 설정값(최대 실패 횟수, IP 당 최대 실패 횟수, 잠금 시간)을 받아 준비 */
     public LoginAttemptService(StringRedisTemplate redis,
                                @Value("${app.auth.login-max-attempts:5}") int maxAttempts,
                                @Value("${app.auth.login-ip-max-attempts:30}") int ipMaxAttempts,
@@ -71,6 +72,7 @@ public class LoginAttemptService {
         redis.delete(EMAIL_FAIL + key(email));
     }
 
+    /** 실패 횟수 1 올리고, 잠금 시간이 지나면 저절로 지워지도록 만료 시간 설정 */
     private long increment(String key) {
         Long count = redis.opsForValue().increment(key);
         redis.expire(key, lockTime); // 실패할 때마다 잠금 시간을 다시 잼
@@ -85,6 +87,7 @@ public class LoginAttemptService {
         return ttl == null || ttl < 0 ? lockTime.toSeconds() : ttl;
     }
 
+    /** 이메일을 비교용 키로 정리 (앞뒤 공백 제거 + 소문자) */
     private static String key(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }

@@ -4,6 +4,7 @@ import { refreshAccessToken, scheduleRefresh, tokenStore } from '../api/client';
 
 const AuthContext = createContext(null);
 
+/** 로그인 상태를 앱 전체에 나눠 주는 곳. 처음 열 때 쿠키의 리프레시 토큰으로 자동 로그인을 시도함 */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('fc1878:logout', onLogout);
   }, [refresh]);
 
+  /** 이메일 로그인: 토큰을 저장하고, 만료 전에 자동으로 새 토큰을 받도록 예약한 뒤 내 정보를 불러옴 */
   const login = async (email, password, rememberMe = false) => {
     const { accessToken, expiresIn } = await api.login({ email, password, rememberMe });
     tokenStore.set(accessToken);
@@ -32,6 +34,7 @@ export function AuthProvider({ children }) {
     await refresh();
   };
 
+  /** 로그아웃: 서버에 알리고 토큰과 내 정보를 지움 */
   const logout = async () => {
     try { await api.logout(); } catch { /* 이미 만료돼도 괜찮음 */ }
     tokenStore.clear();
@@ -45,4 +48,5 @@ export function AuthProvider({ children }) {
   );
 }
 
+/** 어느 화면에서든 로그인 정보(user, login, logout 등)를 꺼내 쓰는 훅 */
 export const useAuth = () => useContext(AuthContext);

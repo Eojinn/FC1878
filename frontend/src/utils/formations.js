@@ -34,6 +34,7 @@ export function formationSlots(formation) {
 /** 원정 팀은 피치를 180도 돌린 위치 */
 export const mirror = ({ x, y }) => ({ x: PITCH_W - x, y: PITCH_H - y });
 
+/** 포메이션 자리의 실제 위치 (원정 팀은 반대쪽으로 뒤집음) */
 export function slotPosition(side, slot) {
   return side === 'away' ? mirror(slot) : { x: slot.x, y: slot.y };
 }

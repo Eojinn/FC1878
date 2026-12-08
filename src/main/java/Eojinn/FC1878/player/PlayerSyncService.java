@@ -39,6 +39,7 @@ public class PlayerSyncService {
     private final PlayerRepository playerRepository;
     private final TransactionTemplate tx;
 
+    /** 하루 한 번: 대회 참가 팀들의 스쿼드를 받아 선수 정보 저장, 모두 성공하면 더 이상 스쿼드에 없는 선수 정리 */
     @Scheduled(initialDelay = 180_000, fixedDelay = 86_400_000)
     public void syncAll() {
         LocalDateTime startedAt = LocalDateTime.now();
@@ -77,6 +78,7 @@ public class PlayerSyncService {
         log.info("선수 동기화 완료: 팀 {}개, 선수 {}명 반영, {}명 삭제", doneTeams.size(), saved, removed);
     }
 
+    /** 한 팀의 스쿼드 저장 (한 번의 트랜잭션). @return 저장한 선수 수 */
     private int save(CompetitionTeam t, List<SquadPlayer> squad, LocalDateTime now) {
         return tx.execute(status -> {
             Team team = teamRepository.findByExternalId(t.id()).orElse(null);
@@ -93,6 +95,7 @@ public class PlayerSyncService {
         });
     }
 
+    /** football-data.org 요청 한도(분당 10회)를 지키려고 잠깐 쉼 */
     private static void pause() throws InterruptedException {
         Thread.sleep(GAP_MS);
     }

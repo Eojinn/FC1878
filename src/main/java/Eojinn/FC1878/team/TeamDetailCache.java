@@ -27,6 +27,7 @@ public class TeamDetailCache {
     private final FootballApiProperties props;
     private final Map<Long, Entry> cache = new ConcurrentHashMap<>();
 
+    /** 팀 상세(구단 정보 · 스쿼드)를 football-data.org 에서 받아 일정 시간 캐시 (요청 한도 절약) */
     public TeamDetail get(Team team) {
         if (team.getExternalId() == null || props.key() == null || props.key().isBlank()) return null;
         Entry hit = cache.get(team.getId());
@@ -41,6 +42,7 @@ public class TeamDetailCache {
         return detail;
     }
 
+    /** 캐시 한 칸 (팀 상세, 만료 시각) */
     private record Entry(TeamDetail detail, Instant expiresAt) {
     }
 }

@@ -25,6 +25,7 @@ public class PostImage {
     @Column(nullable = false)
     private int sortOrder;
 
+    /** 글 첨부 이미지 한 장 만들기 (sortOrder: 보여 줄 순서) */
     static PostImage of(Post post, String url, int sortOrder) {
         PostImage i = new PostImage();
         i.post = post;

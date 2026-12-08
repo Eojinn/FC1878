@@ -19,6 +19,7 @@ import { copyText } from '../utils/tacticStorage';
  * 이 브라우저에 자동 저장 · 저장 목록, 공유 링크(선수 id 를 주소에), 이미지(PNG)로 저장. 로그인 필요 없음
  */
 
+/** 팀빌더 화면 (베스트 11 만들기, 팀 불러오기, 저장 · 공유 링크 · 이미지 저장) */
 export default function TeamBuilderPage() {
   const [params, setParams] = useSearchParams();
   const [lineup, setLineup] = useState(loadLineup);
@@ -34,6 +35,7 @@ export default function TeamBuilderPage() {
   const numbers = slotNumbers(lineup.formation);
   const filled = lineup.players.filter(Boolean).length;
   const takenIds = lineup.players.filter((p) => p && !p.custom).map((p) => p.id);
+  /** 자리에 보여 줄 번호: 실제 등번호가 있으면 그것, 없으면 포메이션 자리 번호 */
   const numberFor = (p, i) => (p && !p.custom && p.number != null ? p.number : numbers[i]);
 
   useEffect(() => { storeLineup(lineup); }, [lineup]);
@@ -62,10 +64,13 @@ export default function TeamBuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** 라인업 바꾸기 */
   const update = (fn) => setLineup((l) => fn(l));
 
+  /** 포메이션 바꾸기 (같은 포지션끼리 새 자리로) */
   const changeFormation = (f) => update((l) => ({ ...l, formation: f, players: rearrange(l.players, l.formation, f) }));
 
+  /** i 번 자리에 선수 넣기 (이미 다른 자리에 있던 선수면 두 자리를 맞바꿈) */
   const place = (i, card) => update((l) => {
     const players = [...l.players];
     const j = card.custom ? -1 : players.findIndex((p) => p && !p.custom && p.id === card.id);
@@ -74,8 +79,10 @@ export default function TeamBuilderPage() {
     return { ...l, players };
   });
 
+  /** i 번 자리 비우기 */
   const clearSlot = (i) => update((l) => ({ ...l, players: l.players.map((p, k) => (k === i ? null : p)) }));
 
+  /** 고른 팀 선수단으로 11명 채우기 */
   const loadTeam = async () => {
     if (!teamId) { setNotice('불러올 팀을 먼저 골라 주세요.'); return; }
     setBusy(true);
@@ -93,8 +100,10 @@ export default function TeamBuilderPage() {
     }
   };
 
+  /** 새 라인업 (모두 비우기) */
   const reset = () => { setLineup(emptyLineup(lineup.formation)); setSavedId(null); setSelected(null); setNotice('새 라인업을 시작했어요.'); };
 
+  /** 지금 라인업을 저장 목록에 저장 (열어 둔 것이면 덮어쓰기) */
   const save = () => {
     const entry = { id: savedId ?? Date.now(), title: lineup.title || '나의 베스트 11', formation: lineup.formation,
       players: lineup.players, savedAt: new Date().toISOString() };
@@ -105,14 +114,18 @@ export default function TeamBuilderPage() {
     setNotice(savedId ? '저장한 라인업을 고쳐 저장했어요.' : '이 브라우저에 저장했어요. 아래 "저장한 라인업"에서 다시 열 수 있어요.');
   };
 
+  /** 저장한 라인업 열기 */
   const open = (s) => { setLineup({ title: s.title, formation: s.formation, players: s.players }); setSavedId(s.id); setSelected(null); setNotice(`"${s.title}"을 열었어요.`); };
+  /** 저장한 라인업 지우기 */
   const remove = (s) => { const next = saved.filter((x) => x.id !== s.id); storeSaved(next); setSaved(next); if (savedId === s.id) setSavedId(null); };
 
+  /** 공유 링크 복사 */
   const share = async () => {
     const ok = await copyText(encodeShare(lineup));
     setNotice(ok ? '공유 링크를 복사했어요. 받은 사람은 로그인 없이 이 라인업을 볼 수 있어요.' : encodeShare(lineup));
   };
 
+  /** 라인업을 PNG 이미지로 내려받기 */
   const exportPng = async () => {
     setBusy(true);
     try {

@@ -30,6 +30,7 @@ public class OAuthLoginHandlers {
     private final RefreshCookie refreshCookie;
     private final OAuthProperties props;
 
+    /** 소셜 로그인 성공: 회원을 찾거나 만들고, 리프레시 토큰 쿠키를 붙여 프론트 콜백 페이지로 보냄 */
     public AuthenticationSuccessHandler success() {
         return (request, response, authentication) -> {
             try {
@@ -47,6 +48,7 @@ public class OAuthLoginHandlers {
         };
     }
 
+    /** 소셜 로그인 실패: 프론트 로그인 화면으로 오류 메시지와 함께 보냄 */
     public AuthenticationFailureHandler failure() {
         return (request, response, exception) -> {
             log.warn("소셜 로그인 실패: {}", exception.getMessage());
@@ -54,6 +56,7 @@ public class OAuthLoginHandlers {
         };
     }
 
+    /** 프론트 로그인 화면으로 오류 메시지를 붙여 이동 */
     private void redirectError(HttpServletResponse response, String message) throws java.io.IOException {
         response.sendRedirect(props.frontendUrl() + "/login?error="
                 + URLEncoder.encode(message, StandardCharsets.UTF_8));

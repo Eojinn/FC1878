@@ -20,6 +20,7 @@ function candidates(res) {
   return [...teams.slice(0, 5), ...players.slice(0, 6)];
 }
 
+/** 태그 하나 (팀 / 선수 표시, 지우기 버튼) */
 export function TagChip({ tag, onRemove }) {
   return (
     <span className={'tag-chip tag-chip--' + tag.type.toLowerCase()}>
@@ -30,6 +31,7 @@ export function TagChip({ tag, onRemove }) {
   );
 }
 
+/** 글쓰기 팀 · 선수 태그 고르기 (한글 · 별명 검색, 최대 5개) */
 export default function TagPicker({ tags, onChange }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState([]);
@@ -65,13 +67,16 @@ export default function TagPicker({ tags, onChange }) {
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
+  /** 이미 단 태그인지 */
   const has = (c) => tags.some((t) => t.type === c.type && t.id === c.id);
+  /** 태그 달기 */
   const add = (c) => {
     if (!c || full || has(c)) return;
     onChange([...tags, { type: c.type, id: c.id, name: c.name }]);
     setQ(''); setResults([]); setOpen(false); // 달고 나면 목록 닫기 (아래 버튼을 가리지 않게)
   };
 
+  /** 키보드로 검색 결과 고르기 (↑↓ 이동, Enter 달기, Esc 닫기) */
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }

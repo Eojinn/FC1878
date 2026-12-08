@@ -26,6 +26,7 @@ public class SocialClientRegistrationRepository implements ClientRegistrationRep
     private volatile ClientRegistration apple;
     private volatile Instant appleSecretCreatedAt;
 
+    /** 소셜 로그인 키 설정값을 받아 준비 */
     public SocialClientRegistrationRepository(OAuthProperties props) {
         this.props = props;
     }
@@ -39,6 +40,7 @@ public class SocialClientRegistrationRepository implements ClientRegistrationRep
         return list;
     }
 
+    /** 소셜 로그인 이름으로 설정 찾기 (키가 없는 로그인은 null) */
     @Override
     public ClientRegistration findByRegistrationId(String registrationId) {
         if (!enabledProviders().contains(registrationId)) return null;
@@ -50,6 +52,7 @@ public class SocialClientRegistrationRepository implements ClientRegistrationRep
         };
     }
 
+    /** 구글 로그인 설정 */
     private ClientRegistration google() {
         return CommonOAuth2Provider.GOOGLE.getBuilder("google")
                 .clientId(props.google().clientId())
@@ -58,6 +61,7 @@ public class SocialClientRegistrationRepository implements ClientRegistrationRep
                 .build();
     }
 
+    /** 카카오 로그인 설정 (요청 권한이 비어 있으면 닉네임만) */
     private ClientRegistration kakao() {
         String scope = props.kakao().scope() == null || props.kakao().scope().isBlank()
                 ? "profile_nickname" : props.kakao().scope();
@@ -76,6 +80,7 @@ public class SocialClientRegistrationRepository implements ClientRegistrationRep
                 .build();
     }
 
+    /** 애플 로그인 설정. client secret 은 유효 기간이 있어서 만료 7일 전에 새로 만듦 */
     private ClientRegistration apple() {
         Instant now = Instant.now();
         if (apple == null || appleSecretCreatedAt.plus(AppleClientSecret.VALIDITY.minusDays(7)).isBefore(now)) {

@@ -81,6 +81,7 @@ public class Post extends BaseTimeEntity {
     public record TagValue(TagType type, Long refId, String name) {
     }
 
+    /** 새 글 만들기 */
     public static Post create(Member author, PostCategory category, String title, String content) {
         Post p = new Post();
         p.author = author;
@@ -90,6 +91,7 @@ public class Post extends BaseTimeEntity {
         return p;
     }
 
+    /** 글 고치기 (카테고리 · 제목 · 내용) */
     public void edit(PostCategory category, String title, String content) {
         this.category = category;
         this.title = title;
@@ -107,6 +109,7 @@ public class Post extends BaseTimeEntity {
         for (int i = 0; i < urls.size(); i++) this.images.add(PostImage.of(this, urls.get(i), i));
     }
 
+    /** 전술판 공유 코드 붙이기 (전술 게시판 글) */
     public void attachTactic(String code) {
         this.tacticCode = code;
     }
@@ -120,14 +123,17 @@ public class Post extends BaseTimeEntity {
         }
     }
 
+    /** 첨부 이미지 주소들 (순서대로) */
     public List<String> imageUrls() {
         return images.stream().map(PostImage::getUrl).toList();
     }
 
+    /** 조회수 +1 */
     public void increaseView() {
         this.viewCount++;
     }
 
+    /** 글 삭제 (실제로 지우지 않고 삭제 표시만 함) */
     public void delete() {
         this.deleted = true;
     }
@@ -155,6 +161,7 @@ public class Post extends BaseTimeEntity {
         this.reportReviewedCount = reportCount;
     }
 
+    /** 이 회원이 쓴 글인지 */
     public boolean isWrittenBy(Long memberId) {
         return author.getId().equals(memberId);
     }

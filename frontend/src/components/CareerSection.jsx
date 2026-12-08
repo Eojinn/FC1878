@@ -5,6 +5,7 @@
 /** "2015-08" → "2015.08", "2015" → "2015" */
 const ym = (d) => (d ? d.replace('-', '.') : null);
 
+/** 소속 기간 글자 ("2015.08 ~ 2025.08", 지금 팀이면 "~ 현재") */
 function period(e) {
   const start = ym(e.start) ?? '?';
   if (e.current) return `${start} ~ 현재`;
@@ -12,6 +13,7 @@ function period(e) {
   return end && end !== start ? `${start} ~ ${end}` : start;
 }
 
+/** 커리어 표 하나 (클럽 또는 국가대표) */
 function CareerTable({ title, entries, appsLabel = '경기' }) {
   if (!entries.length) return null;
   return (

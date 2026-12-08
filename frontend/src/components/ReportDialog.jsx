@@ -12,6 +12,7 @@ export const REPORT_REASONS = [
   { key: 'ETC', label: '기타', hint: '내용을 적어 주세요' },
 ];
 
+/** 게시글 신고 창 (사유 고르기 + 자세한 내용) */
 export default function ReportDialog({ postId, onClose, onDone }) {
   const [reason, setReason] = useState('');
   const [detail, setDetail] = useState('');
@@ -31,6 +32,7 @@ export default function ReportDialog({ postId, onClose, onDone }) {
   const needDetail = reason === 'ETC';
   const canSend = reason && (!needDetail || detail.trim()) && !sending;
 
+  /** 신고 보내기 */
   const submit = async (e) => {
     e.preventDefault();
     if (!canSend) return;

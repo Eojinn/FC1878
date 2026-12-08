@@ -31,6 +31,7 @@ public class TacticBoard extends BaseTimeEntity {
     @Column(nullable = false, unique = true, length = 12)
     private String shareCode;
 
+    /** 저장한 전술판 만들기 (data: 판 전체 JSON, shareCode: 공유 링크용 코드) */
     public static TacticBoard of(Member member, String title, String data, String shareCode) {
         TacticBoard b = new TacticBoard();
         b.member = member;
@@ -40,11 +41,13 @@ public class TacticBoard extends BaseTimeEntity {
         return b;
     }
 
+    /** 제목 · 내용 바꾸기 */
     public void update(String title, String data) {
         this.title = title;
         this.data = data;
     }
 
+    /** 이 회원의 전술판인지 */
     public boolean isOwnedBy(Long memberId) {
         return member.getId().equals(memberId);
     }

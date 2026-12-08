@@ -20,6 +20,7 @@ function TeamFixtures({ teamId }) {
   );
 }
 
+/** 경기일정 화면 (predictMode 면 승부예측 화면: 예정 경기만) */
 export default function FixturesPage({ predictMode = false }) {
   const { leagues } = useLeagues();
   const [params] = useSearchParams();

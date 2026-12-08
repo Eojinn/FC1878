@@ -31,6 +31,7 @@ const ROLE_FILTERS = [
 const ROLE_LABEL = { USER: '일반', ADMIN: '관리자', WITHDRAWN: '탈퇴' };
 const REASON_LABEL = Object.fromEntries(REPORT_REASONS.map((r) => [r.key, r.label]));
 
+/** 관리자 페이지 (대시보드 · 신고 글 · 회원 탭). 관리자가 아니면 안내만 보여 줌 */
 export default function AdminPage() {
   const { user, loading } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -50,6 +51,7 @@ export default function AdminPage() {
     );
   }
 
+  /** 탭 · 필터를 주소(?tab=…)로 바꿈 (새로고침해도 그대로) */
   const go = (next) => setParams(next);
   const pending = stats.data?.pendingReports ?? 0;
 
@@ -82,6 +84,7 @@ export default function AdminPage() {
 
 /* ===== 대시보드 ===== */
 
+/** 대시보드: 숫자 카드들과 처리 대기 신고 글 미리보기 */
 function Dashboard({ stats, go }) {
   const s = stats.data;
   const preview = useAsync(() => api.adminReports({ status: 'PENDING', size: 5 }), []);
@@ -125,6 +128,7 @@ function Dashboard({ stats, go }) {
   );
 }
 
+/** 숫자 카드 하나 (누르면 해당 탭으로 이동) */
 function StatCard({ label, value, sub, tone = '', onClick }) {
   const body = (
     <>
@@ -141,15 +145,18 @@ function StatCard({ label, value, sub, tone = '', onClick }) {
 
 /* ===== 신고 처리 ===== */
 
+/** 신고 글 탭 (필터 · 목록 · 페이지) */
 function ReportsPanel({ params, go, onChanged }) {
   const status = REPORT_FILTERS.some((f) => f.key === params.get('status')) ? params.get('status') : 'PENDING';
   const page = Math.max(0, Number(params.get('page')) || 0);
   const { data, loading, error, setData } = useAsync(() => api.adminReports({ status, page }), [status, page]);
 
+  /** 목록의 글 한 줄을 처리 결과로 바로 고침 (다시 불러오지 않고) */
   const patch = (postId, changes) => setData((d) => d && ({
     ...d, content: d.content.map((r) => (r.postId === postId ? { ...r, ...changes } : r)),
   }));
 
+  /** 신고 글 탭 안에서 필터 · 페이지 바꾸기 */
   const setQuery = (next) => go({ tab: 'reports', ...next });
 
   return (
@@ -188,6 +195,7 @@ function ReportsPanel({ params, go, onChanged }) {
   );
 }
 
+/** 신고 글 한 장 (사유 통계, 신고 내역 펼치기, 가리기 · 문제없음 · 삭제) */
 function ReportCard({ r, onDone }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState(null);
@@ -195,6 +203,7 @@ function ReportCard({ r, onDone }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [msg, setMsg] = useState('');
 
+  /** 신고 내역 펼치기 / 접기 (처음 펼칠 때만 불러옴) */
   const toggle = async () => {
     const next = !open;
     setOpen(next);
@@ -203,6 +212,7 @@ function ReportCard({ r, onDone }) {
     }
   };
 
+  /** 관리 동작 실행 (중복 클릭 방지, 결과를 목록에 반영) */
   const act = async (fn, handled) => {
     if (busy) return;
     setBusy(true); setMsg('');
@@ -282,6 +292,7 @@ function ReportCard({ r, onDone }) {
 
 /* ===== 회원 ===== */
 
+/** 회원 탭 (닉네임 · 이메일 검색, 권한 필터, 권한 바꾸기) */
 function MembersPanel({ params, go, me, onChanged }) {
   const q = params.get('q') ?? '';
   const role = ROLE_FILTERS.some((f) => f.key === params.get('role')) ? params.get('role') : '';
@@ -291,11 +302,13 @@ function MembersPanel({ params, go, me, onChanged }) {
   const [confirm, setConfirm] = useState(null);   // { id, role }
   const [msg, setMsg] = useState('');
 
+  /** 검색어 · 권한 필터 · 페이지를 주소에 반영 (빈 값은 뺌) */
   const setQuery = (next) => {
     const merged = { tab: 'members', q, role, ...next };
     go(Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== 0)));
   };
 
+  /** 회원 권한 바꾸기 (관리자 ↔ 일반) */
   const changeRole = async (m, next) => {
     setMsg('');
     try {

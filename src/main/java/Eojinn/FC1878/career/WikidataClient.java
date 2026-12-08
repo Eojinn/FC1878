@@ -25,6 +25,7 @@ public class WikidataClient {
     private final RestClient api;
     private final RestClient sparql;
 
+    /** Wikidata 검색 API 와 SPARQL 질의 서버 연결 준비 (응답이 늦으면 포기하도록 시간 제한) */
     public WikidataClient() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
@@ -80,18 +81,23 @@ public class WikidataClient {
         }
     }
 
+    /** 이름 검색 응답 */
     record SearchResponse(List<SearchItem> search) {
     }
 
+    /** 이름 검색 결과 한 개 (Q 번호, 이름, 설명) */
     record SearchItem(String id, String label, String description) {
     }
 
+    /** SPARQL 질의 응답 */
     record SparqlResponse(Results results) {
     }
 
+    /** SPARQL 결과 줄 목록 (항목 이름 → 값) */
     record Results(List<Map<String, Binding>> bindings) {
     }
 
+    /** SPARQL 결과 값 하나 */
     record Binding(String type, String value) {
     }
 }

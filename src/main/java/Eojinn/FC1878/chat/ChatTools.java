@@ -144,6 +144,7 @@ public class ChatTools {
         return Map.of("found", true, "terms", terms, "derbies", derbies);
     }
 
+    /** 사이트 검색 (팀 · 선수). 상위 결과는 답변 아래 링크로 붙임 */
     private SearchResponse search(String query, Set<ChatLink> links) {
         SearchResponse r = searchService.search(query, 8);
         r.teams().stream().limit(2).forEach(t -> links.add(new ChatLink("team", t.name(), t.link())));
@@ -151,18 +152,21 @@ public class ChatTools {
         return r;
     }
 
+    /** 팀 페이지 정보 조회 */
     private TeamProfileResponse team(Long teamId, Set<ChatLink> links) {
         TeamProfileResponse r = profileService.team(teamId);
         links.add(new ChatLink("team", r.team().name(), "/teams/" + r.team().id()));
         return r;
     }
 
+    /** 선수 페이지 정보 조회 */
     private PlayerProfileResponse player(Long playerId, Set<ChatLink> links) {
         PlayerProfileResponse r = profileService.player(playerId);
         links.add(new ChatLink("player", r.koreanName() != null ? r.koreanName() : r.name(), "/players/" + r.id()));
         return r;
     }
 
+    /** 날짜(기본 오늘)부터 며칠 동안의 경기 일정 · 결과 조회 */
     private Map<String, Object> fixtures(Map<String, Object> args, Set<ChatLink> links) {
         LocalDate from;
         try {
@@ -190,6 +194,7 @@ public class ChatTools {
         return Map.of("timezone", "Asia/Seoul", "fixturesByDate", byDate, "count", all.size());
     }
 
+    /** 리그 순위표 조회 */
     private Object standings(Map<String, Object> args, Set<ChatLink> links) {
         Long leagueId = num(args, "league_id");
         Long season = numOrNull(args, "season");
@@ -198,11 +203,13 @@ public class ChatTools {
         return Map.of("season", s, "table", queryService.standings(leagueId, s));
     }
 
+    /** 해외파 한국 선수 목록 */
     private Object overseas(Set<ChatLink> links) {
         links.add(new ChatLink("page", "해외파 지도", "/overseas"));
         return overseasRepository.findAllByOrderBySortOrderAscIdAsc().stream().map(PlayerResponse::from).toList();
     }
 
+    /** 이적 소식 조회 (이름 검색, 한국 선수만 등) */
     private Object transfers(Map<String, Object> args, Set<ChatLink> links) {
         String keyword = str(args, "keyword");
         boolean korean = Boolean.TRUE.equals(args.get("korean_only"));
@@ -214,6 +221,7 @@ public class ChatTools {
                 "items", r.items().stream().limit(20).toList());
     }
 
+    /** 선수 커리어 조회 (Wikidata) */
     private Object career(Map<String, Object> args, Set<ChatLink> links) {
         String name = str(args, "name");
         boolean korean = Boolean.TRUE.equals(args.get("korean"));
@@ -235,12 +243,14 @@ public class ChatTools {
         return d + " (" + week[d.getDayOfWeek().getValue() - 1] + ")";
     }
 
+    /** 이번 시즌 값 (예: 2026) */
     public Integer season() {
         return footballProps.season();
     }
 
     /* ===== 작은 도우미 ===== */
 
+    /** Gemini 에 알려 줄 도구(함수) 설명 한 개 만들기 (이름, 설명, 받는 값) */
     private static Map<String, Object> fn(String name, String description, Map<String, Object> properties, List<String> required) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("type", "OBJECT");
@@ -253,6 +263,7 @@ public class ChatTools {
         return f;
     }
 
+    /** 도구가 받는 값 목록 만들기 */
     @SafeVarargs
     private static Map<String, Object> props(Map.Entry<String, Object>... entries) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -260,21 +271,25 @@ public class ChatTools {
         return m;
     }
 
+    /** 도구가 받는 값 하나 (이름, 형식, 설명) */
     private static Map.Entry<String, Object> p(String name, String type, String description) {
         return Map.entry(name, Map.of("type", type, "description", description)); // Gemini Schema 타입: STRING, INTEGER, BOOLEAN …
     }
 
+    /** AI 가 넘긴 값 중 글자 값 (없으면 null) */
     private static String str(Map<String, Object> args, String key) {
         Object v = args == null ? null : args.get(key);
         return v == null ? null : v.toString().trim();
     }
 
+    /** AI 가 넘긴 값 중 꼭 필요한 숫자 값 (없으면 오류) */
     private static Long num(Map<String, Object> args, String key) {
         Long v = numOrNull(args, key);
         if (v == null) throw new IllegalArgumentException(key + " 가 필요해요.");
         return v;
     }
 
+    /** AI 가 넘긴 값 중 숫자 값 (없으면 null, "12" 같은 글자도 처리) */
     private static Long numOrNull(Map<String, Object> args, String key) {
         Object v = args == null ? null : args.get(key);
         if (v == null) return null;

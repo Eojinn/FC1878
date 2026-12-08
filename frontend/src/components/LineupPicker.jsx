@@ -42,6 +42,7 @@ export default function LineupPicker({ role, slotNo, current, takenIds, onPick, 
     return () => { alive = false; clearTimeout(timer); };
   }, [keyword]);
 
+  /** 검색 결과에서 선수를 고르면 선수 카드 정보를 받아 자리에 넣음 */
   const pickSearch = async (r) => {
     setMsg('');
     try {

@@ -11,10 +11,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/** 컨트롤러에서 난 예외를 한곳에서 잡아 같은 형식(ErrorResponse)의 JSON 으로 바꿔 주는 곳 */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** BusinessException: ErrorCode 에 정한 상태 코드와 메시지로 응답 */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusiness(BusinessException e) {
         ErrorCode code = e.getErrorCode();
@@ -61,6 +63,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(code.getStatus()).body(ErrorResponse.of(code));
     }
 
+    /** @Valid 입력 검사 실패: 어떤 입력칸이 왜 틀렸는지 입력칸별로 모아서 400 으로 응답 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
         Map<String, String> errors = new LinkedHashMap<>();

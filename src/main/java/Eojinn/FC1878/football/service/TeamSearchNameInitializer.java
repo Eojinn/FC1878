@@ -22,6 +22,7 @@ public class TeamSearchNameInitializer {
 
     private final TeamRepository teamRepository;
 
+    /** 서버가 켜질 때 모든 팀의 검색용 한글 이름 · 별명을 사전에서 채움 (바뀐 팀만 저장) */
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void fill() {

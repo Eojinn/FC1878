@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
+/** 서비스에서 쓰는 오류 종류 목록. 각 오류마다 HTTP 상태 코드와 사용자에게 보여 줄 한국어 메시지를 정해 둠 */
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {

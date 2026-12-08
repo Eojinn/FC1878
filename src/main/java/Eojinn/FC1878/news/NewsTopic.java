@@ -22,10 +22,12 @@ public enum NewsTopic {
         this.query = query;
     }
 
+    /** 화면에 보여 줄 주제 이름 */
     public String label() {
         return label;
     }
 
+    /** 이 주제로 네이버에 검색할 검색어 */
     public String query() {
         return query;
     }

@@ -57,6 +57,7 @@ class ReviewServiceTest {
         if (service != null) service.shutdown();
     }
 
+    /** 테스트할 ReviewService 만들기 (apiKey 가 비어 있으면 AI 꺼짐) */
     private ReviewService service(String apiKey) {
         ChatProperties ai = new ChatProperties(null, apiKey, null, null, null, null, null);
         service = new ReviewService(reviewRepository, fixtureRepository, standingRepository, ratingRepository,
@@ -64,6 +65,7 @@ class ReviewServiceTest {
         return service;
     }
 
+    /** 이 상태의 테스트용 경기 (아스널 vs 토트넘) */
     private Fixture fixture(FixtureStatus status) {
         League league = league(1, 2021, "Premier League");
         Team home = team(1, "Arsenal");
@@ -75,12 +77,14 @@ class ReviewServiceTest {
         return f;
     }
 
+    /** 이 글자로 답하는 Gemini 응답 흉내 */
     private static GeminiClient.Reply reply(String text) {
         Map<String, Object> body = Map.of("candidates", List.of(Map.of("content",
                 Map.of("parts", List.of(Map.of("text", text))))));
         return new GeminiClient.Reply(body, "gemini-test");
     }
 
+    /** 이 인원이 참여한 테스트용 팬 평점 결과 */
     private RatingsResponse ratings(long participants) {
         return new RatingsResponse(10L, true, null, null, participants, 4.2, participants,
                 List.of(new MomVote(11L, "Bukayo Saka", "부카요 사카", "HOME", 2, 67)),

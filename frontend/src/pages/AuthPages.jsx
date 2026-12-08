@@ -6,8 +6,10 @@ import PasswordRules from '../components/PasswordRules';
 import SocialLogin from '../components/SocialLogin';
 import { isPasswordValid } from '../utils/password';
 
+/** 서버 오류 중 첫 번째 입력칸 오류 메시지 (없으면 일반 메시지) */
 const firstError = (err) => Object.values(err.body?.fieldErrors || {})[0] || err.message;
 
+/** 로그인 화면 (이메일 로그인 + 소셜 로그인) */
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const [error, setError] = useState(params.get('error') || '');
 
+  /** 로그인 후 원래 가려던 화면(없으면 홈)으로 */
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -45,12 +48,14 @@ export function LoginPage() {
   );
 }
 
+/** 회원가입 화면 (비밀번호 규칙을 입력하는 동안 바로 보여 줌) */
 export function SignupPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '', nickname: '' });
   const [error, setError] = useState('');
 
+  /** 가입하고 바로 로그인 */
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -61,6 +66,7 @@ export function SignupPage() {
     } catch (err) { setError(firstError(err)); }
   };
 
+  /** 입력칸 하나의 값을 바꾸는 함수를 만들어 줌 */
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   return (

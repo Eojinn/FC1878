@@ -29,6 +29,7 @@ public class SquadService {
     private final PlayerRepository playerRepository;
     private final TeamDetailCache teamDetailCache;
 
+    /** 팀 선수단: DB 에 동기화된 선수가 있으면 그것을, 없으면 football-data.org 에서 받음 */
     public List<SquadPlayerResponse> squad(Long teamId) {
         Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_INPUT, "팀을 찾을 수 없어요."));
@@ -51,10 +52,12 @@ public class SquadService {
             Comparator.comparing((SquadPlayerResponse p) -> PlayerRole.order(p.role()))
                     .thenComparing(p -> p.number() == null ? 999 : p.number());
 
+    /** football-data.org 스쿼드 선수를 응답으로 (포지션을 GK / DF / MF / FW 로 묶음) */
     private static SquadPlayerResponse toResponse(SquadPlayer p) {
         return new SquadPlayerResponse(p.id(), p.name(), p.shirtNumber(), PlayerRole.of(p.position()), p.position(), p.nationality());
     }
 
+    /** 전술판 선수단 한 명 (번호, 포지션 묶음, 자세한 포지션, 국적) */
     public record SquadPlayerResponse(Integer id, String name, Integer number, String role, String position,
                                       String nationality) {
     }

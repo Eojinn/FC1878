@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 소셜 로그인 관련 API */
 @Tag(name = "소셜 로그인")
 @RestController
 @RequiredArgsConstructor

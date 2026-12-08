@@ -10,6 +10,7 @@ const LINE = '#FFFFFF';
 const LINE_W = 0.22;
 const MIN_DRAW = 0.8; // 이보다 짧게 그은 선은 실수로 보고 버림
 
+/** 값을 min ~ max 사이로 맞춤 */
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 /** 배경색에 잘 보이는 글자색 */
@@ -19,11 +20,14 @@ function textOn(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#111111' : '#FFFFFF';
 }
 
+/** 점 목록을 SVG 선 경로 글자로 ("M0 0 L10 5 …") */
 const pathOf = (points) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 
+/** 경기장 그림 (잔디 줄무늬, 터치라인, 센터서클, 페널티 박스) */
 function PitchMarkings() {
   const stripes = Array.from({ length: 10 }, (_, i) => i);
   const common = { fill: 'none', stroke: LINE, strokeWidth: LINE_W };
+  /** 양쪽 골문 앞 박스 하나 그리기 (x: 왼쪽 위치, w · h: 크기) */
   const box = (x, w, h) => <rect x={x} y={(PITCH_H - h) / 2} width={w} height={h} {...common} />;
   return (
     <g>
@@ -53,6 +57,7 @@ function PitchMarkings() {
   );
 }
 
+/** 그린 선 하나 (펜 · 화살표 · 침투 점선), 지우개 모드면 눌러서 지움 */
 function Drawing({ d, erasing, onErase }) {
   const dashed = d.kind === 'run';
   const arrow = d.kind === 'arrow' || d.kind === 'run';
@@ -76,6 +81,7 @@ const TacticPitch = forwardRef(function TacticPitch(
   const drag = useRef(null);
   const { checkpoint, replace, set, dropCheckpointIfUnchanged, presentRef } = history;
 
+  /** 마우스 · 터치 위치를 경기장 좌표로 바꿈 */
   const toPitch = (e) => {
     const svg = svgRef.current;
     const pt = svg.createSVGPoint();
@@ -84,6 +90,7 @@ const TacticPitch = forwardRef(function TacticPitch(
     return [clamp(p.x, -3, PITCH_W + 3), clamp(p.y, -3, PITCH_H + 3)];
   };
 
+  /** 선수 · 공 끌기 시작 (이동 도구일 때만) */
   const startDrag = (e, info) => {
     if (tool !== 'move') return;
     e.stopPropagation();
@@ -93,6 +100,7 @@ const TacticPitch = forwardRef(function TacticPitch(
     checkpoint();
   };
 
+  /** 빈 곳을 눌렀을 때: 도구에 따라 선택 해제, 지우기, 또는 선 그리기 시작 */
   const onBackgroundDown = (e) => {
     if (e.button !== 0 || tool === 'view') return; // 읽기 전용(공유 보기 · 게시글)
     if (tool === 'move') { onSelect(null); return; }
@@ -105,6 +113,7 @@ const TacticPitch = forwardRef(function TacticPitch(
     replace((b) => ({ ...b, drawings: [...b.drawings, { id, kind: tool, color, points: [p, p] }] }));
   };
 
+  /** 끄는 중: 선수 · 공을 옮기거나 선을 이어 그림 */
   const onMove = (e) => {
     const d = drag.current;
     if (!d) return;
@@ -135,6 +144,7 @@ const TacticPitch = forwardRef(function TacticPitch(
     }
   };
 
+  /** 손을 뗐을 때: 그리던 선을 완성하거나 옮긴 결과를 기록 */
   const onUp = () => {
     const d = drag.current;
     drag.current = null;
@@ -148,6 +158,7 @@ const TacticPitch = forwardRef(function TacticPitch(
     dropCheckpointIfUnchanged();
   };
 
+  /** 그린 선 하나 지우기 */
   const erase = (id) => set((b) => ({ ...b, drawings: b.drawings.filter((d) => d.id !== id) }));
 
   const sides = board.show === 'both' ? ['home', 'away'] : [board.show];

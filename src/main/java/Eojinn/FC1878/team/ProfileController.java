@@ -19,11 +19,13 @@ public class ProfileController {
 
     private final ProfileService profileService;
 
+    /** 팀 페이지 정보 (구단 정보 · 순위 · 경기 · 선수단) */
     @GetMapping("/api/teams/{id}/profile")
     public TeamProfileResponse team(@PathVariable Long id) {
         return profileService.team(id);
     }
 
+    /** 선수 페이지 정보 (프로필 · 시즌 기록 · 이적 · 사진) */
     @GetMapping("/api/players/{id}")
     public PlayerProfileResponse player(@PathVariable Long id) {
         return profileService.player(id);

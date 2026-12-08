@@ -18,6 +18,7 @@ const MENU = [
   { to: '/dictionary', label: '축구 사전' },
 ];
 
+/** 맨 위 헤더 (로고, 검색, 로그인 상태, 메뉴) */
 export default function Header() {
   const { user, logout } = useAuth();
 

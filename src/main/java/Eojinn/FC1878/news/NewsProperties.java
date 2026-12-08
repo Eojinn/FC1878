@@ -15,6 +15,7 @@ public record NewsProperties(String naverBaseUrl, String naverClientId, String n
         if (cacheMinutes == null || cacheMinutes < 1) cacheMinutes = 10;
     }
 
+    /** 네이버 API 키가 모두 설정돼 있는지 */
     public boolean configured() {
         return naverClientId != null && !naverClientId.isBlank()
                 && naverClientSecret != null && !naverClientSecret.isBlank();

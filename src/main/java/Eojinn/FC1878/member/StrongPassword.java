@@ -20,7 +20,9 @@ public @interface StrongPassword {
 
     Class<? extends Payload>[] payload() default {};
 
+    /** @StrongPassword 검사기: PasswordPolicy 규칙을 어기면 그 이유를 오류 메시지로 보여 줌 */
     class Validator implements ConstraintValidator<StrongPassword, String> {
+        /** 비밀번호가 규칙에 맞는지 검사 */
         @Override
         public boolean isValid(String value, ConstraintValidatorContext context) {
             if (value == null || value.isEmpty()) return true; // 비어 있는지는 @NotBlank 가 검사

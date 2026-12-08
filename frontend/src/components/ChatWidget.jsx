@@ -21,6 +21,7 @@ const SUGGESTIONS = [
   '노스런던 더비는 왜 라이벌이야?',
 ];
 
+/** 이번 탭에서 나눈 대화 기록 불러오기 (탭을 닫으면 사라짐) */
 function loadHistory() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
@@ -70,6 +71,7 @@ function RichText({ text, linkTerms = false, onLink }) {
     : <p key={i}>{inline(b.text, seen, onLink)}</p>));
 }
 
+/** 오른쪽 아래 "AI에게 묻기" 챗봇 창 */
 export default function ChatWidget() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -105,6 +107,7 @@ export default function ChatWidget() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  /** 질문 보내기: 화면에 먼저 보여 주고 서버(AI)의 답을 기다렸다가 붙임 */
   const send = async (text) => {
     const q = text.trim();
     if (!q || sending) return;
@@ -141,11 +144,13 @@ export default function ChatWidget() {
     return () => window.removeEventListener(ASK_EVENT, onAsk);
   }, []);
 
+  /** 입력창 전송 */
   const onSubmit = (e) => {
     e.preventDefault();
     send(input);
   };
 
+  /** Enter 로 보내기 (Shift+Enter 는 줄바꿈, 한글 입력 중에는 무시) */
   const onKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();

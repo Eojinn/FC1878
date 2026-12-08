@@ -29,6 +29,7 @@ public class CareerController {
     private final CareerService careerService;
     private final PlayerRepository playerRepository;
 
+    /** DB 선수의 커리어 (선수 페이지): 이름 · 생년월일 · 한국 선수 여부로 Wikidata 에서 정확한 사람을 찾음 */
     @GetMapping("/api/players/{id}/career")
     public CareerResponse playerCareer(@PathVariable Long id) {
         Player p = playerRepository.findById(id)
@@ -43,6 +44,7 @@ public class CareerController {
         return res;
     }
 
+    /** 이름으로 커리어 찾기 (해외파 등 DB 에 없는 선수). lang: 이름 언어, birth: 동명이인 구분용 생년월일 */
     @GetMapping("/api/career")
     public CareerResponse career(@RequestParam String name,
                                  @RequestParam(defaultValue = "en") String lang,

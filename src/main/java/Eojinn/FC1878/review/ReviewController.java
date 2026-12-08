@@ -14,6 +14,7 @@ public class ReviewController {
 
     private final ReviewService reviewService;
 
+    /** 경기 AI 리뷰 (없으면 상태만: 경기 전 / 평점 부족 / 쓰는 중) */
     @GetMapping("/api/fixtures/{fixtureId}/review")
     public ReviewResponse get(@PathVariable Long fixtureId) {
         return reviewService.get(fixtureId);

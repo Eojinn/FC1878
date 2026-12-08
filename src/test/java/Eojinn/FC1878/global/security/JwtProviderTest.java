@@ -12,6 +12,7 @@ class JwtProviderTest {
     // 테스트 전용 키 (실제 비밀 값처럼 보이지 않게 읽을 수 있는 문장으로, 커밋 전 검사에 걸리지 않음)
     private static final String TEST_KEY = "unit-test-example-signing-key-not-a-real-secret-0001";
 
+    /** 테스트용 JwtProvider (액세스 30분, 리프레시 14일) */
     private static JwtProvider provider(String secret) {
         return new JwtProvider(new JwtProperties(secret, 1800, 14));
     }

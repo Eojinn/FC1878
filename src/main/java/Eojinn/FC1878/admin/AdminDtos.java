@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 관리자 페이지 요청 · 응답 형식 모음 */
 public class AdminDtos {
 
     /** 대시보드 숫자 (회원은 탈퇴 제외, 글은 삭제 제외. today = 오늘 0시부터) */
@@ -19,6 +20,7 @@ public class AdminDtos {
                         long pendingReports, long blindedPosts) {
     }
 
+    /** 신고 사유별 건수 */
     public record ReasonStat(ReportReason reason, long count) {
     }
 
@@ -31,6 +33,7 @@ public class AdminDtos {
                                Long authorId, String authorNickname,
                                int reportCount, int pendingReports, boolean blinded, boolean deleted,
                                List<ReasonStat> reasons, LocalDateTime lastReportedAt, LocalDateTime createdAt) {
+        /** 글 엔티티와 신고 사유 통계로 신고 글 한 줄 만들기 */
         public static ReportedPost of(Post p, List<ReasonStat> reasons, LocalDateTime lastReportedAt) {
             return new ReportedPost(p.getId(), p.getCategory(), p.getTitle(),
                     p.getAuthor().getId(), p.getAuthor().getNickname(),
@@ -42,6 +45,7 @@ public class AdminDtos {
     /** 신고 한 건 */
     public record ReportItem(Long id, Long reporterId, String reporterNickname,
                              ReportReason reason, String detail, LocalDateTime createdAt) {
+        /** 신고 엔티티로 신고 한 건 만들기 */
         public static ReportItem from(PostReport r) {
             return new ReportItem(r.getId(), r.getMember().getId(), r.getMember().getNickname(),
                     r.getReason(), r.getDetail(), r.getCreatedAt());
@@ -50,6 +54,7 @@ public class AdminDtos {
 
     /** 신고 처리 결과 */
     public record PostActionResponse(Long postId, boolean blinded, boolean deleted, int pendingReports) {
+        /** 글에 관리자 처리를 한 뒤의 상태 응답 */
         public static PostActionResponse from(Post p) {
             return new PostActionResponse(p.getId(), p.isBlinded(), p.isDeleted(), p.pendingReportCount());
         }
@@ -58,6 +63,7 @@ public class AdminDtos {
     /** 회원 한 줄 (소셜 가입 임시 이메일은 빈 값) */
     public record MemberRow(Long id, String email, String nickname, Role role, int point,
                             long postCount, boolean passwordLogin, LocalDateTime createdAt) {
+        /** 회원 한 줄 만들기 (소셜 가입 임시 이메일은 숨김) */
         public static MemberRow of(Member m, long postCount) {
             String email = m.getEmail().endsWith("@social.fc1878") ? null : m.getEmail();
             return new MemberRow(m.getId(), email, m.getNickname(), m.getRole(), m.getPoint(),

@@ -15,6 +15,7 @@ const PROVIDERS = {
 };
 const ORDER = ['kakao', 'google', 'apple'];
 
+/** 소셜 로그인 버튼들 (서버에 키가 설정된 것만) */
 export default function SocialLogin() {
   const { data } = useAsync(() => api.providers(), []);
   const enabled = ORDER.filter((p) => data?.includes(p));

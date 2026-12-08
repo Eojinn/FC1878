@@ -7,7 +7,9 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 게시글 요청 · 응답 형식 모음 */
 public final class PostDtos {
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private PostDtos() {
     }
 
@@ -29,6 +31,7 @@ public final class PostDtos {
 
     /** 태그 응답: link 는 팀 · 선수 페이지 */
     public record TagResponse(String type, Long id, String name, String link) {
+        /** 글의 태그들을 응답으로 바꿈 (팀은 /teams/id, 선수는 /players/id 링크 포함) */
         static List<TagResponse> of(Post p) {
             return p.getTags().stream().map(t -> new TagResponse(t.getType().name(), t.getRefId(), t.getName(),
                     (t.getType() == TagType.TEAM ? "/teams/" : "/players/") + t.getRefId())).toList();
@@ -58,6 +61,7 @@ public final class PostDtos {
                                      Long authorId, String authorNickname, int viewCount, int likeCount, boolean liked,
                                      int commentCount, boolean reported, boolean blinded, List<String> images,
                                      List<TagResponse> tags, String tacticCode, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        /** 글 상세 응답 만들기 (내가 좋아요 · 신고했는지 포함) */
         public static PostDetailResponse from(Post p, boolean liked, boolean reported) {
             return new PostDetailResponse(p.getId(), p.getCategory().name(), p.getTitle(), p.getContent(),
                     p.getAuthor().getId(), p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), liked,

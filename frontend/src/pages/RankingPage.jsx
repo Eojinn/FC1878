@@ -23,6 +23,7 @@ function rangeLabel(period) {
   return `${start.slice(5, 7)}.${start.slice(8, 10)} ~ 오늘`;
 }
 
+/** 포인트 랭킹 화면 (전체 / 이번 주 / 이번 달, 내 순위) */
 export default function RankingPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();

@@ -26,6 +26,7 @@ public class RedisAuthorizationRequestRepository implements AuthorizationRequest
 
     private final StringRedisTemplate redis;
 
+    /** 소셜 로그인에서 돌아왔을 때, 처음 보낸 요청 정보를 state 값으로 Redis 에서 꺼냄 */
     @Override
     public OAuth2AuthorizationRequest loadAuthorizationRequest(HttpServletRequest request) {
         String state = request.getParameter("state");
@@ -33,6 +34,7 @@ public class RedisAuthorizationRequestRepository implements AuthorizationRequest
         return deserialize(redis.opsForValue().get(KEY + state));
     }
 
+    /** 소셜 로그인 화면으로 보내기 전에 요청 정보를 Redis 에 잠시 저장 (세션을 안 쓰기 때문) */
     @Override
     public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest,
                                          HttpServletRequest request, HttpServletResponse response) {
@@ -40,6 +42,7 @@ public class RedisAuthorizationRequestRepository implements AuthorizationRequest
         redis.opsForValue().set(KEY + authorizationRequest.getState(), serialize(authorizationRequest), TTL);
     }
 
+    /** 요청 정보를 꺼내면서 Redis 에서 지움 (한 번만 쓰게) */
     @Override
     public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request, HttpServletResponse response) {
         String state = request.getParameter("state");
@@ -47,6 +50,7 @@ public class RedisAuthorizationRequestRepository implements AuthorizationRequest
         return deserialize(redis.opsForValue().getAndDelete(KEY + state));
     }
 
+    /** 요청 정보를 Redis 에 넣을 수 있게 문자열로 바꿈 */
     private static String serialize(OAuth2AuthorizationRequest req) {
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream(); ObjectOutputStream out = new ObjectOutputStream(bos)) {
             out.writeObject(req);

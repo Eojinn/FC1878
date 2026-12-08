@@ -19,6 +19,7 @@ function LikeButton({ post, onChange }) {
   const [error, setError] = useState('');
   const mine = user?.id === post.authorId;
 
+  /** 좋아요 누르기 / 취소 (로그인 필요, 내 글은 불가). 화면을 먼저 바꾸고 실패하면 되돌림 */
   const toggle = async () => {
     if (!user) { navigate('/login', { state: { from: location.pathname } }); return; }
     if (mine || busy) return;
@@ -50,6 +51,7 @@ function LikeButton({ post, onChange }) {
   );
 }
 
+/** 게시글 상세 (본문, 이미지, 태그, 전술판, 좋아요, 신고, 댓글) */
 export default function PostDetailPage() {
   const { id } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -63,12 +65,14 @@ export default function PostDetailPage() {
   const [reporting, setReporting] = useState(false);
   const [reportMsg, setReportMsg] = useState('');
 
+  /** 글 삭제 (확인 후) */
   const remove = async () => {
     if (!window.confirm('게시글을 삭제할까요?')) return;
     await api.deletePost(id);
     navigate('/community');
   };
 
+  /** 댓글 쓰기 */
   const addComment = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -76,6 +80,7 @@ export default function PostDetailPage() {
     catch (err) { setMsg(err.message); }
   };
 
+  /** 댓글 지우기 */
   const removeComment = async (cid) => { await api.deleteComment(cid); comments.reload(); };
 
   return (

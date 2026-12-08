@@ -12,6 +12,7 @@ const META = {
   assists: { label: '도움', unit: '도움', key: 'assists' },
 };
 
+/** 시즌 표시 (2026 → "2026-27 시즌") */
 function seasonLabel(season) {
   if (!season) return '';
   return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
@@ -23,6 +24,7 @@ function perGame(value, played) {
   return (value / played).toFixed(2);
 }
 
+/** 팀 이름 + 엠블럼 (팀 페이지가 있으면 링크) */
 function TeamLink({ team, size = 20 }) {
   if (!team) return <span className="muted">-</span>;
   const inner = <><Emblem src={team.logoUrl} name={team.name} size={size} />{team.name}</>;
@@ -36,6 +38,7 @@ export function KorBadge() {
   return <span className="kor-badge" title="한국 선수">KOR</span>;
 }
 
+/** 선수 사진 + 이름 (한글 이름이 있으면 함께, 한국 선수면 KOR 배지) */
 function PlayerName({ row }) {
   return (
     <span className="leaders-player">
@@ -101,6 +104,7 @@ function KoreanStrip({ koreans, meta, shown }) {
   );
 }
 
+/** 득점 · 도움 순위표 (1~3위 카드, 표, 한국 선수 모음) */
 export default function LeadersTable({ league, type }) {
   const meta = META[type] ?? META.goals;
   const { data, loading, error } = useAsync(

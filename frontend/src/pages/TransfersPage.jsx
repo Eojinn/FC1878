@@ -20,6 +20,7 @@ function Club({ name, league, align = 'left' }) {
   );
 }
 
+/** 이적 한 줄 (날짜, 선수, 이전 → 새 구단, 이적 종류 · 이적료) */
 function TransferRow({ t }) {
   const type = TRANSFER_TYPE[t.type] ?? TRANSFER_TYPE.PERMANENT;
   return (
@@ -50,6 +51,7 @@ function TransferRow({ t }) {
   );
 }
 
+/** 이적시장 화면 (이적시장 · 리그 · 한국 선수 · 검색 · 정렬, 합계) */
 export default function TransfersPage() {
   const [params, setParams] = useSearchParams();
   const windowKey = params.get('window') || '';

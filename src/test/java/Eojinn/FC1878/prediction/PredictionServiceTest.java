@@ -67,21 +67,25 @@ class PredictionServiceTest {
         away = team(2, "Tottenham");
     }
 
+    /** 이 점수로 끝난 테스트용 경기 */
     private Fixture finished(int hs, int as) {
         Fixture f = fixture(10, league, home, away, FixtureStatus.FINISHED, hs, as, TimeUtil.nowKst().minusHours(3));
         when(fixtureRepository.findById(10L)).thenReturn(Optional.of(f));
         return f;
     }
 
+    /** 이 경기의 선택별 예측 수를 정해 둠 */
     private void counts(long homeN, long drawN, long awayN) {
         when(predictionRepository.countByPick(10L)).thenReturn(List.of(
                 new Object[]{Pick.HOME, homeN}, new Object[]{Pick.DRAW, drawN}, new Object[]{Pick.AWAY, awayN}));
     }
 
+    /** 이 경기의 정산 전 예측들을 정해 둠 */
     private void pending(Prediction... ps) {
         when(predictionRepository.findByFixtureIdAndResult(10L, PredictionResult.PENDING)).thenReturn(List.of(ps));
     }
 
+    /** 경기 결과 정산 (포인트 · 연속 적중 · 보너스) */
     @Nested
     @DisplayName("정산")
     class Settle {
@@ -212,6 +216,7 @@ class PredictionServiceTest {
         assertThat(PredictionService.streakBonus(streak)).isEqualTo(bonus);
     }
 
+    /** 승부예측 하기 (마감 · 스코어 확인) */
     @Nested
     @DisplayName("예측하기")
     class Predict {

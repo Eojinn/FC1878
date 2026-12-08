@@ -11,6 +11,7 @@ import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { EPL_IDS } from '../utils/format';
 
+/** 홈 사이드바의 인기 리그 바로가기 */
 function PopularLeagues({ leagues }) {
   return (
     <section className="card side-card" aria-labelledby="lg-title">
@@ -50,6 +51,7 @@ function FollowBanner() {
   );
 }
 
+/** 홈 화면 (내 팀, 오늘의 승부예측, 경기 일정, 사이드바) */
 export default function HomePage() {
   const { leagues } = useLeagues();
   const { data: featured, loading } = useAsync(() => api.featured(), []);

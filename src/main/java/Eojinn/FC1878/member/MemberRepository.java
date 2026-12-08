@@ -5,23 +5,32 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
+/** 회원 DB 조회 */
 public interface MemberRepository extends JpaRepository<Member, Long> {
+    /** 이메일로 회원 찾기 (로그인) */
     Optional<Member> findByEmail(String email);
 
+    /** 이 이메일로 가입한 회원이 있는지 */
     boolean existsByEmail(String email);
 
+    /** 이 닉네임을 쓰는 회원이 있는지 */
     boolean existsByNickname(String nickname);
 
+    /** 포인트가 이 값보다 많은 회원들 */
     List<Member> findByPointGreaterThan(int point);
 
     // ===== 관리자 =====
 
+    /** 이메일 목록에 해당하는 회원들 (관리자 지정용) */
     List<Member> findByEmailIn(java.util.Collection<String> emails);
 
+    /** 이 권한을 가진 회원 수 */
     long countByRole(Role role);
 
+    /** 이 권한이 아닌 회원 수 (예: 탈퇴 제외 전체 회원 수) */
     long countByRoleNot(Role role);
 
+    /** 이 권한이 아니고 이 시각 이후에 가입한 회원 수 (예: 오늘 가입) */
     long countByRoleNotAndCreatedAtGreaterThanEqual(Role role, java.time.LocalDateTime from);
 
     /** 회원 검색: 닉네임 · 이메일 일부, 권한 (q · role 이 null 이면 전체) */

@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class PasswordConfig {
 
+    /** 비밀번호 암호화 방식: BCrypt (같은 비밀번호도 매번 다른 값으로 저장돼서 DB가 유출돼도 원래 비밀번호를 알기 어려움) */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

@@ -36,6 +36,7 @@ public class RatingService {
     private final PlayerRepository playerRepository;
     private final MemberService memberService;
 
+    /** 경기 팬 평점 모아 보기: 재미도 평균, MOM 득표, 팀별 선수 평균, 내 평점, 평점 마감 여부 */
     @Transactional(readOnly = true)
     public RatingsResponse get(Long fixtureId, Long memberIdOrNull) {
         Fixture f = fixture(fixtureId);
@@ -134,6 +135,7 @@ public class RatingService {
         return get(fixtureId, memberId);
     }
 
+    /** 경기 찾기 (없으면 오류) */
     private Fixture fixture(Long id) {
         return fixtureRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.FIXTURE_NOT_FOUND));
     }
@@ -146,6 +148,7 @@ public class RatingService {
         return null;
     }
 
+    /** 평점을 매길 선수단 (포지션 → 이름 순) */
     private List<SquadPlayer> squad(Long teamId) {
         return playerRepository.findByTeamId(teamId).stream()
                 .sorted(Comparator.comparingInt((Player p) -> PlayerRole.order(p.getRole() == null ? "MF" : p.getRole()))

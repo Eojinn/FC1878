@@ -38,8 +38,10 @@ function focusStyle({ x, y, w, ratio }, faceScale = 0.5) {
   const cy = y - (w * 0.1) / ratio;                       // 얼굴 높이 ≈ 얼굴 너비 (사진 높이 비율로 환산)
   const left = clamp(0.5 - x * width, 1 - width, 0);
   const top = clamp(0.5 - cy * height, 1 - height, 0);
+  /** 비율(0~1)을 CSS 퍼센트 글자로 */
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
   return { width: pct(width), height: pct(height), left: pct(left), top: pct(top) };
 }
 
+/** 값을 min ~ max 사이로 맞춤 */
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));

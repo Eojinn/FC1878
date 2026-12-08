@@ -99,6 +99,7 @@ public class Player extends BaseTimeEntity {
         this.photoFaceW = face == null ? null : face.w();
     }
 
+    /** 사진은 있는데 아직 얼굴 위치를 찾지 않았는지 */
     public boolean needsFaceAnalysis() {
         return photo != null && photoRatio == null;
     }
@@ -109,6 +110,7 @@ public class Player extends BaseTimeEntity {
         return new PhotoFocus(photoFaceX, photoFaceY, photoFaceW, photoRatio);
     }
 
+    /** 원하는 폭(px)의 사진 주소 */
     public String photoUrl(int width) {
         return PlayerPhoto.url(photo, width);
     }
@@ -128,6 +130,7 @@ public class Player extends BaseTimeEntity {
         return names;
     }
 
+    /** 등번호 조회 결과 기록 (1~99 만 저장, 조회한 시각은 항상 기록) */
     public void markShirtNumber(Integer number, LocalDateTime checkedAt) {
         if (number != null && number > 0 && number < 100) this.shirtNumber = number;
         this.shirtNumberCheckedAt = checkedAt;
@@ -142,12 +145,14 @@ public class Player extends BaseTimeEntity {
         }
     }
 
+    /** 새 선수 만들기 (football-data.org 선수 id) */
     public static Player create(Integer externalId) {
         Player p = new Player();
         p.externalId = externalId;
         return p;
     }
 
+    /** football-data.org 에서 받은 최신 정보로 갱신 (팀이 바뀌면 예전 등번호는 지움) */
     public void update(String name, String position, Integer shirtNumber, String nationality, LocalDate dateOfBirth,
                        Team team, String teamName, String teamLogoUrl, LocalDateTime syncedAt) {
         this.name = name;

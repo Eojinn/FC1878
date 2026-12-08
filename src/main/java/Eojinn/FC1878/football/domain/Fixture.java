@@ -61,6 +61,7 @@ public class Fixture extends BaseTimeEntity {
     /** 처음 FINISHED 가 된 시각 (실시간 순위표에서 순위표에 아직 안 들어간 경기 판단용) */
     private LocalDateTime finishedAt;
 
+    /** 새 경기 만들기 (상태는 일단 예정) */
     public static Fixture of(Integer externalId, League league, Team home, Team away, Integer season) {
         Fixture f = new Fixture();
         f.externalId = externalId;
@@ -93,10 +94,12 @@ public class Fixture extends BaseTimeEntity {
         return changed;
     }
 
+    /** 아직 예측할 수 있는 경기인지 (예정 상태이고 킥오프 전) */
     public boolean isPredictable(LocalDateTime now) {
         return status == FixtureStatus.SCHEDULED && now.isBefore(kickoffAt);
     }
 
+    /** 승부예측 포인트 정산을 마쳤다고 표시 */
     public void markSettled() {
         this.settled = true;
     }

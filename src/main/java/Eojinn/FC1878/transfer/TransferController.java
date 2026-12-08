@@ -21,6 +21,7 @@ public class TransferController {
 
     private final TransferService transferService;
 
+    /** 이적 목록 (window: 이적시장, league: 리그, korean: 한국 선수만, q: 이름 · 구단 검색, sort: 날짜 / 이적료 순) */
     @GetMapping
     public TransfersResponse list(@RequestParam(required = false) String window,
                                   @RequestParam(required = false) String league,

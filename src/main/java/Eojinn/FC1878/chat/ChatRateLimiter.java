@@ -16,14 +16,17 @@ public class ChatRateLimiter {
     private final Map<String, AtomicInteger> counts = new ConcurrentHashMap<>();
     private volatile LocalDate day = LocalDate.now(TimeUtil.KST);
 
+    /** 하루 질문 한도 설정값을 받아 준비 */
     public ChatRateLimiter(ChatProperties props) {
         this.props = props;
     }
 
+    /** 하루 질문 한도 (로그인 회원과 비로그인 방문자가 다름) */
     public int limit(Long memberId) {
         return memberId != null ? props.memberDailyLimit() : props.guestDailyLimit();
     }
 
+    /** 오늘 남은 질문 수 */
     public int remaining(Long memberId, String ip) {
         roll();
         AtomicInteger c = counts.get(key(memberId, ip));
@@ -47,10 +50,12 @@ public class ChatRateLimiter {
         if (c != null && c.get() > 0) c.decrementAndGet();
     }
 
+    /** 한도를 세는 기준: 로그인했으면 회원 id, 아니면 IP */
     private String key(Long memberId, String ip) {
         return memberId != null ? "m:" + memberId : "ip:" + ip;
     }
 
+    /** 날짜가 바뀌었으면 모든 횟수를 0 으로 되돌림 */
     private void roll() {
         LocalDate today = LocalDate.now(TimeUtil.KST);
         if (!today.equals(day)) {

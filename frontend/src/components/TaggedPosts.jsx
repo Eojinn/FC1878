@@ -6,6 +6,7 @@ import StateBox from './StateBox';
 
 /* 팀 · 선수 페이지의 "커뮤니티 이야기": 이 팀 · 선수를 태그한 최신 글 5개 + 이 태그로 글쓰기 */
 
+/** 팀 · 선수 페이지의 "커뮤니티 이야기" (이 팀 · 선수를 태그한 최근 글) */
 export default function TaggedPosts({ type, id, name }) {
   const key = type === 'TEAM' ? 'teamId' : 'playerId';
   const { data, loading, error } = useAsync(() => api.posts({ [key]: id, size: 5 }), [key, id]);

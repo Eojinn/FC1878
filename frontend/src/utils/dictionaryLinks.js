@@ -5,6 +5,7 @@ import { DERBIES, TERMS } from '../data/dictionary';
  * "페널티킥 (PK)" · "옐로카드 · 레드카드" 처럼 한 칸에 여러 이름이 있으면 나눠서 각각 찾음.
  */
 
+/** "오프사이드 (Offside)" 같은 이름을 찾을 이름들로 나눔 (두 글자 이상) */
 function names(label) {
   return label.split(/[()·/]/).map((s) => s.trim()).filter((s) => s.length >= 2);
 }
@@ -14,6 +15,7 @@ const ENTRIES = [
   ...DERBIES.map((d) => ({ name: d.name, id: `derby:${d.id}`, to: `/dictionary?tab=derbies#${d.id}`, title: d.summary })),
 ].sort((a, b) => b.name.length - a.name.length); // 긴 이름 먼저 ("오프사이드 트랩"이 "오프사이드"보다 먼저)
 
+/** 정규식 특수문자 앞에 \ 붙이기 */
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** 영문 약어(VAR, xG …)는 단어 경계에서만, 한글은 그대로 */

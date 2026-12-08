@@ -33,6 +33,7 @@ public class NewsService {
     private final NewsProperties props;
     private final Map<String, Cached> cache = new LinkedHashMap<>();
 
+    /** 뉴스 검색: 주제 · 검색어로 네이버에 묻고(잠시 캐시), 키가 없으면 샘플 기사를 보여 줌 */
     public NewsPageResponse search(String topicKey, String keyword, int start) {
         NewsTopic topic = NewsTopic.from(topicKey);
         String q = keyword == null ? "" : keyword.trim();
@@ -70,17 +71,20 @@ public class NewsService {
 
     /* ===== 캐시 (오래된 것부터 지움) ===== */
 
+    /** 캐시에서 꺼내기 (없거나 만료됐으면 null) */
     private synchronized Cached get(String key) {
         Cached c = cache.get(key);
         if (c == null || c.expiresAt().isBefore(Instant.now())) return null;
         return c;
     }
 
+    /** 캐시에 넣기 (가득 차면 가장 먼저 넣은 것부터 버림) */
     private synchronized void put(String key, NaverNewsResponse res) {
         if (cache.size() >= MAX_CACHE) cache.remove(cache.keySet().iterator().next());
         cache.put(key, new Cached(res, Instant.now().plus(Duration.ofMinutes(props.cacheMinutes()))));
     }
 
+    /** 캐시 한 칸 (네이버 응답, 만료 시각) */
     private record Cached(NaverNewsResponse response, Instant expiresAt) {
     }
 
@@ -128,6 +132,7 @@ public class NewsService {
         }
     }
 
+    /** 빈 글자는 null 로 */
     private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s;
     }

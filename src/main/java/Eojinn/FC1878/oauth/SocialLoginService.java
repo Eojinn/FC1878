@@ -31,6 +31,7 @@ public class SocialLoginService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /** 소셜 로그인: 이미 연결된 계정 → 같은 이메일의 기존 회원에 연결 → 새 회원 가입 순으로 회원을 정함 */
     @Transactional
     public Member login(SocialUserInfo info) {
         if (info.providerUserId() == null) throw new IllegalStateException("소셜 계정 ID를 받지 못했어요");

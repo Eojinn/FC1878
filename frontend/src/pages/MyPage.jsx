@@ -9,6 +9,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { num } from '../utils/format';
 
+/** 마이페이지 (내 정보, 좋아하는 팀, 경기 알림, 계정 설정) */
 export default function MyPage() {
   const { user, loading, setUser } = useAuth();
   const { data: teams, loading: tLoading, error } = useAsync(() => api.teams(), []);
@@ -17,6 +18,7 @@ export default function MyPage() {
   if (!loading && !user) return <Navigate to="/login" state={{ from: '/me' }} replace />;
   if (!user) return null;
 
+  /** 좋아하는 팀 고르기 */
   const choose = async (teamId) => setUser(await api.setFavoriteTeam(teamId));
   const list = (teams || []).filter((t) => t.name.toLowerCase().includes(q.toLowerCase()));
 

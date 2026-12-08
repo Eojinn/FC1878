@@ -33,6 +33,7 @@ public class PostReport extends BaseTimeEntity {
     @Column(length = 300)
     private String detail;
 
+    /** 신고 한 건 만들기 (어느 글, 누가, 사유, 자세한 내용) */
     public static PostReport of(Post post, Member member, ReportReason reason, String detail) {
         PostReport r = new PostReport();
         r.post = post;

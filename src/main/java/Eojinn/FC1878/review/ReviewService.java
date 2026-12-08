@@ -78,6 +78,7 @@ public class ReviewService {
     private final Set<Long> running = ConcurrentHashMap.newKeySet();
     private final Map<Long, Instant> failedAt = new ConcurrentHashMap<>();
 
+    /** AI 리뷰에 필요한 것들과 설정값(최소 평점 인원, 다시 쓰는 기준 등) 준비 */
     public ReviewService(MatchReviewRepository reviewRepository, FixtureRepository fixtureRepository,
                          StandingRepository standingRepository, MatchRatingRepository ratingRepository,
                          RatingService ratingService, GeminiClient gemini, ChatProperties ai, ObjectMapper objectMapper,
@@ -124,10 +125,12 @@ public class ReviewService {
         return ReviewResponse.simple(recentFail ? "FAILED" : "NEED_RATINGS", s.participants(), minRatings);
     }
 
+    /** 리뷰를 판단하는 데 필요한 경기 · 리뷰 상태 한 묶음 */
     private record State(boolean finished, LocalDate kickoff, long participants,
                          String title, String body, int ratingCount, LocalDateTime writtenAt) {
     }
 
+    /** 경기 상태(끝났는지), 평점 인원, 저장된 리뷰를 한 번에 읽음 */
     private State state(Long fixtureId) {
         Fixture f = fixtureRepository.findById(fixtureId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.FIXTURE_NOT_FOUND));
@@ -138,6 +141,7 @@ public class ReviewService {
                 r.map(MatchReview::getRatingCount).orElse(0), r.map(MatchReview::getUpdatedAt).orElse(null));
     }
 
+    /** 리뷰가 있을 때의 응답 (refreshing: 새로 쓰는 중) */
     private ReviewResponse ready(State s, boolean refreshing) {
         return new ReviewResponse("READY", s.title(), s.body(), s.ratingCount(), s.writtenAt(), s.participants(),
                 minRatings, refreshing);
@@ -151,6 +155,7 @@ public class ReviewService {
         return !TimeUtil.nowKst().toLocalDate().isAfter(s.kickoff().plusDays(RatingService.OPEN_DAYS + 1));
     }
 
+    /** 리뷰 쓰기를 백그라운드에서 시작 (같은 경기를 이미 쓰는 중이면 그대로). @return 시작했거나 이미 쓰는 중이면 true */
     private boolean start(Long fixtureId) {
         if (!running.add(fixtureId)) return true;
         executor.submit(() -> {
@@ -228,6 +233,7 @@ public class ReviewService {
         return sb.toString();
     }
 
+    /** AI 에게 줄 팀 한 줄 (이름, 순위 · 승점, 최근 5경기) */
     private String teamLine(Fixture f, Team t, String name) {
         StringBuilder sb = new StringBuilder(name);
         if (!name.equals(t.getDisplayName())) sb.append(" (").append(t.getDisplayName()).append(")");
@@ -252,15 +258,18 @@ public class ReviewService {
         return team + " 선수 평점(10점 만점, 높은 순" + (rows.size() > 6 ? ", 마지막 둘은 최저" : "") + "): " + j + "\n";
     }
 
+    /** 선수 이름 (한글 이름 우선) */
     private static String player(String korean, String name) {
         return korean != null && !korean.isBlank() ? korean : name;
     }
 
+    /** 팀 한글 이름 (사전에 없으면 표시 이름) */
     private static String korean(Team t) {
         String k = TeamKoreanNames.primaryKorean(t.getSearchNames());
         return k != null ? k : t.getDisplayName();
     }
 
+    /** Gemini 응답에서 글자 부분만 꺼냄 (없으면 오류) */
     @SuppressWarnings("unchecked")
     private static String text(Map<String, Object> res) {
         if (res == null || !(res.get("candidates") instanceof List<?> cands) || cands.isEmpty()) {
@@ -296,6 +305,7 @@ public class ReviewService {
         return new String[]{cut(title, 200), cut(body, 3000)};
     }
 
+    /** 최대 길이로 자르기 */
     private static String cut(String s, int max) {
         return s.length() <= max ? s : s.substring(0, max);
     }

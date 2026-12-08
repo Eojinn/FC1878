@@ -8,11 +8,15 @@ import Eojinn.FC1878.football.domain.Team;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 리그 · 팀 · 경기 · 순위 응답 형식 모음 */
 public final class FootballDtos {
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private FootballDtos() {
     }
 
+    /** 리그 응답 */
     public record LeagueResponse(Long id, Integer externalId, String name, String country, String logoUrl) {
+        /** 리그 엔티티를 응답으로 (이름은 한글 우선) */
         public static LeagueResponse from(League l) {
             return new LeagueResponse(l.getId(), l.getExternalId(), l.getDisplayName(), l.getCountry(), l.getLogoUrl());
         }
@@ -20,16 +24,19 @@ public final class FootballDtos {
 
     /** form: 최근 5경기 승무패 "WDLWW" (왼쪽이 오래된 경기, 없으면 null) */
     public record TeamResponse(Long id, String name, String logoUrl, String form) {
+        /** 팀 엔티티를 응답으로 (이름은 한글 우선) */
         public static TeamResponse from(Team t) {
             return new TeamResponse(t.getId(), t.getDisplayName(), t.getLogoUrl(), t.getRecentForm());
         }
     }
 
+    /** 경기 응답 (상태: SCHEDULED / LIVE / FINISHED …, elapsed: 진행 시간(분), 승부차기 점수 포함) */
     public record FixtureResponse(Long id, LeagueResponse league, String round, LocalDateTime kickoffAt,
                                   String status, Integer elapsed,
                                   TeamResponse home, TeamResponse away,
                                   Integer homeScore, Integer awayScore,
                                   Integer homePenalty, Integer awayPenalty) {
+        /** 경기 엔티티를 응답으로 */
         public static FixtureResponse from(Fixture f) {
             return new FixtureResponse(f.getId(), LeagueResponse.from(f.getLeague()), f.getRound(), f.getKickoffAt(),
                     f.getStatus().name(), f.getElapsed(),
@@ -42,8 +49,10 @@ public final class FootballDtos {
     public record LeagueFixturesResponse(LeagueResponse league, List<FixtureResponse> fixtures) {
     }
 
+    /** 순위표 한 줄 응답 */
     public record StandingResponse(int rank, TeamResponse team, int played, int win, int draw, int lose,
                                    int goalsFor, int goalsAgainst, int goalDiff, int points, String form) {
+        /** 순위표 엔티티를 응답으로 */
         public static StandingResponse from(Standing s) {
             return new StandingResponse(s.getRank(), TeamResponse.from(s.getTeam()), s.getPlayed(), s.getWin(),
                     s.getDraw(), s.getLose(), s.getGoalsFor(), s.getGoalsAgainst(), s.getGoalDiff(),

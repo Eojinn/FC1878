@@ -24,11 +24,13 @@ public class ChatService {
     private final ChatProperties props;
     private final ChatRateLimiter limiter;
 
+    /** 챗봇 상태 (켜졌는지, 남은 질문 수) */
     public ChatStatus status(Long memberId, String ip) {
         int limit = limiter.limit(memberId);
         return new ChatStatus(props.configured(), limiter.remaining(memberId, ip), limit, memberId != null);
     }
 
+    /** 질문에 답하기: 키 · 한도를 확인하고 Gemini 에 물어 답과 관련 페이지 링크를 돌려줌 */
     public ChatResponse chat(List<ChatMessage> messages, Long memberId, String ip) {
         if (!props.configured()) {
             return new ChatResponse("NOT_CONFIGURED",
@@ -55,6 +57,7 @@ public class ChatService {
         }
     }
 
+    /** Gemini 와 대화: AI 가 사이트 DB 조회(도구)를 요청하면 실행해서 결과를 다시 넘기고, 최종 답이 나올 때까지 반복 */
     @SuppressWarnings("unchecked")
     private String run(List<ChatMessage> messages, Set<ChatLink> links) {
         List<Map<String, Object>> contents = new ArrayList<>();
@@ -110,6 +113,7 @@ public class ChatService {
         return "답을 찾지 못했어요.";
     }
 
+    /** Gemini 응답에서 첫 번째 답변 내용 꺼내기 */
     @SuppressWarnings("unchecked")
     private static Map<String, Object> firstContent(Map<String, Object> res) {
         if (res == null || !(res.get("candidates") instanceof List<?> cands) || cands.isEmpty()) return null;
@@ -117,11 +121,13 @@ public class ChatService {
         return c instanceof Map<?, ?> m ? (Map<String, Object>) m : null;
     }
 
+    /** Gemini 가 답을 막았을 때(안전 필터 등) 보여 줄 메시지 */
     private static String blockedMessage(Map<String, Object> res) {
         log.debug("Gemini 빈 응답: {}", res);
         return "이 질문에는 답할 수 없어요. 축구 이야기로 다시 물어봐 주세요.";
     }
 
+    /** AI 에게 주는 기본 지시문 (역할, 오늘 날짜, 시즌, 답변 규칙) */
     private String systemPrompt() {
         return """
                 너는 축구 커뮤니티 사이트 FC1878 의 AI 도우미 "FC봇"이야.

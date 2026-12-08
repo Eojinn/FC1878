@@ -10,7 +10,9 @@ import FormDots from './FormDots';
  * 순위표가 없는 대회이거나 한 팀이라도 순위표에 없으면 보이지 않음.
  */
 
+/** 경기당 평균 (경기가 없으면 "-") */
 const pg = (n, played) => (played ? (n / played).toFixed(2) : '-');
+/** 양수에 + 붙이기 */
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
 /** 비교 줄: better 는 'home' · 'away' · null(같음 / 비교 안 함) */
@@ -42,6 +44,7 @@ function PointsBar({ home, away }) {
   );
 }
 
+/** 경기 상세의 두 팀 순위 비교 */
 export default function TeamCompare({ fixture }) {
   const leagueId = fixture.league?.id;
   const { data, loading } = useAsync(() => (leagueId ? api.standings(leagueId) : Promise.resolve([])), [leagueId]);

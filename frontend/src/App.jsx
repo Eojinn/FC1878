@@ -33,6 +33,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage'));
 const TacticSharedPage = lazy(() => import('./pages/TacticSharedPage'));
 
+/** 앱 전체 틀: 위 헤더, 가운데 주소별 화면(라우트), 아래 푸터와 챗봇 · 경기 알림 */
 export default function App() {
   return (
     <div className="app">

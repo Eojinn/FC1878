@@ -55,6 +55,7 @@ function clusterCities(cities, project, minGap) {
   });
 }
 
+/** 지도 보기 범위(전체 · 유럽 등)에 맞는 지도 투영법 만들기 */
 function makeProjection(viewKey) {
   const view = MAP_VIEWS.find((v) => v.key === viewKey) ?? MAP_VIEWS[0];
   const projection = geoNaturalEarth1();
@@ -92,11 +93,15 @@ export default function WorldMap({ players, view, selected, onSelect }) {
   }, [players]);
 
   const seoul = project(...SEOUL);
+  /** 이 도시가 선택돼 있는지 */
   const isCitySelected = (c) => selected?.type === 'city' && selected.cityKeys.includes(c.key);
+  /** 이 도시 묶음(가까운 도시들)이 선택돼 있는지 */
   const isClusterSelected = (k) => selected?.type === 'city' && selected.key === k.key;
+  /** 이 나라가 선택돼 있는지 */
   const isCountrySelected = (mapId) =>
     selected?.type === 'country' && COUNTRY_MAP_ID[selected.code] === mapId;
 
+  /** Enter · Space 키로도 누를 수 있게 */
   const keyActivate = (fn) => (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
   };

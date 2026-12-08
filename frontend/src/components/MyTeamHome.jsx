@@ -40,6 +40,7 @@ function dDay(kickoffAt) {
 
 const RESULT_LABEL = { W: '승', D: '무', L: '패' };
 
+/** 내 팀 다음 경기 (D-day, 홈 / 원정, 진행 중이면 LIVE 스코어) */
 function NextMatch({ fixture, teamId }) {
   if (!fixture) {
     return (
@@ -74,6 +75,7 @@ function NextMatch({ fixture, teamId }) {
   );
 }
 
+/** 내 팀 최근 결과 (승무패, 스코어) */
 function RecentResults({ fixtures, teamId }) {
   return (
     <div className="myteam__box">
@@ -182,6 +184,7 @@ export function FavoriteTeamPicker({ label = '팀 선택 안 함', onDone }) {
   const { user, setUser } = useAuth();
   const { data: teams } = useAsync(() => api.teams(), []);
   const [error, setError] = useState(null);
+  /** 좋아하는 팀 바꾸기 / 해제 */
   const change = async (id) => {
     setError(null);
     try {

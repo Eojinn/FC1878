@@ -2,8 +2,10 @@ package Eojinn.FC1878.career;
 
 import java.util.List;
 
+/** 선수 커리어 응답 형식 모음 */
 public final class CareerDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private CareerDtos() {
     }
 
@@ -16,6 +18,7 @@ public final class CareerDtos {
                                  List<CareerEntry> clubs, List<CareerEntry> nationalTeams,
                                  Integer clubApps, Integer clubGoals) {
 
+        /** Wikidata 에서 선수를 못 찾았을 때의 응답 */
         public static CareerResponse notFound() {
             return new CareerResponse(false, null, null, null, null, null, null, List.of(), null,
                     List.of(), List.of(), null, null);

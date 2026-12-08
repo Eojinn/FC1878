@@ -39,6 +39,7 @@ public class PostTagResolver {
         return out;
     }
 
+    /** 태그 대상의 이름 찾기 (팀은 한글 이름, 선수는 한글 이름이 있으면 그것). 없는 대상이면 오류 */
     private String nameOf(TagType type, Long id) {
         return switch (type) {
             case TEAM -> teamRepository.findById(id).map(Team::getDisplayName)

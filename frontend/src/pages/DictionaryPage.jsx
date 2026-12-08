@@ -14,6 +14,7 @@ import { askAi } from '../utils/askAi';
 const TERM_BY_ID = Object.fromEntries(TERMS.map((t) => [t.id, t]));
 const CATEGORY_LABEL = Object.fromEntries(TERM_CATEGORIES.map((c) => [c.key, c.label]));
 
+/** 검색어가 글자들 중 하나에 들어 있는지 (띄어쓰기 · 대소문자 무시) */
 function matches(q, ...texts) {
   if (!q) return true;
   const key = nameKey(q);
@@ -31,6 +32,7 @@ function scrollToId(id) {
   }, 60);
 }
 
+/** 축구 용어 카드 (설명, 관련 용어 링크, AI에게 묻기) */
 function TermCard({ term, onGoTerm }) {
   return (
     <article className="card dict-term" id={`term-${term.id}`}>
@@ -57,6 +59,7 @@ function TermCard({ term, onGoTerm }) {
   );
 }
 
+/** 더비 팀 한 개 (사이트에 있는 팀이면 팀 페이지 링크) */
 function DerbyTeam({ team, siteTeams }) {
   const site = siteTeams.find((t) => isSameTeam(team, t.name));
   const body = (
@@ -70,6 +73,7 @@ function DerbyTeam({ team, siteTeams }) {
     : <span className="dict-team">{body}</span>;
 }
 
+/** 더비 카드 (요약, 펼치면 유래 · 볼거리 · 관련 용어) */
 function DerbyCard({ derby, siteTeams, open, onToggle, onGoTerm }) {
   return (
     <article className="card dict-derby" id={`derby-${derby.id}`}>
@@ -118,6 +122,7 @@ function DerbyCard({ derby, siteTeams, open, onToggle, onGoTerm }) {
   );
 }
 
+/** 축구 사전 (용어 · 더비 탭, 분류, 검색) */
 export default function DictionaryPage() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
@@ -127,6 +132,7 @@ export default function DictionaryPage() {
   const [openIds, setOpenIds] = useState(() => new Set());
   const { data: siteTeams } = useAsync(() => api.teams().catch(() => []), []);
 
+  /** 주소의 검색 조건 일부를 바꾸기 (값이 비면 뺌) */
   const setParam = (patch) => {
     const next = new URLSearchParams(params);
     Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
@@ -150,12 +156,14 @@ export default function DictionaryPage() {
   const derbies = useMemo(() => DERBIES.filter((d) =>
     matches(q, d.name, d.en, d.country, d.summary, d.teams.map((t) => [t.ko, ...t.en]), d.origin)), [q]);
 
+  /** 관련 용어를 누르면 용어 탭에서 그 카드로 스크롤 */
   const goTerm = (id) => {
     setCategory('all');
     setParam({ tab: 'terms', q: '' });
     scrollToId(`term-${id}`);
   };
 
+  /** 더비 카드 펼치기 / 접기 */
   const toggle = (id) => setOpenIds((s) => {
     const n = new Set(s);
     if (n.has(id)) n.delete(id); else n.add(id);

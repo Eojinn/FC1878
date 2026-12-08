@@ -69,8 +69,10 @@ public class Transfer extends BaseTimeEntity {
     /** 계약 만료일 (임대면 임대 종료일). 모르면 null */
     private LocalDate contractUntil;
 
+    /** 포지션: 골키퍼 / 수비수 / 미드필더 / 공격수 */
     public enum Position { GK, DF, MF, FW }
 
+    /** 이적 종류 */
     public enum TransferType {
         PERMANENT,   // 완전 이적
         LOAN,        // 임대

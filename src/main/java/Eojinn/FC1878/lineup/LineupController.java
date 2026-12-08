@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Duration;
 import java.util.List;
 
+/** 팀빌더 API (로그인 필요 없음) */
 @Tag(name = "팀빌더", description = "베스트 11 만들기용 선수 조회 (로그인 없이)")
 @RestController
 @RequestMapping("/api/lineup")

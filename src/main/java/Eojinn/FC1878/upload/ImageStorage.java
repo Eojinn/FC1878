@@ -34,12 +34,14 @@ public class ImageStorage {
     private final Path root;
     private final long maxBytes;
 
+    /** 업로드 폴더 위치와 한 장 최대 크기(기본 5MB) 설정 */
     public ImageStorage(@Value("${app.upload.dir:uploads}") String dir,
                         @Value("${app.upload.max-image-bytes:5242880}") long maxBytes) {
         this.root = Path.of(dir).toAbsolutePath().normalize();
         this.maxBytes = maxBytes;
     }
 
+    /** 업로드 폴더의 절대 경로 */
     public Path root() {
         return root;
     }

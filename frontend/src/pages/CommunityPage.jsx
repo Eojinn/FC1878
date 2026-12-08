@@ -14,6 +14,7 @@ const PERIODS = [
   { days: 0, label: '전체' },
 ];
 
+/** 커뮤니티 목록 (카테고리, 검색, 최신 / 인기 정렬, 기간, 페이지). 조건은 모두 주소에 저장됨 */
 export default function CommunityPage() {
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || '';
@@ -35,6 +36,7 @@ export default function CommunityPage() {
       : { category, keyword, sort, days: sort === 'popular' ? days : undefined, page, size: 20 }),
     [category, keyword, sort, days, page, teamId, playerId]);
 
+  /** 목록 조건 바꾸기 (조건이 바뀌면 첫 페이지로, 기본값은 주소에서 뺌) */
   const update = (next) => {
     const merged = { category, keyword, sort, days, page: 0, ...next };
     if (merged.sort !== 'popular' || merged.days === 7) delete merged.days; // 기본값은 주소에서 생략

@@ -6,6 +6,7 @@ import Emblem from './Emblem';
 import StateBox from './StateBox';
 import PostRow from './PostRow';
 
+/** 홈 사이드바의 작은 순위표 */
 export function StandingsMini({ league }) {
   const { data, error, loading } = useAsync(
     () => (league ? api.standings(league.id) : Promise.resolve([])), [league?.id]);
@@ -32,6 +33,7 @@ export function StandingsMini({ league }) {
   );
 }
 
+/** 홈 사이드바의 포인트 랭킹 TOP 5 */
 export function RankingMini() {
   const { data, error, loading } = useAsync(() => api.rankings(5), []);
   return (
@@ -55,6 +57,7 @@ export function RankingMini() {
   );
 }
 
+/** 홈 사이드바의 이번 주 인기글 */
 export function PopularPosts() {
   // 이번 주 글이 없으면 전체 기간 인기글로 (fallback)
   const { data, error, loading } = useAsync(() => api.posts({ sort: 'popular', days: 7, fallback: true, size: 5 }), []);

@@ -45,6 +45,7 @@ public class PlayerStat extends BaseTimeEntity {
 
     private Integer penalties;
 
+    /** 선수의 대회 · 시즌 기록 한 줄 만들기 */
     public static PlayerStat create(Player player, League league, Integer season) {
         PlayerStat s = new PlayerStat();
         s.player = player;
@@ -53,6 +54,7 @@ public class PlayerStat extends BaseTimeEntity {
         return s;
     }
 
+    /** 득점 순위에서 받은 최신 기록으로 갱신 */
     public void update(Team team, Integer playedMatches, Integer goals, Integer assists, Integer penalties) {
         this.team = team;
         this.playedMatches = playedMatches;

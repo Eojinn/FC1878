@@ -6,6 +6,7 @@ import WorldMap from '../components/WorldMap';
 import { useAsync } from '../hooks/useAsync';
 import { MAP_VIEWS, POSITION_LABEL } from '../utils/countries';
 
+/** 도시를 구분하는 키 ("KR|Seoul") */
 const cityKey = (p) => `${p.countryCode}|${p.city}`;
 
 /** 나라별로 묶고, 선수가 많은 나라부터 */
@@ -18,12 +19,14 @@ function groupByCountry(players) {
   return [...map.values()].sort((a, b) => b.players.length - a.players.length);
 }
 
+/** "2026-12-05" → "2026.12.05 기준" */
 const formatAsOf = (d) => {
   if (!d) return '';
   const [y, m, day] = d.split('-');
   return `${y}.${m}.${day} 기준`;
 };
 
+/** 해외파 지도 화면 (세계 / 유럽 지도, 나라 · 도시를 누르면 그곳 선수만) */
 export default function OverseasPage() {
   const { data, loading, error } = useAsync(() => api.overseas(), []);
   const [view, setView] = useState('world');
@@ -38,6 +41,7 @@ export default function OverseasPage() {
   }, [players, selected]);
   const filteredCountries = useMemo(() => groupByCountry(filtered), [filtered]);
 
+  /** 나라 · 도시 선택 (같은 것을 다시 누르면 해제) */
   const toggle = (next) =>
     setSelected((cur) => (cur && cur.type === next.type && (cur.key ?? cur.code) === (next.key ?? next.code) ? null : next));
   const selectedLabel = selected?.type === 'city'

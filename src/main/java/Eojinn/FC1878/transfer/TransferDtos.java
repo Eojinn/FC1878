@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+/** 이적시장 응답 형식 모음 */
 public final class TransferDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private TransferDtos() {
     }
 
@@ -17,6 +19,7 @@ public final class TransferDtos {
                                     Summary summary, List<TransferResponse> items) {
     }
 
+    /** 이적시장 선택지 (키 예: 2026-summer, 이름, 이적 건수) */
     public record WindowOption(String key, String label, long count) {
     }
 
@@ -24,10 +27,12 @@ public final class TransferDtos {
     public record Summary(long count, long koreanCount, BigDecimal totalFeeMillionEur) {
     }
 
+    /** 이적 한 건 응답 */
     public record TransferResponse(Long id, String playerName, String playerNameEn, String nationality,
                                    boolean korean, String position, String fromClub, String fromLeague,
                                    String toClub, String toLeague, String type, BigDecimal feeMillionEur,
                                    String feeNote, LocalDate transferDate, LocalDate contractUntil) {
+        /** 이적 엔티티를 응답으로 */
         public static TransferResponse from(Transfer t) {
             return new TransferResponse(t.getId(), t.getPlayerName(), t.getPlayerNameEn(), t.getNationality(),
                     t.isKorean(), t.getPosition().name(), t.getFromClub(), t.getFromLeague(),

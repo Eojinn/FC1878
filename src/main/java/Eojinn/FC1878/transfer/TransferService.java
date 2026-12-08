@@ -25,6 +25,7 @@ public class TransferService {
 
     private final TransferRepository repository;
 
+    /** 이적 목록: 이적시장 · 리그 · 한국 선수 · 검색어로 거르고 정렬, 합계(건수 · 총 이적료)도 계산 */
     public TransfersResponse search(String windowKey, String league, boolean koreanOnly, String keyword, String sort) {
         List<Transfer> all = repository.findAllByOrderByTransferDateDescIdDesc();
 
@@ -82,6 +83,7 @@ public class TransferService {
                 items.stream().map(TransferResponse::from).toList());
     }
 
+    /** 선수 이름 · 구단 이름에 검색어가 들어 있는지 */
     private static boolean matches(Transfer t, String q) {
         return Stream.of(t.getPlayerName(), t.getPlayerNameEn(), t.getFromClub(), t.getToClub())
                 .filter(Objects::nonNull)

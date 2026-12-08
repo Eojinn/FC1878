@@ -18,6 +18,7 @@ public class OpenApiConfig {
 
     private static final String BEARER = "bearerAuth";
 
+    /** Swagger 문서(/swagger-ui) 맨 위에 보이는 API 이름 · 버전 · 설명과 로그인 토큰 입력칸 설정 */
     @Bean
     public OpenAPI fc1878OpenApi() {
         return new OpenAPI()

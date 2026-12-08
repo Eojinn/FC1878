@@ -35,9 +35,11 @@ public class RefreshTokenService {
     private final JwtProperties props;
     private final SecureRandom random = new SecureRandom();
 
+    /** 새로 발급한 리프레시 토큰 정보 (회원 id, 토큰 원문, 로그인 유지 여부, 유효 기간) */
     public record Issued(Long memberId, String token, boolean rememberMe, Duration ttl) {
     }
 
+    /** 리프레시 토큰 발급: 무작위 값을 만들고 Redis 에는 원문 대신 해시만 저장 */
     public Issued issue(Long memberId, boolean rememberMe) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
@@ -90,14 +92,17 @@ public class RefreshTokenService {
         }
     }
 
+    /** 토큰 유효 기간: 로그인 유지면 길게, 아니면 짧은 세션 기간 */
     private Duration ttl(boolean rememberMe) {
         return rememberMe ? rememberLongest() : SESSION_TTL;
     }
 
+    /** 로그인 유지 시 최대 유효 기간 (설정값, 일) */
     private Duration rememberLongest() {
         return Duration.ofDays(props.refreshTokenValidityDays());
     }
 
+    /** 토큰을 SHA-256 해시로 바꿈 (Redis 가 유출돼도 토큰 원문을 알 수 없게) */
     private static String hash(String token) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));

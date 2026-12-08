@@ -29,11 +29,13 @@ public class JwtProvider {
     private final SecretKey key;
     private final long validityMillis;
 
+    /** 설정값으로 서명 키와 토큰 유효 시간을 준비 */
     public JwtProvider(JwtProperties props) {
         this.key = signingKey(props.secret());
         this.validityMillis = props.accessTokenValiditySeconds() * 1000;
     }
 
+    /** 토큰 서명에 쓸 비밀키 만들기. 비어 있으면 이번 실행용 임시 키를 만들고, 예시 값이거나 너무 짧으면 서버를 띄우지 않음 */
     static SecretKey signingKey(String secret) {
         if (secret == null || secret.isBlank()) {
             byte[] random = new byte[64];
@@ -60,6 +62,7 @@ public class JwtProvider {
         return s.contains("change-me") || s.contains("local-dev-secret") || s.contains("32자_이상");
     }
 
+    /** 로그인한 회원용 액세스 토큰(JWT) 발급: 회원 id 와 권한을 담고 서명함 */
     public String createAccessToken(Long memberId, String role) {
         Date now = new Date();
         return Jwts.builder()

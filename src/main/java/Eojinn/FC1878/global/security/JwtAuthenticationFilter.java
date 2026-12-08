@@ -21,6 +21,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
 
+    /** 요청마다 한 번 실행: Authorization 헤더의 "Bearer 토큰"이 올바르면 그 회원으로 로그인된 상태로 만들어 줌 (토큰이 없거나 틀리면 비로그인으로 그냥 통과) */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {

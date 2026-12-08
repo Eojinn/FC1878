@@ -16,6 +16,7 @@ const DEFAULT_SCORE = 6;
 /** 점수 색: 8 이상 초록, 6 미만 빨강 */
 const tone = (v) => (v >= 8 ? 'is-good' : v < 6 ? 'is-bad' : 'is-mid');
 
+/** 별점 (onChange 가 있으면 눌러서 고를 수 있고, 없으면 보기만) */
 function Stars({ value, onChange, size = 'md', label = '경기 재미도' }) {
   const [hover, setHover] = useState(0);
   const shown = hover || value || 0;
@@ -127,6 +128,7 @@ function TeamEditor({ team, squad, mine, popular, mom, onScore, onAdd, onRemove,
   );
 }
 
+/** 내 평점 입력 창 (재미도, MOM, 선수별 평점) */
 function Editor({ fixture, data, onSaved, onClose }) {
   const init = data.mine;
   const [fun, setFun] = useState(init?.fun ?? null);
@@ -135,7 +137,9 @@ function Editor({ fixture, data, onSaved, onClose }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
+  /** 평점을 매길 선수 추가 (기본 점수로) */
   const add = (id) => setScores((s) => ({ ...s, [id]: DEFAULT_SCORE }));
+  /** 선수 평점 빼기 (MOM 이었으면 MOM 도 해제) */
   const remove = (id) => {
     setScores((s) => { const n = { ...s }; delete n[id]; return n; });
     if (mom === id) setMom(null);
@@ -143,6 +147,7 @@ function Editor({ fixture, data, onSaved, onClose }) {
   const count = Object.keys(scores).length;
   const empty = fun == null && mom == null && count === 0;
 
+  /** 평점 저장 (clear 면 내 평점 전부 지우기) */
   const save = async (clear = false) => {
     setSending(true); setError('');
     try {
@@ -185,6 +190,7 @@ function Editor({ fixture, data, onSaved, onClose }) {
   );
 }
 
+/** 경기 상세의 팬 평점 영역 (결과 보기 + 내 평점 입력) */
 export default function FanRatings({ fixture, onSaved }) {
   const { user } = useAuth();
   const location = useLocation();

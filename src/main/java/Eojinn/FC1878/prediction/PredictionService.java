@@ -55,6 +55,7 @@ public class PredictionService {
     @Value("${app.prediction.upset-min-total:5}")
     private int upsetMinTotal;
 
+    /** 포인트 규칙 (적중 포인트, 스코어 적중 보너스, 이변 보너스 기준) - 화면 안내용 */
     public PointRules rules() {
         return new PointRules(winPoint, exactBonus, upsetBonus, upsetPercent, upsetMinTotal);
     }
@@ -88,6 +89,7 @@ public class PredictionService {
         return stats(fixtureId, memberId);
     }
 
+    /** 경기 예측 통계 (홈 / 무 / 원정 비율)와, 로그인했으면 내 예측 */
     @Transactional(readOnly = true)
     public PredictionStatsResponse stats(Long fixtureId, Long memberIdOrNull) {
         Map<Pick, Long> counts = counts(fixtureId);
@@ -166,6 +168,7 @@ public class PredictionService {
         return new MyPredictionsResponse(summary(memberId), items, rows.getNumber(), rows.hasNext(), rules());
     }
 
+    /** 내 예측 통계 요약 (대기 · 적중 · 실패 수, 얻은 포인트, 스코어 적중 · 이변 적중 수) */
     private MySummary summary(Long memberId) {
         long pending = 0, wins = 0, losses = 0, earned = 0, exact = 0, upset = 0;
         for (Object[] r : predictionRepository.summarize(memberId)) {
@@ -187,6 +190,7 @@ public class PredictionService {
                 m.getCurrentStreak(), m.getBestStreak());
     }
 
+    /** 선택별 예측 수를 Map 으로 */
     private Map<Pick, Long> counts(Long fixtureId) {
         Map<Pick, Long> counts = new EnumMap<>(Pick.class);
         for (Object[] row : predictionRepository.countByPick(fixtureId)) {
@@ -195,6 +199,7 @@ public class PredictionService {
         return counts;
     }
 
+    /** 비율(%)을 반올림한 정수로 (전체가 0 이면 0) */
     private int percent(long part, long total) {
         return total == 0 ? 0 : (int) Math.round(part * 100.0 / total);
     }

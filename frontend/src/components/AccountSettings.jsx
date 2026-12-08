@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import PasswordRules from './PasswordRules';
 import { isPasswordValid } from '../utils/password';
 
+/** 서버 오류 중 첫 번째 입력칸 오류 메시지 (없으면 일반 메시지) */
 const firstError = (err) => Object.values(err.body?.fieldErrors || {})[0] || err.message;
 
 /** 성공/실패 메시지 한 줄 */
@@ -13,12 +14,14 @@ function Message({ msg }) {
   return <p className={msg.ok ? 'ok-text' : 'error-text'} role="status">{msg.text}</p>;
 }
 
+/** 닉네임 바꾸기 폼 */
 function NicknameForm() {
   const { user, setUser } = useAuth();
   const [nickname, setNickname] = useState(user.nickname);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  /** 닉네임 저장 */
   const submit = async (e) => {
     e.preventDefault();
     setMsg(null); setBusy(true);
@@ -45,13 +48,16 @@ function NicknameForm() {
   );
 }
 
+/** 비밀번호 바꾸기 폼 (소셜 로그인만 쓰는 회원은 안내만) */
 function PasswordForm() {
   const { user } = useAuth();
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  /** 입력칸 하나의 값을 바꾸는 함수를 만들어 줌 */
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
+  /** 비밀번호 저장 (새 비밀번호 확인이 맞아야 함) */
   const submit = async (e) => {
     e.preventDefault();
     setMsg(null);
@@ -87,6 +93,7 @@ function PasswordForm() {
   );
 }
 
+/** 회원 탈퇴 폼 (펼쳐서 비밀번호 또는 동의 체크 후 탈퇴) */
 function WithdrawForm() {
   const { user, logout } = useAuth();
   const needPassword = user.passwordLogin;
@@ -97,6 +104,7 @@ function WithdrawForm() {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  /** 탈퇴하고 로그아웃한 뒤 홈으로 */
   const submit = async (e) => {
     e.preventDefault();
     setMsg(null); setBusy(true);
@@ -149,6 +157,7 @@ function WithdrawForm() {
 /** 내 정보 화면의 계정 관리 영역 */
 const PROVIDER_NAME = { google: 'Google', kakao: '카카오', apple: 'Apple' };
 
+/** 마이페이지 계정 설정 (연결된 소셜 로그인, 닉네임, 비밀번호, 탈퇴) */
 export default function AccountSettings() {
   const { user } = useAuth();
   const linked = user.socialProviders || [];

@@ -62,6 +62,7 @@ public class LineupService {
                 .toList();
     }
 
+    /** 포지션 정렬 순서 (GK → DF → MF → FW, 모르는 값은 맨 뒤) */
     static int roleOrder(String role) {
         int i = ROLES.indexOf(role);
         return i < 0 ? ROLES.size() : i;

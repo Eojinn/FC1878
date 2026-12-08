@@ -15,9 +15,11 @@ import java.util.List;
  */
 final class SampleNews {
 
+    /** 샘플 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private SampleNews() {
     }
 
+    /** 키가 없을 때 보여 줄 샘플 기사 (누르면 네이버 뉴스 검색으로 이동) */
     static List<NewsItem> items(String query, int start) {
         if (start > 1) return List.of();
         String search = "https://search.naver.com/search.naver?where=news&sort=1&query="

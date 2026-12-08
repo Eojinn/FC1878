@@ -28,18 +28,21 @@ public class LineupPhotoService {
     private static final int MAX_BYTES = 2_000_000;
     private static final String USER_AGENT = "FC1878/1.0 (https://github.com/Eojinn/FC1878; football community side project)";
 
+    /** 받아 둔 사진 (바이트, 이미지 형식) */
     public record Photo(byte[] bytes, MediaType type) {
     }
 
     private final PlayerRepository playerRepository;
     private final RestClient http;
     private final Map<String, Photo> cache = new LinkedHashMap<>(64, 0.75f, true) {
+        /** 캐시가 가득 차면 가장 오래 안 쓴 사진부터 버림 */
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Photo> eldest) {
             return size() > CACHE_SIZE;
         }
     };
 
+    /** 위키미디어에서 사진을 받아 올 연결 준비 (시간 제한) */
     public LineupPhotoService(PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();

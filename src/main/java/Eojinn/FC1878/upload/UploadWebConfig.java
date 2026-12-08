@@ -15,6 +15,7 @@ public class UploadWebConfig implements WebMvcConfigurer {
 
     private final ImageStorage storage;
 
+    /** /uploads/... 주소로 업로드 폴더의 이미지 파일을 그대로 내려 줌 */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 폴더가 아직 없으면 toUri() 끝에 / 가 안 붙어서 직접 붙임 (없으면 스프링이 경고를 남기고 붙임)

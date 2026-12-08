@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 public record ReviewResponse(String status, String title, String body, int ratingCount, LocalDateTime writtenAt,
                              long participants, int minRatings, boolean refreshing) {
 
+    /** 리뷰 내용 없이 상태만 담은 응답 */
     static ReviewResponse simple(String status, long participants, int minRatings) {
         return new ReviewResponse(status, null, null, 0, null, participants, minRatings, false);
     }

@@ -37,6 +37,7 @@ public class PlayerStatSyncService {
     private final PlayerStatRepository statRepository;
     private final TransactionTemplate tx;
 
+    /** 주기적으로 실행: 대회마다 득점 순위를 받아 선수 기록 저장 */
     @Scheduled(initialDelay = 60_000, fixedDelay = 10_800_000)
     public void syncAll() {
         int total = 0;
@@ -52,6 +53,7 @@ public class PlayerStatSyncService {
         log.info("선수 기록 동기화 완료: {}건", total);
     }
 
+    /** 득점 순위 한 대회분을 선수 기록으로 저장 (리그가 아직 없으면 건너뜀). @return 저장한 수 */
     private int save(ScorersResponse res) {
         League league = leagueRepository.findByExternalId(res.competition().id()).orElse(null);
         if (league == null) return 0; // 경기 동기화가 아직 리그를 안 만들었으면 다음 차례에

@@ -14,6 +14,7 @@ export const pickOf = (h, a) => (h > a ? 'HOME' : h < a ? 'AWAY' : 'DRAW');
 /** 승무패만 골랐을 때 스코어 칸의 시작 값 */
 const SUGGEST = { HOME: { home: 1, away: 0 }, DRAW: { home: 1, away: 1 }, AWAY: { home: 0, away: 1 } };
 
+/** 스코어 입력 (- 숫자 +) */
 function Stepper({ label, value, onChange, disabled }) {
   return (
     <div className="score-step">
@@ -72,6 +73,7 @@ export default function PredictionCard({ fixture, title = '오늘의 승부예�
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.myPick, s.myHomeScore, s.myAwayScore]);
 
+  /** 예측 보내기 (로그인 안 했으면 로그인 화면으로) */
   const send = async (pick, sc, msg = '') => {
     if (!user) { navigate('/login', { state: { from: window.location.pathname } }); return; }
     setError(''); setNotice(''); setSending(true);
@@ -88,6 +90,7 @@ export default function PredictionCard({ fixture, title = '오늘의 승부예�
 
   const scorePick = score ? pickOf(score.home, score.away) : null;
   const scoreDirty = score && (!savedScore || savedScore.home !== score.home || savedScore.away !== score.away);
+  /** 스코어 예측 저장 (스코어와 다른 승무패를 골랐으면 스코어에 맞춰 바꾸고 알려 줌) */
   const saveScore = () => send(scorePick, score,
     scorePick !== s.myPick ? `스코어에 맞춰 ${scorePick === 'HOME' ? `${fixture.home.name} 승` : scorePick === 'AWAY' ? `${fixture.away.name} 승` : '무승부'}으로 바꿨어요.` : '스코어 예측을 저장했어요.');
 

@@ -4,7 +4,9 @@ import CareerSection from '../components/CareerSection';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 
+/** "2001-09-05" → "2001.09.05" */
 const dateText = (d) => (d ? `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}` : null);
+/** 생년월일로 만 나이 계산 */
 const ageOf = (d) => {
   if (!d) return null;
   const b = new Date(d); const n = new Date();

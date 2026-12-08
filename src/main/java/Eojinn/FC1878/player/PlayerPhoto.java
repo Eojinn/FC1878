@@ -21,13 +21,16 @@ public final class PlayerPhoto {
     private static final String COMMONS = "https://commons.wikimedia.org/wiki/";
     private static final String FILE_PATH = "Special:FilePath/";
 
+    /** 도구 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private PlayerPhoto() {
     }
 
+    /** 위키미디어 커먼즈 사진 파일 이름 → 원하는 폭(px)으로 줄인 이미지 주소 */
     public static String url(String file, int width) {
         return file == null ? null : COMMONS + FILE_PATH + encode(file) + "?width=" + width;
     }
 
+    /** 사진 출처 페이지 주소 (저작자 · 라이선스 확인용) */
     public static String page(String file) {
         return file == null ? null : COMMONS + "File:" + encode(file);
     }
@@ -41,6 +44,7 @@ public final class PlayerPhoto {
         return name.isEmpty() || name.length() > 255 ? null : name;
     }
 
+    /** 파일 이름을 주소에 넣을 수 있게 변환 (공백 → _, 특수문자 인코딩) */
     private static String encode(String file) {
         return URLEncoder.encode(file.replace(' ', '_'), StandardCharsets.UTF_8).replace("+", "%20");
     }

@@ -12,6 +12,7 @@ const PAD = 40;
 const R = 62;
 const ROLE_COLOR = { GK: '#C9A227', DF: '#3B6FD8', MF: '#2E9E5B', FW: '#D2354A' };
 
+/** 이미지 불러오기 (실패하면 null, 사진 없이 그림) */
 function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -21,6 +22,7 @@ function loadImage(src) {
   });
 }
 
+/** 캔버스에 경기장 그리기 (잔디 줄무늬와 라인) */
 function drawPitch(ctx, x, y, w, h) {
   const stripes = 10;
   for (let i = 0; i < stripes; i++) {
@@ -63,6 +65,7 @@ function drawPhoto(ctx, img, focus, cx, cy) {
   ctx.restore();
 }
 
+/** 캔버스에 가운데 정렬 글자 쓰기 (max 보다 길면 줄임) */
 function text(ctx, str, x, y, { size = 26, weight = 800, color = '#fff', max } = {}) {
   ctx.font = `${weight} ${size}px Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
   ctx.fillStyle = color;
@@ -74,6 +77,7 @@ function text(ctx, str, x, y, { size = 26, weight = 800, color = '#fff', max } =
   ctx.shadowBlur = 0;
 }
 
+/** 라인업을 SNS용 세로 이미지(1080×1350 PNG)로 그려 Blob 으로 돌려줌 */
 export async function renderLineupPng(lineup, numberFor) {
   const canvas = document.createElement('canvas');
   canvas.width = W;

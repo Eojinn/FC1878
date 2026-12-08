@@ -7,6 +7,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
+/** 테스트용 MySQL 을 Docker 컨테이너로 띄우고 접속 정보를 스프링에 자동 연결 */
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
 

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+/** 리그 · 경기 · 순위 조회 API (football-data.org 에서 받아 DB 에 저장해 둔 데이터, 로그인 필요 없음) */
 @Tag(name = "경기 · 리그 · 순위", description = "football-data.org 에서 받아 둔 경기 일정 · 결과 · 순위")
 @RestController
 @RequestMapping("/api")
@@ -21,6 +22,7 @@ public class FootballController {
     private final FootballQueryService queryService;
     private final FootballApiProperties apiProperties;
 
+    /** 리그 목록 */
     @GetMapping("/leagues")
     public List<LeagueResponse> leagues() {
         return queryService.leagues();
@@ -36,6 +38,7 @@ public class FootballController {
         return queryService.fixturesByDate(target, leagueId, teamId);
     }
 
+    /** 메인 화면 "오늘의 승부예측" 경기 (곧 시작할 경기가 없으면 204 빈 응답) */
     @GetMapping("/fixtures/featured")
     public org.springframework.http.ResponseEntity<FixtureResponse> featured() {
         return queryService.featured().map(org.springframework.http.ResponseEntity::ok)
@@ -48,6 +51,7 @@ public class FootballController {
         return queryService.teams();
     }
 
+    /** 경기 하나 */
     @GetMapping("/fixtures/{id}")
     public FixtureResponse fixture(@PathVariable Long id) {
         return queryService.fixture(id);

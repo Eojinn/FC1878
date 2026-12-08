@@ -10,12 +10,14 @@ export const MAX_IMAGES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
+/** 글쓰기 이미지 첨부 (최대 5장, 장당 5MB, 순서 바꾸기, 첫 장이 대표 이미지) */
 export default function ImagePicker({ urls, onChange }) {
   const [pending, setPending] = useState([]); // 올리는 중: [{ key, preview }]
   const [error, setError] = useState('');
   const inputRef = useRef(null);
   const left = MAX_IMAGES - urls.length - pending.length;
 
+  /** 고른 파일 올리기: 형식 · 크기 · 개수를 먼저 확인하고, 올리는 동안 미리보기를 보여 줌 */
   const pick = async (fileList) => {
     setError('');
     const files = Array.from(fileList || []);
@@ -48,6 +50,7 @@ export default function ImagePicker({ urls, onChange }) {
     if (inputRef.current) inputRef.current.value = '';
   };
 
+  /** 이미지 순서 바꾸기 (d: -1 앞으로, +1 뒤로) */
   const move = (i, d) => {
     const next = [...urls];
     [next[i], next[i + d]] = [next[i + d], next[i]];

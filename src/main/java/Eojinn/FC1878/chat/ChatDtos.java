@@ -8,8 +8,10 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/** AI 챗봇 요청 · 응답 형식 모음 */
 public final class ChatDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private ChatDtos() {
     }
 
@@ -34,6 +36,7 @@ public final class ChatDtos {
     public record ChatLink(String type, String label, String url) {
     }
 
+    /** 챗봇 사용 상태 (켜졌는지, 오늘 남은 질문 수, 하루 한도, 로그인 여부) */
     public record ChatStatus(boolean enabled, int remaining, int dailyLimit, boolean member) {
     }
 }

@@ -15,6 +15,7 @@ public class SearchController {
 
     private final SearchService searchService;
 
+    /** 통합 검색 (팀 · 선수, 한글 · 영문 · 별명) */
     @GetMapping("/api/search")
     public SearchResponse search(@RequestParam(defaultValue = "") String q,
                                  @RequestParam(defaultValue = "20") int limit) {

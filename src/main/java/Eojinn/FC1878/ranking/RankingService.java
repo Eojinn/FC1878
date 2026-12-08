@@ -33,7 +33,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RankingService {
 
+    /** 랭킹 기간: 전체 / 이번 주 / 이번 달 */
     public enum Period { ALL, WEEK, MONTH;
+        /** "week", "month" 같은 문자열을 기간으로 (모르는 값이면 전체) */
         public static Period of(String s) {
             if (s == null) return ALL;
             return switch (s.toLowerCase()) {
@@ -51,6 +53,7 @@ public class RankingService {
     private final MemberRepository memberRepository;
     private final PredictionRepository predictionRepository;
 
+    /** 랭킹 한 줄 (순위, 회원, 포인트) */
     public record RankingEntry(long rank, Long memberId, String nickname, long point) {
     }
 
@@ -64,6 +67,7 @@ public class RankingService {
         };
     }
 
+    /** 기간별 Redis 키 (예: ranking:week:2026-12-07, ranking:month:2026-12) */
     static String key(Period period, LocalDateTime t) {
         return switch (period) {
             case ALL -> KEY;
@@ -90,6 +94,7 @@ public class RankingService {
         }
     }
 
+    /** 기간별 랭킹 상위 size 명 (Redis 정렬 집합에서 점수 높은 순) */
     @Transactional(readOnly = true)
     public List<RankingEntry> top(Period period, int size) {
         Set<TypedTuple<String>> tuples = redis.opsForZSet().reverseRangeWithScores(key(period, TimeUtil.nowKst()), 0, size - 1);
@@ -111,6 +116,7 @@ public class RankingService {
         return result;
     }
 
+    /** 내 순위 (1위부터, 랭킹에 없으면 빈 값) */
     public Optional<Long> myRank(Long memberId, Period period) {
         Long r = redis.opsForZSet().reverseRank(key(period, TimeUtil.nowKst()), String.valueOf(memberId));
         return Optional.ofNullable(r).map(v -> v + 1);

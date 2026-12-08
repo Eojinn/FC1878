@@ -49,12 +49,14 @@ class PostPopularServiceTest {
         ReflectionTestUtils.setField(service, "hotLikeCount", 5);
     }
 
+    /** 좋아요 수가 정해진 테스트용 글 */
     private Post post(long id, int likes) {
         Post p = withId(Post.create(member(1, "author"), PostCategory.FREE, "글 " + id, "내용"), id);
         ReflectionTestUtils.setField(p, "likeCount", likes);
         return p;
     }
 
+    /** 글 목록을 한 페이지로 감싸기 */
     private static Page<Post> page(Post... posts) {
         return new PageImpl<>(List.of(posts));
     }

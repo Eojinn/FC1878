@@ -6,6 +6,7 @@ import ImagePicker from '../components/ImagePicker';
 import TagPicker from '../components/TagPicker';
 import { CATEGORY_LABEL } from '../utils/format';
 
+/** 글쓰기 / 글 수정 화면 (id 가 있으면 수정) */
 export default function PostWritePage() {
   const { id } = useParams();
   const { user, loading } = useAuth();
@@ -30,6 +31,7 @@ export default function PostWritePage() {
 
   if (!loading && !user) return <Navigate to="/login" state={{ from: '/community/write' }} replace />;
 
+  /** 글 저장 후 상세 화면으로 */
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -42,6 +44,7 @@ export default function PostWritePage() {
     }
   };
 
+  /** 입력칸 하나의 값을 바꾸는 함수를 만들어 줌 */
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   return (

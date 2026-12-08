@@ -8,11 +8,14 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/** 경기 평점 DB 조회 */
 public interface MatchRatingRepository extends JpaRepository<MatchRating, Long> {
 
+    /** 이 회원의 이 경기 평점 (선수 평점들 함께) */
     @EntityGraph(attributePaths = "ratings")
     Optional<MatchRating> findByMemberIdAndFixtureId(Long memberId, Long fixtureId);
 
+    /** 이 경기에 평점을 남긴 사람 수 */
     long countByFixtureId(Long fixtureId);
 
     /** [재미도 평균, 매긴 사람 수] */

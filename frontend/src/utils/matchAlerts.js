@@ -31,13 +31,17 @@ const DEFAULTS = {
 /** 서버 시각(한국 시간, 시간대 없음) → Date */
 export const kstDate = (dt) => new Date(dt.length <= 16 ? `${dt}:00+09:00` : `${dt.slice(0, 19)}+09:00`);
 
+/** 이 브라우저가 알림을 지원하는지 */
 export const supported = () => typeof window !== 'undefined' && 'Notification' in window;
+/** 알림 권한 상태 (granted 허용 / denied 거부 / default 아직 안 물음) */
 export const permission = () => (supported() ? Notification.permission : 'unsupported');
 
+/** 저장된 알림 설정 원문 읽기 */
 function read() {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
 
+/** 알림 설정 원문을 객체로 (지난 경기 알림은 정리, 빠진 값은 기본값) */
 function parse(raw) {
   let v = null;
   try { v = raw ? JSON.parse(raw) : null; } catch { v = null; }
@@ -48,20 +52,25 @@ function parse(raw) {
 }
 
 let cache = { raw: undefined, value: DEFAULTS };
+/** 알림 설정 불러오기 (원문이 그대로면 캐시 사용) */
 export function loadAlerts() {
   const raw = read();
   if (raw !== cache.raw) cache = { raw, value: parse(raw) };
   return cache.value;
 }
 
+/** 알림 설정 저장하고 이 탭의 화면들에게 바뀌었다고 알림 */
 export function saveAlerts(next) {
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* 저장 공간이 막힌 브라우저 */ }
   window.dispatchEvent(new Event(CHANGE));
 }
 
+/** 알림 설정 일부만 바꾸기 */
 export const updateAlerts = (patch) => saveAlerts({ ...loadAlerts(), ...patch });
 
+/** 알림 설정이 바뀌면 onChange 실행 (같은 탭 · 다른 탭 모두). 구독을 끊는 함수를 돌려줌 */
 function subscribe(onChange) {
+  /** 다른 탭에서 알림 설정을 바꿨을 때 */
   const onStorage = (e) => { if (e.key === KEY) onChange(); };
   window.addEventListener(CHANGE, onChange);
   window.addEventListener('storage', onStorage);   // 다른 탭에서 바꾼 것도 반영
@@ -80,8 +89,10 @@ export async function enableAlerts() {
   return p;
 }
 
+/** 알림에 쓸 경기 이름 ("토트넘 vs 아스널") */
 export const fixtureLabel = (f) => `${f.home.name} vs ${f.away.name}`;
 
+/** 이 경기 알림을 켰는지 */
 export const isFollowing = (alerts, id) => Boolean(alerts.fixtures[id]);
 
 /** 경기 알림 받기 / 끄기. @return 켜졌으면 true */
@@ -102,6 +113,7 @@ export function toggleFixture(f) {
 
 // ===== 보낸 알림 기록 (새로고침 · 여러 탭에서 같은 알림이 두 번 오지 않게) =====
 
+/** 이미 보낸 알림 기록 (여러 탭이 같은 알림을 두 번 띄우지 않게) */
 function sentList() {
   try { return JSON.parse(localStorage.getItem(SENT_KEY)) ?? []; } catch { return []; }
 }
@@ -141,6 +153,7 @@ export function eventsBetween(prev, next) {
   return out;
 }
 
+/** "토트넘 1 - 0 아스널" 같은 스코어 글자 */
 const score = (f) => `${f.home.name} ${f.homeScore ?? 0} - ${f.awayScore ?? 0} ${f.away.name}`;
 
 /** 알림 문구 */

@@ -21,11 +21,13 @@ public class RatingController {
 
     private final RatingService ratingService;
 
+    /** 경기 팬 평점 (누구나 볼 수 있고, 로그인했으면 내 평점 포함) */
     @GetMapping
     public RatingsResponse get(@PathVariable Long fixtureId, @AuthenticationPrincipal Long memberId) {
         return ratingService.get(fixtureId, memberId);
     }
 
+    /** 내 평점 저장 (로그인 필요, 경기 후 14일까지) */
     @PutMapping
     public RatingsResponse save(@PathVariable Long fixtureId, @AuthenticationPrincipal Long memberId,
                                 @Valid @RequestBody RatingRequest req) {

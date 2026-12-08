@@ -7,6 +7,7 @@ import { enableAlerts, isFollowing, loadAlerts, permission, toggleFixture, useAl
 
 const DENIED = '브라우저에서 알림이 막혀 있어요. 주소창 왼쪽 아이콘 → 알림 → 허용으로 바꾼 뒤 다시 눌러 주세요.';
 
+/** 경기 알림 받기 / 끄기 버튼 (처음 누르면 브라우저 알림 권한을 물어봄) */
 export default function AlertButton({ fixture }) {
   const alerts = useAlerts();
   const { user } = useAuth();
@@ -16,6 +17,7 @@ export default function AlertButton({ fixture }) {
   const myTeam = ready && alerts.favoriteTeam && user?.favoriteTeamId != null
     && (fixture.home.id === user.favoriteTeamId || fixture.away.id === user.favoriteTeamId);
 
+  /** 버튼 클릭: 알림이 꺼져 있으면 먼저 켜고, 이 경기 알림을 켜거나 끔 */
   const click = async () => {
     setMsg('');
     if (!ready) {

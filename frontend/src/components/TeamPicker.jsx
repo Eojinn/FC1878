@@ -70,6 +70,7 @@ export default function TeamPicker({ teams = [], value, onChange, emptyLabel = '
     listRef.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
   }, [active, open]);
 
+  /** 팀 고르고 목록 닫기 */
   const pick = (id) => { onChange(id); setOpen(false); };
 
   // 맨 위 "선택 안 함"을 0번으로, 팀은 1번부터

@@ -21,6 +21,7 @@ public class OverseasController {
 
     private final OverseasPlayerRepository repository;
 
+    /** 해외파 한국 선수 목록과 목록 기준 날짜 */
     @GetMapping
     @Transactional(readOnly = true)
     public OverseasResponse list() {

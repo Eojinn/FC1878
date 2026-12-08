@@ -4,12 +4,14 @@ import Emblem from './Emblem';
 
 /* 경기 상세의 상대 전적: 두 팀의 지난 맞대결 (최근 10경기, football-data.org) */
 
+/** "2026-12-05T..." → "2026.12.05" */
 function dateLabel(dt) {
   if (!dt) return '';
   const [y, m, d] = dt.slice(0, 10).split('-');
   return `${y}.${m}.${d}`;
 }
 
+/** 경기 상세의 상대 전적 (승 · 무 · 패 막대와 지난 경기 목록) */
 export default function HeadToHead({ fixture }) {
   const { data, loading, error } = useAsync(() => api.headToHead(fixture.id), [fixture.id]);
   const home = fixture.home.name;

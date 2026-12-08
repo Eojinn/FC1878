@@ -22,9 +22,11 @@ final class AppleClientSecret {
     /** 애플 최대치(6개월)보다 짧게 */
     static final Duration VALIDITY = Duration.ofDays(150);
 
+    /** 도구 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private AppleClientSecret() {
     }
 
+    /** 애플 로그인용 client secret 만들기: 애플은 고정 비밀값 대신 개인키로 서명한 JWT 를 요구함 */
     static String create(OAuthProperties.Apple apple, Instant now) {
         return Jwts.builder()
                 .header().keyId(apple.keyId()).and()
@@ -37,6 +39,7 @@ final class AppleClientSecret {
                 .compact();
     }
 
+    /** 애플 개인키(.p8) 읽기: 환경변수 값이 있으면 그것을, 없으면 파일에서 */
     private static PrivateKey loadKey(OAuthProperties.Apple apple) {
         try {
             String pem = apple.privateKey() != null && !apple.privateKey().isBlank()

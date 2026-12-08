@@ -48,18 +48,22 @@ export default function HeaderSearch() {
     ...result.players.map((p, i) => ({ kind: 'player', key: `p${i}${p.name}`, link: p.link, data: p })),
   ] : [];
 
+  /** 검색 결과 하나로 이동하고 검색창 비우기 */
   const go = (link) => { if (link) { navigate(link); setQ(''); setOpen(false); } };
+  /** 검색 결과 페이지로 이동 */
   const goResults = () => {
     const keyword = q.trim();
     if (keyword) { navigate(`/search?q=${encodeURIComponent(keyword)}`); setOpen(false); }
   };
 
+  /** 키보드로 자동완성 목록 고르기 (↑↓ 이동, Esc 닫기) */
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, items.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, -1)); }
     else if (e.key === 'Escape') { setOpen(false); setActive(-1); }
   };
 
+  /** Enter: 고른 항목이 있으면 그곳으로, 없으면 검색 결과 페이지로 */
   const onSubmit = (e) => {
     e.preventDefault();
     if (open && active >= 0 && items[active]?.link) go(items[active].link);

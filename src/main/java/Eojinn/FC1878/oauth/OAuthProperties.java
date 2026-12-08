@@ -10,7 +10,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.oauth")
 public record OAuthProperties(String frontendUrl, Google google, Kakao kakao, Apple apple) {
 
+    /** 구글 로그인 키 */
     public record Google(String clientId, String clientSecret) {
+        /** 키가 모두 설정돼 있어야 이 로그인을 켬 */
         public boolean enabled() {
             return notBlank(clientId) && notBlank(clientSecret);
         }
@@ -18,6 +20,7 @@ public record OAuthProperties(String frontendUrl, Google google, Kakao kakao, Ap
 
     /** scope: 기본 profile_nickname. 이메일 동의 항목을 설정했다면 "profile_nickname,account_email" */
     public record Kakao(String clientId, String clientSecret, String scope) {
+        /** 키가 모두 설정돼 있어야 이 로그인을 켬 */
         public boolean enabled() {
             return notBlank(clientId) && notBlank(clientSecret);
         }
@@ -31,12 +34,14 @@ public record OAuthProperties(String frontendUrl, Google google, Kakao kakao, Ap
      * @param privateKeyPath .p8 파일 경로
      */
     public record Apple(String clientId, String teamId, String keyId, String privateKey, String privateKeyPath) {
+        /** 애플은 팀 id · 키 id · 개인키까지 모두 있어야 켬 */
         public boolean enabled() {
             return notBlank(clientId) && notBlank(teamId) && notBlank(keyId)
                     && (notBlank(privateKey) || notBlank(privateKeyPath));
         }
     }
 
+    /** null 도 아니고 빈 문자열도 아닌지 */
     private static boolean notBlank(String s) {
         return s != null && !s.isBlank();
     }

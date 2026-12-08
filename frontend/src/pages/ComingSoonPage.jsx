@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+/** 아직 만들지 않은 메뉴의 "준비 중" 화면 */
 export default function ComingSoonPage({ title }) {
   return (
     <section className="card coming-soon page-narrow">

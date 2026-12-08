@@ -38,6 +38,7 @@ public class HeadToHeadService {
     private final FootballApiProperties props;
     private final Map<Long, Entry> cache = new ConcurrentHashMap<>();
 
+    /** 경기 상세의 상대 전적: football-data.org 에서 받아 잠시 캐시. 키가 없거나 요청 한도를 넘으면 "볼 수 없음" 응답 */
     public H2HResponse get(Long fixtureId) {
         Fixture f = fixtureRepository.findDetail(fixtureId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.FIXTURE_NOT_FOUND));
@@ -65,6 +66,7 @@ public class HeadToHeadService {
         return value;
     }
 
+    /** 받은 지난 경기들로 승 · 무 · 패와 득점 합계를 이번 경기의 홈 / 원정 팀 기준으로 계산 */
     private H2HResponse build(Fixture f, List<Match> matches) {
         int homeExt = f.getHomeTeam().getExternalId();
         int awayExt = f.getAwayTeam().getExternalId();
@@ -107,6 +109,7 @@ public class HeadToHeadService {
         return new H2HResponse(true, null, list.size(), homeWins, draws, awayWins, homeGoals, awayGoals, list);
     }
 
+    /** 캐시 한 칸 (응답, 만료 시각) */
     private record Entry(H2HResponse value, Instant expiresAt) {
     }
 
@@ -117,6 +120,7 @@ public class HeadToHeadService {
      */
     public record H2HResponse(boolean available, String message, int played, int homeWins, int draws, int awayWins,
                               int homeGoals, int awayGoals, List<H2HMatch> matches) {
+        /** 상대 전적을 보여 줄 수 없을 때의 응답 (이유 메시지만) */
         static H2HResponse unavailable(String message) {
             return new H2HResponse(false, message, 0, 0, 0, 0, 0, 0, List.of());
         }

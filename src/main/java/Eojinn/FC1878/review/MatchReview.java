@@ -34,12 +34,14 @@ public class MatchReview extends BaseTimeEntity {
     @Column(nullable = false)
     private int ratingCount;
 
+    /** 경기 AI 리뷰 만들기 (내용은 rewrite 로 채움) */
     public static MatchReview of(Fixture fixture) {
         MatchReview r = new MatchReview();
         r.fixture = fixture;
         return r;
     }
 
+    /** 리뷰 내용 새로 쓰기 (어떤 모델이, 평점 몇 명일 때 썼는지 함께 기록) */
     public void rewrite(String title, String body, String model, int ratingCount) {
         this.title = title;
         this.body = body;

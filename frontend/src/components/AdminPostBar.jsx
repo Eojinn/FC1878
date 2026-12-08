@@ -4,11 +4,13 @@ import { api } from '../api/api';
 
 /* 글 상세의 관리자 도구: 가리기 / 가림 해제 / 삭제 (관리자에게만 보임) */
 
+/** 관리자가 게시글 상세에서 보는 관리 막대 (가리기 · 가림 해제 · 삭제) */
 export default function AdminPostBar({ post, onChange, onDeleted }) {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [msg, setMsg] = useState('');
 
+  /** 관리 동작 실행 (실행 중 중복 클릭 방지, 오류 메시지 표시) */
   const run = async (fn, done) => {
     if (busy) return;
     setBusy(true); setMsg('');

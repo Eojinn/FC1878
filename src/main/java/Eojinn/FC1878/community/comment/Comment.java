@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 게시글 댓글 엔티티 (어느 글의, 누가 쓴, 내용) */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -28,6 +29,7 @@ public class Comment extends BaseTimeEntity {
     @Column(nullable = false, length = 1000)
     private String content;
 
+    /** 새 댓글 만들기 */
     public static Comment create(Post post, Member author, String content) {
         Comment c = new Comment();
         c.post = post;
@@ -36,6 +38,7 @@ public class Comment extends BaseTimeEntity {
         return c;
     }
 
+    /** 이 회원이 쓴 댓글인지 */
     public boolean isWrittenBy(Long memberId) {
         return author.getId().equals(memberId);
     }

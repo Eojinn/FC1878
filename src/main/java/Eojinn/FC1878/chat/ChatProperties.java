@@ -32,6 +32,7 @@ public record ChatProperties(String baseUrl, String apiKey, String model,
         }
     }
 
+    /** Gemini API 키가 설정돼 있는지 */
     public boolean configured() {
         return apiKey != null && !apiKey.isEmpty();
     }

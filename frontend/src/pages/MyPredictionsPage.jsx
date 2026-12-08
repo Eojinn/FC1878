@@ -15,8 +15,10 @@ const FILTERS = [
   { key: 'lose', label: '실패' },
 ];
 
+/** 고른 것을 글자로 ("토트넘 승", "무승부") */
 const PICK_LABEL = (p, f) => (p === 'HOME' ? `${f.home.name} 승` : p === 'AWAY' ? `${f.away.name} 승` : '무승부');
 
+/** 내 예측 통계 요약 칸들 (적중률, 받은 포인트, 연속 적중 등) */
 function Summary({ s }) {
   const cells = [
     { label: '적중률', value: `${s.hitRate}%`, sub: `${num(s.wins)}승 ${num(s.losses)}패`, main: true },
@@ -37,6 +39,7 @@ function Summary({ s }) {
   );
 }
 
+/** 예측 결과 태그 (대기 / 실패 / 적중 + 보너스 내역) */
 function ResultTag({ item, rules }) {
   if (item.result === 'PENDING') return <span className="mypred-tag is-pending">대기</span>;
   if (item.result === 'LOSE') return <span className="mypred-tag is-lose">실패</span>;
@@ -52,6 +55,7 @@ function ResultTag({ item, rules }) {
   );
 }
 
+/** 내 예측 한 줄 (경기, 고른 것, 결과) */
 function Row({ item, rules }) {
   const f = item.fixture;
   const done = f.homeScore != null && f.awayScore != null && f.status === 'FINISHED';
@@ -78,6 +82,7 @@ function Row({ item, rules }) {
   );
 }
 
+/** 내 승부예측 화면 (통계, 필터, 목록, 더 보기) */
 export default function MyPredictionsPage() {
   const { user, loading: authLoading } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -96,6 +101,7 @@ export default function MyPredictionsPage() {
     return () => { alive = false; };
   }, [filter, user]);
 
+  /** 다음 페이지 불러와서 목록 뒤에 붙이기 */
   const more = async () => {
     const next = state.page + 1;
     setState((s) => ({ ...s, loadingMore: true }));

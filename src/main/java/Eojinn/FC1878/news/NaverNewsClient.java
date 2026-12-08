@@ -24,6 +24,7 @@ public class NaverNewsClient {
     private final RestClient restClient;
     private final ObjectReader reader;
 
+    /** 네이버 뉴스 검색 API 연결 준비 (인증 헤더) */
     public NaverNewsClient(NewsProperties props, ObjectMapper objectMapper) {
         this.restClient = RestClient.builder()
                 .baseUrl(props.naverBaseUrl())
@@ -77,6 +78,7 @@ public class NaverNewsClient {
         }
     }
 
+    /** 로그에 남길 수 있게 응답 앞부분만 한 줄로 자름 */
     private static String preview(String s) {
         if (s == null) return "";
         String one = s.replaceAll("\\s+", " ").trim();

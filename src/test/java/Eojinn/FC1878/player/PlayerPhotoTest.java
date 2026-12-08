@@ -77,11 +77,13 @@ class PlayerPhotoTest {
         assertThat(p.photoUrl(PlayerPhoto.SMALL)).endsWith("Son.jpg?width=" + PlayerPhoto.SMALL);
     }
 
+    /** 선수에게 생년월일 넣기 */
     private static Player withDob(Player p, String dob) {
         org.springframework.test.util.ReflectionTestUtils.setField(p, "dateOfBirth", LocalDate.parse(dob));
         return p;
     }
 
+    /** Wikidata 조회 결과 한 줄을 테스트용으로 만들기 (사람, 사진, 생년월일) */
     private static Map<String, String> row(String person, String img, String dob) {
         Map<String, String> m = new java.util.HashMap<>();
         m.put("p", person);
@@ -92,6 +94,7 @@ class PlayerPhotoTest {
 
     /** PlayerPhotoSyncService.pick 을 테스트에서 부르기 쉽게 */
     private static final class PhotoPick {
+        /** 테스트에서 package-private 메서드를 부를 수 있게 이어 주는 도우미 */
         static String pick(List<Map<String, String>> candidates, Player p) {
             return PlayerPhotoSyncService.pick(candidates, p);
         }

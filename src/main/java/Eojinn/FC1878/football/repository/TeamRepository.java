@@ -5,7 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
+/** 팀 DB 조회 */
 public interface TeamRepository extends JpaRepository<Team, Long> {
+    /** football-data.org 팀 id 로 찾기 */
     Optional<Team> findByExternalId(Integer externalId);
 
     /** 영문 이름, 한글 이름, 한글 별명(맨유·토트넘 등)에 검색어가 들어간 팀 */

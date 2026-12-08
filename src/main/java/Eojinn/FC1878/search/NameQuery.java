@@ -12,12 +12,14 @@ import java.util.stream.Stream;
  */
 public record NameQuery(String compact, List<String> tokens) {
 
+    /** 검색어 정리: 소문자 · 하이픈 제거, 공백을 뺀 형태와 단어(최대 3개)로 나눔 */
     public static NameQuery of(String q) {
         String lower = q.toLowerCase(Locale.ROOT).replace("-", "").replace("·", " ").trim();
         List<String> tokens = Arrays.stream(lower.split("\\s+")).filter(t -> !t.isEmpty()).limit(3).toList();
         return new NameQuery(lower.replaceAll("\\s+", ""), tokens);
     }
 
+    /** i 번째 단어 (없으면 null) */
     public String token(int i) {
         return i < tokens.size() ? tokens.get(i) : null;
     }
@@ -29,6 +31,7 @@ public record NameQuery(String compact, List<String> tokens) {
                 .anyMatch(this::matchesOne);
     }
 
+    /** 이름 하나가 검색어와 맞는지 (붙여 쓴 형태가 들어 있거나, 모든 단어가 들어 있으면) */
     private boolean matchesOne(String name) {
         String lower = name.toLowerCase(Locale.ROOT).replace("-", "");
         if (lower.replaceAll("\\s+", "").contains(compact)) return true;

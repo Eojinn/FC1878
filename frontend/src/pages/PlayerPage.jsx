@@ -10,8 +10,10 @@ import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
 import { TRANSFER_TYPE } from '../utils/transfer';
 
+/** "2001-09-05" → "2001.09.05" (없으면 "-") */
 const dateText = (d) => (d ? `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}` : '-');
 
+/** 선수 페이지 (프로필, 대회별 기록, 커리어, 최근 이적, 커뮤니티 이야기) */
 export default function PlayerPage() {
   const { id } = useParams();
   const { data: p, loading, error } = useAsync(() => api.player(id), [id]);

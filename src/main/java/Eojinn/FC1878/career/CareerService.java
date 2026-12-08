@@ -49,6 +49,7 @@ public class CareerService {
         return res;
     }
 
+    /** Wikidata 에서 커리어 가져오기: 이름 검색 → 후보 중 축구 선수 고르기 → 프로필 · 소속팀 이력 · 국가대표 기록 조회 */
     private CareerResponse fetch(String name, String lang, LocalDate birthDate, boolean preferKorea) {
         List<String> candidates = wikidata.search(name, lang);
         if (candidates.isEmpty()) return CareerResponse.notFound();
@@ -132,6 +133,7 @@ public class CareerService {
 
     /* ===== SPARQL ===== */
 
+    /** 선수 프로필(영문 · 한글 이름, 생년월일, 키, 포지션)을 가져오는 SPARQL 질의문 */
     private static String profileQuery(String q) {
         return """
                 SELECT ?label ?ko ?dob ?height ?posLabel WHERE {
@@ -185,6 +187,7 @@ public class CareerService {
         return p <= 9 ? v.substring(0, 4) : v.substring(0, 7);
     }
 
+    /** "183" 같은 숫자 글자를 정수로 (숫자가 아니면 null) */
     private static Integer integer(String v) {
         try {
             return v == null ? null : new BigDecimal(v).intValue();
@@ -193,15 +196,18 @@ public class CareerService {
         }
     }
 
+    /** 여러 줄의 값 합계 (값이 하나도 없으면 null) */
     private static Integer sum(List<CareerEntry> list, java.util.function.Function<CareerEntry, Integer> f) {
         List<Integer> v = list.stream().map(f).filter(Objects::nonNull).toList();
         return v.isEmpty() ? null : v.stream().mapToInt(Integer::intValue).sum();
     }
 
+    /** 조회 결과 줄들 중 이 항목 값이 처음 나오는 것 */
     private static String first(List<Map<String, String>> rows, String key) {
         return rows.stream().map(r -> r.get(key)).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
+    /** Wikidata 주소(http://www.wikidata.org/entity/Q123)에서 Q123 부분만 */
     private static String qidOf(String uri) {
         return uri == null ? null : uri.substring(uri.lastIndexOf('/') + 1);
     }
@@ -215,11 +221,13 @@ public class CareerService {
             Map.entry("forward", "공격수"), Map.entry("centre-forward", "센터 포워드"), Map.entry("striker", "스트라이커"),
             Map.entry("second striker", "세컨드 스트라이커"));
 
+    /** 영문 포지션 이름을 한글로 (사전에 없으면 영문 그대로) */
     static String positionKo(String en) {
         String k = en.toLowerCase(Locale.ROOT).replace("association football ", "").trim();
         return POSITIONS.getOrDefault(k, en);
     }
 
+    /** 캐시 한 칸 (응답, 만료 시각) */
     private record Cached(CareerResponse response, Instant expiresAt) {
     }
 }

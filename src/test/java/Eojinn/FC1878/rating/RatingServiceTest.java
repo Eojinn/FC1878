@@ -71,6 +71,7 @@ class RatingServiceTest {
         when(memberService.getMember(1L)).thenReturn(member(1, "fan"));
     }
 
+    /** 이 상태로 며칠 전에 열린 테스트용 경기 */
     private Fixture fixture(FixtureStatus status, int daysAgo) {
         Fixture f = Eojinn.FC1878.support.TestEntities.fixture(10, league, home, away, status, 2, 1,
                 TimeUtil.nowKst().minusDays(daysAgo));
@@ -78,6 +79,7 @@ class RatingServiceTest {
         return f;
     }
 
+    /** 이 코드를 실행하면 이 ErrorCode 의 BusinessException 이 나는지 확인 */
     private static void expectError(Runnable r, ErrorCode code) {
         assertThatThrownBy(r::run).isInstanceOf(BusinessException.class).extracting("errorCode").isEqualTo(code);
     }

@@ -24,6 +24,7 @@ public class FootballDataClient {
     private final FootballApiProperties props;
     private long lastRequestAt = 0;
 
+    /** football-data.org API 호출 준비 (주소, 인증 토큰 헤더) */
     public FootballDataClient(FootballApiProperties props) {
         this.props = props;
         this.restClient = RestClient.builder()
@@ -157,11 +158,13 @@ public class FootballDataClient {
     public static class ApiStatusException extends RuntimeException {
         private final int status;
 
+        /** football-data.org 가 오류 상태 코드(429 요청 한도 초과 등)를 돌려줬을 때의 예외 */
         public ApiStatusException(int status) {
             super("football-data.org HTTP " + status);
             this.status = status;
         }
 
+        /** HTTP 상태 코드 */
         public int status() {
             return status;
         }

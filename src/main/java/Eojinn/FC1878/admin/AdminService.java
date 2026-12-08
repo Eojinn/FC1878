@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class AdminService {
 
+    /** 신고 글 목록 필터: 처리 대기 / 가려진 글 / 전체 */
     public enum ReportFilter { PENDING, BLINDED, ALL }
 
     static final int MAX_PAGE_SIZE = 50;
@@ -42,6 +43,7 @@ public class AdminService {
     private final PostRepository postRepository;
     private final PostReportRepository reportRepository;
 
+    /** 대시보드 숫자 모으기 */
     public Stats stats(Long adminId) {
         requireAdmin(adminId);
         LocalDateTime today = LocalDate.now(TimeUtil.KST).atStartOfDay();
@@ -57,6 +59,7 @@ public class AdminService {
 
     // ===== 신고 =====
 
+    /** 신고 들어온 글 목록 (필터별) */
     public PageResponse<ReportedPost> reportedPosts(Long adminId, ReportFilter filter, int page, int size) {
         requireAdmin(adminId);
         Pageable pageable = PageRequest.of(Math.max(page, 0), clampSize(size));
@@ -81,6 +84,7 @@ public class AdminService {
         }));
     }
 
+    /** 한 글에 들어온 신고 목록 (최근 순) */
     public List<ReportItem> reportsOf(Long adminId, Long postId) {
         requireAdmin(adminId);
         return reportRepository.findByPostIdOrderByIdDesc(postId).stream().map(ReportItem::from).toList();
@@ -115,6 +119,7 @@ public class AdminService {
 
     // ===== 회원 =====
 
+    /** 회원 목록 (닉네임 · 이메일 검색, 권한 필터, 최근 가입 순) */
     public PageResponse<MemberRow> members(Long adminId, String q, Role role, int page, int size) {
         requireAdmin(adminId);
         String keyword = q == null || q.isBlank() ? null : q.trim();
@@ -143,16 +148,19 @@ public class AdminService {
 
     // ===== 공통 =====
 
+    /** 관리자가 아니면 오류 */
     private void requireAdmin(Long adminId) {
         boolean admin = adminId != null && memberRepository.findById(adminId).map(Member::isAdmin).orElse(false);
         if (!admin) throw new BusinessException(ErrorCode.ADMIN_ONLY);
     }
 
+    /** 삭제되지 않은 글 찾기 (없으면 오류) */
     private Post livePost(Long postId) {
         return postRepository.findByIdAndDeletedFalse(postId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
     }
 
+    /** 한 페이지 크기를 1~50 사이로 맞춤 */
     private static int clampSize(int size) {
         return Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     }

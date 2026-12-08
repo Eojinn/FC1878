@@ -9,8 +9,10 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
+/** 팬 평점 요청 · 응답 형식 모음 */
 public final class RatingDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private RatingDtos() {
     }
 
@@ -20,6 +22,7 @@ public final class RatingDtos {
                                 @Size(max = 40) List<@Valid PlayerScore> ratings) {
     }
 
+    /** 선수 한 명의 평점 (1~10) */
     public record PlayerScore(@NotNull Long playerId, @NotNull @Min(1) @Max(10) Integer score) {
     }
 
@@ -34,15 +37,19 @@ public final class RatingDtos {
                                   Mine mine, List<SquadPlayer> homeSquad, List<SquadPlayer> awaySquad) {
     }
 
+    /** MOM 투표 결과 한 줄 (선수, 홈 / 원정, 득표 수, 득표율) */
     public record MomVote(Long playerId, String name, String koreanName, String side, long votes, int percent) {
     }
 
+    /** 선수 평균 평점 (평균, 매긴 사람 수) */
     public record PlayerAverage(Long playerId, String name, String koreanName, String role, double average, long count) {
     }
 
+    /** 내 평점 (재미도, MOM, 선수 평점들) */
     public record Mine(Integer fun, Long momPlayerId, List<PlayerScore> ratings) {
     }
 
+    /** 평점을 매길 수 있는 선수 (선수단) */
     public record SquadPlayer(Long playerId, String name, String koreanName, String role, String position) {
     }
 }

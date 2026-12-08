@@ -4,8 +4,10 @@ import TacticPitch from './TacticPitch';
 /* 읽기 전용 전술판 (공유 보기 · 게시글). 선수 · 공 · 그림을 그대로 보여 주고 아무것도 움직이지 않음 */
 
 const COLORS = ['#FFFFFF', '#FFE45C', '#FF4D63', '#5CC8FF'];
+/** 아무것도 안 하는 함수 (읽기 전용이라 바꾸는 동작이 필요 없을 때) */
 const noop = () => {};
 
+/** 전술판 읽기 전용 보기 (공유 페이지 · 게시글 · 이미지 저장용) */
 export default function TacticView({ board, showNames = true, svgRef }) {
   const presentRef = useRef(board);
   presentRef.current = board;

@@ -26,12 +26,14 @@ public class RankingController {
 
     private final RankingService rankingService;
 
+    /** 포인트 랭킹 상위 회원 (기간: all / week / month, 최대 100명) */
     @GetMapping("/api/rankings")
     public List<RankingEntry> top(@RequestParam(defaultValue = "50") int size,
                                   @RequestParam(defaultValue = "all") String period) {
         return rankingService.top(Period.of(period), Math.max(1, Math.min(size, 100)));
     }
 
+    /** 내 순위와 포인트 (기간별) */
     @GetMapping("/api/members/me/rank")
     public Map<String, Object> myRank(@AuthenticationPrincipal Long memberId,
                                       @RequestParam(defaultValue = "all") String period) {

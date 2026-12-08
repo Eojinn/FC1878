@@ -10,6 +10,7 @@ import { copyText, shareUrl } from '../utils/tacticStorage';
  * - 내 전술판: 열기 · 공유 링크 복사 · 삭제 (최대 30개)
  */
 
+/** 전술판 저장 / 불러오기 창 (내 전술판 목록, 공유 링크 복사, 삭제) */
 export default function TacticLibrary({ mode: initialMode, board, saved, defaultTitle, onClose, onSaved, onOpen }) {
   const [mode, setMode] = useState(initialMode);
   const [title, setTitle] = useState(saved?.title || defaultTitle || '');
@@ -25,6 +26,7 @@ export default function TacticLibrary({ mode: initialMode, board, saved, default
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  /** 전술판 저장 (asNew: 새로 저장, 아니면 열어 둔 판 덮어쓰기) */
   const save = async (asNew) => {
     const t = title.trim();
     if (!t) { setError('제목을 적어 주세요.'); return; }
@@ -40,6 +42,7 @@ export default function TacticLibrary({ mode: initialMode, board, saved, default
     }
   };
 
+  /** 저장한 전술판 열기 */
   const open = async (item) => {
     setBusy(true); setError('');
     try {
@@ -51,6 +54,7 @@ export default function TacticLibrary({ mode: initialMode, board, saved, default
     }
   };
 
+  /** 저장한 전술판 지우기 (확인 후) */
   const remove = async (item) => {
     if (!window.confirm(`'${item.title}' 전술판을 지울까요? 이 판을 붙인 게시글에서도 더 이상 보이지 않아요.`)) return;
     try {
@@ -62,6 +66,7 @@ export default function TacticLibrary({ mode: initialMode, board, saved, default
     }
   };
 
+  /** 공유 링크 복사 (잠깐 "복사됨" 표시) */
   const copy = async (item) => {
     await copyText(shareUrl(item.shareCode));
     setCopied(item.id);

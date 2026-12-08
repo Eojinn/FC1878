@@ -10,8 +10,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** 경기 DB 조회 */
 public interface FixtureRepository extends JpaRepository<Fixture, Long> {
 
+    /** football-data.org 경기 id 로 찾기 (동기화할 때) */
     Optional<Fixture> findByExternalId(Integer externalId);
 
     @Query("""
@@ -25,6 +27,7 @@ public interface FixtureRepository extends JpaRepository<Fixture, Long> {
     List<Fixture> search(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to,
                          @Param("leagueId") Long leagueId, @Param("teamId") Long teamId);
 
+    /** 경기 상세 (리그 · 두 팀 함께) */
     @Query("""
             select f from Fixture f
               join fetch f.league join fetch f.homeTeam join fetch f.awayTeam
@@ -32,6 +35,7 @@ public interface FixtureRepository extends JpaRepository<Fixture, Long> {
             """)
     Optional<Fixture> findDetail(@Param("id") Long id);
 
+    /** 이 상태이면서 아직 포인트 정산을 안 한 경기들 (끝난 경기 정산용) */
     List<Fixture> findByStatusAndSettledFalse(FixtureStatus status);
 
     /** 한 팀의 경기 (상태별). 최근 결과는 kickoffAt 내림차순 Pageable 로, 다음 경기는 오름차순으로 */

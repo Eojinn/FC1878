@@ -6,11 +6,14 @@ const SEQUENCES = ['abcdefghijklmnopqrstuvwxyz', '0123456789', 'qwertyuiop', 'as
 const COMMON_WORDS = ['password', 'passwd', 'qwerty', 'iloveyou', 'admin', 'letmein', 'welcome',
   'football', 'soccer', 'fc1878', 'monkey', 'dragon', 'sunshine'];
 
+/** 영문 · 숫자 · 특수문자 중 몇 종류를 썼는지 */
 const kindsOf = (pw) =>
   [/[A-Za-z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((re) => re.test(pw)).length;
 
+/** 같은 글자가 세 번 연속인지 (aaa, 111) */
 const hasTriple = (pw) => /(.)\1\1/.test(pw);
 
+/** 연속된 4글자(1234, abcd, 거꾸로 포함)가 있는지 */
 const hasSequence = (pw) => {
   const lower = pw.toLowerCase();
   for (let i = 0; i + 4 <= lower.length; i++) {
@@ -21,6 +24,7 @@ const hasSequence = (pw) => {
   return false;
 };
 
+/** 흔한 단어(password, qwerty 등)가 들어 있는지 (0→o 같은 바꿔 쓰기도 잡음) */
 const hasCommonWord = (pw) => {
   const lower = pw.toLowerCase();
   const unleet = lower.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a')
@@ -28,6 +32,7 @@ const hasCommonWord = (pw) => {
   return COMMON_WORDS.some((w) => lower.includes(w) || unleet.includes(w));
 };
 
+/** 이메일 아이디나 닉네임이 들어 있는지 */
 const hasPersonalInfo = (pw, email, nickname) => {
   const lower = pw.toLowerCase();
   const id = (email || '').split('@')[0].toLowerCase();
@@ -47,6 +52,7 @@ export function passwordChecks(pw, { email, nickname } = {}) {
   ];
 }
 
+/** 비밀번호 규칙을 모두 지켰는지 */
 export const isPasswordValid = (pw, info) => passwordChecks(pw, info).every((c) => c.ok);
 
 /** 강도: 0 없음, 1 약함, 2 보통, 3 강함 */

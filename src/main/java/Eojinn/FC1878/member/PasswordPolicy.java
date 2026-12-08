@@ -25,6 +25,7 @@ public final class PasswordPolicy {
             "password", "passwd", "qwerty", "iloveyou", "admin", "letmein", "welcome",
             "football", "soccer", "fc1878", "monkey", "dragon", "sunshine");
 
+    /** 규칙 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private PasswordPolicy() {
     }
 

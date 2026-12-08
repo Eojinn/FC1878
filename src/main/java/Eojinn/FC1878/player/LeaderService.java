@@ -25,6 +25,7 @@ import java.util.function.ToIntFunction;
 @Transactional(readOnly = true)
 public class LeaderService {
 
+    /** 순위 종류: 득점 / 도움 */
     public enum Type { GOALS, ASSISTS }
 
     private static final int MAX_SIZE = 100;
@@ -32,6 +33,7 @@ public class LeaderService {
     private final LeagueRepository leagueRepository;
     private final PlayerStatRepository statRepository;
 
+    /** 리그 득점 · 도움 순위: 기록 순으로 정렬하고 같은 기록은 같은 순위, 한국 선수는 표 밖이어도 따로 모음 */
     public LeadersResponse leaders(Long leagueId, Type type, Integer season, int size) {
         League league = leagueRepository.findById(leagueId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.LEAGUE_NOT_FOUND));
@@ -79,6 +81,7 @@ public class LeaderService {
         return n.contains("korea") && !n.contains("dpr") && !n.contains("north");
     }
 
+    /** 기록 한 줄을 응답으로 (팀은 DB 팀이 없으면 선수에게 저장된 팀 이름 사용) */
     private LeaderRow toRow(int rank, PlayerStat st) {
         Player p = st.getPlayer();
         TeamResponse team = st.getTeam() != null ? TeamResponse.from(st.getTeam())

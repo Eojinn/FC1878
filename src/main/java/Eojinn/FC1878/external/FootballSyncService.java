@@ -157,6 +157,7 @@ public class FootballSyncService {
         return n;
     }
 
+    /** 최근 5경기 계산용 결과 한 건 (경기 시각, 승 W / 무 D / 패 L) */
     private record Result(java.time.OffsetDateTime at, char wdl) {
     }
 
@@ -188,6 +189,7 @@ public class FootballSyncService {
 
     // ---------- 변환 ----------
 
+    /** football-data.org 경기 상태를 우리 상태로 바꿈 (진행 중 여러 상태 → LIVE, 몰수승 → FINISHED 등) */
     static FixtureStatus statusOf(String status) {
         if (status == null) return FixtureStatus.SCHEDULED;
         return switch (status) {
@@ -236,6 +238,7 @@ public class FootballSyncService {
         return f.length() > 10 ? f.substring(f.length() - 10) : f;
     }
 
+    /** 리그를 찾고 없으면 만들기, 있으면 최신 정보로 갱신 (한글 이름도 채움) */
     private League upsertLeague(Competition c, Area area) {
         String country = area == null ? null : area.name();
         League league = leagueRepository.findByExternalId(c.id())
@@ -248,6 +251,7 @@ public class FootballSyncService {
         return league;
     }
 
+    /** 팀을 찾고 없으면 만들기, 있으면 최신 정보로 갱신 (한글 이름 · 검색 이름도 채움) */
     private Team upsertTeam(TeamRef t) {
         Team team = teamRepository.findByExternalId(t.id())
                 .orElseGet(() -> teamRepository.save(Team.of(t.id(), t.displayName(), t.crest())));

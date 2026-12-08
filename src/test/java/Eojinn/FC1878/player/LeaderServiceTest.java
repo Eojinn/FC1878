@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+/** 득점 · 도움 순위 계산 테스트 */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class LeaderServiceTest {
@@ -44,6 +45,7 @@ class LeaderServiceTest {
         when(statRepository.findLatestSeason(1L)).thenReturn(2026);
     }
 
+    /** 테스트용 선수 기록 한 줄 */
     private PlayerStat stat(long id, String name, String nationality, int played, int goals, Integer assists) {
         Player p = player(id, name, "Centre-Forward", nationality, spurs);
         PlayerStat s = PlayerStat.create(p, league, 2026);

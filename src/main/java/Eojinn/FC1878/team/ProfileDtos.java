@@ -7,8 +7,10 @@ import Eojinn.FC1878.football.dto.FootballDtos.TeamResponse;
 import java.time.LocalDate;
 import java.util.List;
 
+/** 팀 페이지 · 선수 페이지 응답 형식 모음 */
 public final class ProfileDtos {
 
+    /** 형식 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private ProfileDtos() {
     }
 
@@ -24,10 +26,12 @@ public final class ProfileDtos {
                                       String koreanName) {
     }
 
+    /** 구단 정보 (홈구장, 창단 연도, 감독, 홈페이지, 주소) */
     public record TeamInfo(String venue, Integer founded, String coach, String coachNationality, String clubColors,
                            String website, String address) {
     }
 
+    /** 팀이 속한 리그의 순위 정보 */
     public record TeamStanding(LeagueResponse league, Integer season, int rank, int played, int win, int draw,
                                int lose, int goalsFor, int goalsAgainst, int goalDiff, int points, String form) {
     }
@@ -40,6 +44,7 @@ public final class ProfileDtos {
 
     /* ===== 선수 페이지 ===== */
 
+    /** 선수 페이지 응답 (기본 정보, 소속팀, 대회별 기록, 최근 이적, 사진과 얼굴 위치, 등번호) */
     public record PlayerProfileResponse(Long id, String name, String koreanName, String role, String position, Integer number,
                                         String nationality, LocalDate dateOfBirth, Integer age, TeamResponse team,
                                         String teamName, String teamLogoUrl, List<PlayerSeasonStat> stats,
@@ -47,10 +52,12 @@ public final class ProfileDtos {
                                         String photoUrl, String photoPage, Eojinn.FC1878.player.PhotoFocus photoFocus) {
     }
 
+    /** 대회별 시즌 기록 (경기, 골, 도움, PK 골) */
     public record PlayerSeasonStat(LeagueResponse league, Integer season, Integer played, int goals, Integer assists,
                                    Integer penalties) {
     }
 
+    /** 최근 이적 한 건 (이적료는 "€25M" 같은 글자) */
     public record RecentTransfer(String fromClub, String toClub, String type, LocalDate date, String feeText) {
     }
 }

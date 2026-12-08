@@ -175,6 +175,7 @@ public final class TeamKoreanNames {
         }
     }
 
+    /** 사전 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private TeamKoreanNames() {
     }
 

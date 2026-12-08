@@ -26,6 +26,7 @@ const TOOLS = [
 ];
 const ROLES = ['GK', 'DF', 'MF', 'FW'];
 
+/** 새 팀 기본값 (포메이션대로 선 11명, 유니폼 색) */
 function newTeam(side, formation, color, gkColor) {
   return {
     teamId: null, name: side === 'home' ? '홈' : '원정', logoUrl: null, color, gkColor, formation,
@@ -33,6 +34,7 @@ function newTeam(side, formation, color, gkColor) {
   };
 }
 
+/** 처음 전술판 (홈 4-3-3 vs 원정 4-4-2) */
 function initialBoard() {
   return {
     numbering: 'position',
@@ -43,6 +45,7 @@ function initialBoard() {
   };
 }
 
+/** 이 브라우저에 저장해 둔 전술판 불러오기 (형식이 맞지 않으면 처음 상태) */
 function loadBoard() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -165,6 +168,7 @@ function MatchPicker({ onPick }) {
   );
 }
 
+/** 전술판 화면 (선수 배치, 그리기, 팀 · 경기 불러오기, 교체, 저장 · 공유 · 이미지 저장) */
 export default function TacticBoardPage() {
   const history = useHistory(loadBoard());
   const { state: board, set, replace, checkpoint, dropCheckpointIfUnchanged, undo, redo, canUndo, canRedo } = history;
@@ -224,6 +228,7 @@ export default function TacticBoardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** 팀 고르기: 이름 · 엠블럼을 바꾸고 선수단을 불러옴 */
   const chooseTeam = (side, teamId) => {
     const t = teams?.find((x) => String(x.id) === String(teamId));
     setSelected(null);
@@ -251,6 +256,7 @@ export default function TacticBoardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teams, params]);
 
+  /** 경기 고르기: 두 팀을 한꺼번에 정하고 선수단을 불러옴 */
   const pickMatch = (f) => {
     setSelected(null);
     set((b) => {
@@ -265,10 +271,12 @@ export default function TacticBoardPage() {
     loadSquad('away', f.away.id, true);
   };
 
+  /** 포메이션 바꾸기 (선수들을 새 자리로) */
   const changeFormation = (side, formation) => updateTeam(side, (team) => ({
     ...team, formation, players: arrange(side, formation, team.players),
   }));
 
+  /** 선수 위치를 포메이션 기본 자리로 되돌리기 */
   const resetPositions = (side) => updateTeam(side, (team) => ({
     ...team, players: arrange(side, team.formation, team.players),
   }));
@@ -282,6 +290,7 @@ export default function TacticBoardPage() {
     .filter((p) => !onPitchKeys.has(`s${p.id}`))
     .filter((p) => !benchQuery || p.name.toLowerCase().includes(benchQuery.trim().toLowerCase()));
 
+  /** 교체: 피치에서 고른 선수를 벤치 선수로 바꿈 */
   const substitute = (squadPlayer) => {
     if (!selected || selected.side !== benchSide) {
       setNotice('피치에서 바꿀 선수를 먼저 눌러 주세요.');
@@ -295,6 +304,7 @@ export default function TacticBoardPage() {
     setSelected({ side: selected.side, key: incoming.key });
   };
 
+  /** 고른 선수의 이름 · 번호 등 고치기 */
   const editSelected = (field, value) => replace((b) => ({
     ...b,
     teams: {
@@ -325,11 +335,13 @@ export default function TacticBoardPage() {
     return () => clearTimeout(t);
   }, [notice]);
 
+  /** 전체 화면 켜기 / 끄기 */
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else wrapRef.current?.requestFullscreen?.();
   };
 
+  /** 전술판 처음 상태로 */
   const resetBoard = () => {
     setSelected(null);
     setSquads({ home: null, away: null });
@@ -339,12 +351,14 @@ export default function TacticBoardPage() {
 
   /* ===== 저장 · 공유 · 게시판에 올리기 ===== */
   const detachSaved = () => { setSaved(null); storeSavedMeta(null); };
+  /** 로그인 안 했으면 로그인 화면으로 보내고 true */
   const needLogin = () => {
     if (user) return false;
     navigate('/login', { state: { from: '/tacticboard' } });
     return true;
   };
 
+  /** 공유 링크 복사 (저장 안 한 판이면 먼저 저장 창을 띄움) */
   const share = async (meta = saved) => {
     if (needLogin()) return;
     if (!meta) { setAfterSave('share'); setLibrary('save'); return; }
@@ -352,6 +366,7 @@ export default function TacticBoardPage() {
     setNotice((await copyText(url)) ? `공유 링크를 복사했어요: ${url}` : `공유 링크: ${url}`);
   };
 
+  /** 전술 게시판에 글로 올리기 (저장 안 한 판이면 먼저 저장) */
   const postToBoard = async (meta = saved) => {
     if (needLogin()) return;
     if (!meta) { setAfterSave('post'); setLibrary('save'); return; }
@@ -374,6 +389,7 @@ export default function TacticBoardPage() {
     }
   };
 
+  /** 저장 창에서 저장 · 삭제한 뒤 처리 (저장 뒤 하려던 공유 · 글올리기 이어서 진행) */
   const onSaved = (meta, deleted = false) => {
     if (deleted) { detachSaved(); return; }
     setSaved(meta); storeSavedMeta(meta); setLibrary(null);
@@ -384,6 +400,7 @@ export default function TacticBoardPage() {
     if (next === 'post') postToBoard(meta);
   };
 
+  /** 저장한 전술판 열기 */
   const openSaved = (b, meta) => {
     setLibrary(null);
     setSelected(null);

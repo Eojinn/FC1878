@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 게시글 목록 · 상세 · 작성 · 수정 · 삭제, 좋아요, 신고 처리 */
 @Service
 @RequiredArgsConstructor
 public class PostService {
@@ -54,6 +55,7 @@ public class PostService {
         return PageResponse.from(postRepository.findByTag(type, refId, pageable).map(this::summary));
     }
 
+    /** 글 목록: 카테고리 · 검색어 · 정렬(최신 / 인기) · 기간으로 조회. fallback 이면 인기글이 없을 때 기간을 넓혀서 다시 찾음 */
     @Transactional(readOnly = true)
     public PageResponse<PostSummaryResponse> list(PostCategory category, String keyword, String sort, int days,
                                                   boolean fallback, int page, int size) {
@@ -84,6 +86,7 @@ public class PostService {
         return PageResponse.from(posts.map(this::summary));
     }
 
+    /** 목록용 요약으로 바꿈 ("인기" 배지 기준 좋아요 수 포함) */
     private PostSummaryResponse summary(Post p) {
         return PostSummaryResponse.from(p, hotLikeCount);
     }
@@ -99,6 +102,7 @@ public class PostService {
         return res.viewedOnce();
     }
 
+    /** 글쓰기: 이미지 주소 확인, 태그 이름 찾기, 전술판 코드 연결 후 저장 */
     @Transactional
     public Long create(Long memberId, PostRequest req) {
         Post post = Post.create(memberService.getMember(memberId), req.category(), req.title(), req.content());
@@ -108,6 +112,7 @@ public class PostService {
         return postRepository.save(post).getId();
     }
 
+    /** 글 수정 (내 글만): 내용 · 이미지 · 태그를 통째로 바꿈 */
     @Transactional
     public PostDetailResponse update(Long memberId, Long id, PostRequest req) {
         Post post = getOwnedPost(memberId, id);
@@ -118,6 +123,7 @@ public class PostService {
         return detail(post, memberId);
     }
 
+    /** 글 삭제 (내 글만) */
     @Transactional
     public void delete(Long memberId, Long id) {
         getOwnedPost(memberId, id).delete();
@@ -145,6 +151,7 @@ public class PostService {
         return likeResult(postId, false);
     }
 
+    /** 좋아요 처리 뒤 응답 (지금 좋아요 수 포함) */
     private LikeResponse likeResult(Long postId, boolean liked) {
         int count = postRepository.findById(postId).map(Post::getLikeCount).orElse(0);
         return new LikeResponse(postId, liked, count);
@@ -190,6 +197,7 @@ public class PostService {
         return distinct;
     }
 
+    /** 글 상세 응답 만들기 (로그인했으면 내가 좋아요 · 신고했는지 포함) */
     private PostDetailResponse detail(Post post, Long memberIdOrNull) {
         boolean liked = memberIdOrNull != null && likeRepository.existsByPostIdAndMemberId(post.getId(), memberIdOrNull);
         boolean reported = memberIdOrNull != null && reportRepository.existsByPostIdAndMemberId(post.getId(), memberIdOrNull);
@@ -203,6 +211,7 @@ public class PostService {
         return post;
     }
 
+    /** 가려진 글을 볼 수 있는 사람인지 (글쓴이 또는 관리자) */
     private boolean canSeeBlinded(Post post, Long memberIdOrNull) {
         if (memberIdOrNull == null) return false;
         return post.isWrittenBy(memberIdOrNull) || memberService.getMember(memberIdOrNull).getRole() == Role.ADMIN;
@@ -213,6 +222,7 @@ public class PostService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.POST_NOT_FOUND));
     }
 
+    /** 내 글 찾기 (남의 글이면 오류) */
     private Post getOwnedPost(Long memberId, Long id) {
         Post post = getPost(id);
         if (!post.isWrittenBy(memberId)) throw new BusinessException(ErrorCode.FORBIDDEN);

@@ -21,6 +21,7 @@ function NewsCard({ item }) {
   );
 }
 
+/** 축구 뉴스 화면 (주제, 검색, 더 보기) */
 export default function NewsPage() {
   const [params, setParams] = useSearchParams();
   const topic = params.get('topic') || 'ALL';
@@ -45,6 +46,7 @@ export default function NewsPage() {
     return () => { alive = false; };
   }, [topic, q]);
 
+  /** 다음 기사 20개 더 불러오기 (겹치는 기사는 뺌) */
   const loadMore = async () => {
     setLoadingMore(true);
     try {
@@ -60,6 +62,7 @@ export default function NewsPage() {
     }
   };
 
+  /** 주제 · 검색어 바꾸기 (기본값은 주소에서 뺌) */
   const update = (next) => {
     const merged = { topic, q, ...next };
     if (merged.topic === 'ALL') delete merged.topic;

@@ -77,6 +77,7 @@ class FaceLocatorTest {
         assertThat(p.photoFocus()).isNull();
     }
 
+    /** 가로 w, 세로 h 크기의 테스트용 PNG 이미지 만들기 */
     private static byte[] png(int w, int h) throws IOException {
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();

@@ -17,6 +17,7 @@ class FootballDictionaryTest {
 
     static FootballDictionary dictionary;
 
+    /** 모든 테스트 전에 축구 사전 파일을 한 번 읽어 둠 */
     @BeforeAll
     static void load() {
         dictionary = new FootballDictionary(JsonMapper.builder().build());

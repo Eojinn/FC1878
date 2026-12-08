@@ -82,6 +82,7 @@ class AdminServiceTest {
         assertThat(post.isBlinded()).isFalse();
     }
 
+    /** 신고 글 처리 (문제없음 · 가리기 · 삭제) */
     @Nested
     @DisplayName("신고 처리")
     class Actions {
@@ -173,6 +174,7 @@ class AdminServiceTest {
         verify(reportRepository, never()).countReasons(any());   // 빈 페이지면 집계 안 함
     }
 
+    /** 회원 권한 바꾸기 */
     @Nested
     @DisplayName("권한 바꾸기")
     class ChangeRole {
@@ -224,6 +226,7 @@ class AdminServiceTest {
         assertThat(withdrawn.getRole()).isEqualTo(Role.WITHDRAWN);
     }
 
+    /** 신고 사유 통계 한 줄을 테스트용으로 만들기 */
     private static PostReportRepository.ReasonCount reason(Long postId, ReportReason reason, long count, LocalDateTime lastAt) {
         return new PostReportRepository.ReasonCount() {
             public Long getPostId() { return postId; }

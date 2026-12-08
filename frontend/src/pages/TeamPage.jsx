@@ -26,6 +26,7 @@ function resultOf(f, teamId) {
   return mine > theirs ? 'W' : mine < theirs ? 'L' : 'D';
 }
 
+/** 경기 목록 (최근 결과 / 다음 경기) */
 function MatchList({ title, fixtures, teamId, empty }) {
   return (
     <section className="card team-matches" aria-label={title}>
@@ -59,6 +60,7 @@ function MatchList({ title, fixtures, teamId, empty }) {
   );
 }
 
+/** 팀 페이지 (구단 정보, 순위, 경기, 선수단, 팀 내 순위, 커뮤니티 이야기) */
 export default function TeamPage() {
   const { id } = useParams();
   const teamId = Number(id);

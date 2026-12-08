@@ -10,6 +10,7 @@ import java.util.Map;
 public record SocialUserInfo(String provider, String providerUserId, String email, boolean emailVerified,
                              String nickname) {
 
+    /** 소셜 로그인마다 다른 응답 형식을 같은 형식(로그인 종류, 회원 id, 이메일, 인증 여부, 이름)으로 바꿈 */
     @SuppressWarnings("unchecked")
     public static SocialUserInfo of(String provider, Map<String, Object> attrs) {
         return switch (provider) {
@@ -33,10 +34,12 @@ public record SocialUserInfo(String provider, String providerUserId, String emai
         };
     }
 
+    /** 값을 문자열로 (없으면 null) */
     private static String str(Object o) {
         return o == null ? null : String.valueOf(o);
     }
 
+    /** 값을 true/false 로 (없으면 false) */
     private static boolean bool(Object o) {
         return bool(o, false);
     }

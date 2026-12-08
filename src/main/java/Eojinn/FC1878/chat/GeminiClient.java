@@ -30,6 +30,7 @@ public class GeminiClient {
     private final ChatProperties props;
     private final ObjectMapper objectMapper;
 
+    /** Gemini API 연결 준비 (응답이 늦으면 포기하도록 시간 제한) */
     public GeminiClient(ChatProperties props, ObjectMapper objectMapper) {
         this.props = props;
         this.objectMapper = objectMapper;
@@ -77,6 +78,7 @@ public class GeminiClient {
         throw last != null ? last : new GeminiException(0);
     }
 
+    /** 잠깐 기다리기 (다시 시도하기 전) */
     private static void sleep(long ms) {
         try {
             Thread.sleep(ms);
@@ -85,6 +87,7 @@ public class GeminiClient {
         }
     }
 
+    /** Gemini 모델 하나에 요청 보내기 (실패하면 상태 코드를 담은 GeminiException) */
     @SuppressWarnings("unchecked")
     private Map<String, Object> call(String model, Map<String, Object> body) {
         ResponseEntity<String> res;
@@ -130,11 +133,13 @@ public class GeminiClient {
     public static class GeminiException extends RuntimeException {
         private final int status;
 
+        /** Gemini 호출 실패 예외 */
         public GeminiException(int status) {
             super("Gemini 호출 실패 (HTTP " + status + ")");
             this.status = status;
         }
 
+        /** HTTP 상태 코드 (429: 요청 한도, 503: 붐빔 등) */
         public int status() {
             return status;
         }

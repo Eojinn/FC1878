@@ -11,9 +11,11 @@ import org.springframework.dao.DataIntegrityViolationException;
  */
 final class MemberConstraint {
 
+    /** 도구 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
     private MemberConstraint() {
     }
 
+    /** DB 중복 오류 메시지를 보고 어떤 값(이메일 / 닉네임)이 겹쳤는지 ErrorCode 로 바꿈 (동시에 가입할 때 대비) */
     static ErrorCode toErrorCode(DataIntegrityViolationException e) {
         String msg = String.valueOf(e.getMostSpecificCause().getMessage());
         if (msg.contains("'member.email'") || msg.contains("key 'email'")) return ErrorCode.DUPLICATE_EMAIL;

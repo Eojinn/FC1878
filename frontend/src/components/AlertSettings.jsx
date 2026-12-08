@@ -15,6 +15,7 @@ const PERMISSION_TEXT = {
   unsupported: '지원하지 않는 브라우저',
 };
 
+/** 마이페이지 경기 알림 설정 (전체 켜기 / 끄기, 받을 알림 종류, 알림 받는 경기 목록, 테스트 알림) */
 export default function AlertSettings() {
   const alerts = useAlerts();
   const { user } = useAuth();
@@ -24,6 +25,7 @@ export default function AlertSettings() {
   const followed = Object.entries(alerts.fixtures)
     .sort(([, a], [, b]) => (a.kickoffAt ?? '').localeCompare(b.kickoffAt ?? ''));
 
+  /** 알림 전체 켜기 / 끄기 (켤 때 브라우저 권한 요청) */
   const toggle = async () => {
     setMsg('');
     if (on) { updateAlerts({ enabled: false }); return; }
@@ -32,8 +34,10 @@ export default function AlertSettings() {
     if (p === 'denied') setMsg('브라우저에서 알림이 막혀 있어요. 주소창 왼쪽 아이콘 → 알림 → 허용으로 바꾼 뒤 다시 눌러 주세요.');
   };
 
+  /** 받을 알림 종류(킥오프 · 골 · 종료 등) 하나 켜기 / 끄기 */
   const setEvent = (key, value) => updateAlerts({ events: { ...alerts.events, [key]: value } });
 
+  /** 알림 받는 경기 목록에서 하나 빼기 */
   const unfollow = (id) => {
     const a = loadAlerts();
     const fixtures = { ...a.fixtures };
@@ -41,6 +45,7 @@ export default function AlertSettings() {
     saveAlerts({ ...a, fixtures });
   };
 
+  /** 테스트 알림 보내기 */
   const test = () => {
     const n = notify('⚽ 골! (테스트)', '토트넘 1 - 0 아스널 · 23\'', { tag: 'fc1878-test' });
     setMsg(n ? '테스트 알림을 보냈어요. 안 보이면 컴퓨터의 알림 설정(방해 금지 모드 등)을 확인해 주세요.' : '알림을 보내지 못했어요.');

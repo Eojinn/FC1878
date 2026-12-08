@@ -16,6 +16,7 @@ public class MyPredictionController {
 
     private final PredictionService predictionService;
 
+    /** 내 승부예측 목록 · 통계 (filter: all / pending / win / lose) */
     @GetMapping("/api/members/me/predictions")
     public MyPredictionsResponse mine(@AuthenticationPrincipal Long memberId,
                                       @RequestParam(defaultValue = "all") String filter,

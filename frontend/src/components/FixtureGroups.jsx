@@ -3,6 +3,7 @@ import { hhmm, roundLabel } from '../utils/format';
 import Emblem from './Emblem';
 import FormDots from './FormDots';
 
+/** 경기 상태별 시간 칸 · 태그 (진행 중: 분 + LIVE, 끝남: 시각 + 종료, 예정: 시각) */
 function statusOf(f) {
   if (f.status === 'LIVE') return { time: `${f.elapsed ?? ''}'`, tag: 'LIVE', cls: 'tag--live', live: true };
   if (f.status === 'FINISHED') return { time: hhmm(f.kickoffAt), tag: '종료', cls: 'tag--done' };
@@ -11,6 +12,7 @@ function statusOf(f) {
   return { time: hhmm(f.kickoffAt), tag: '예측하기', cls: 'tag--pick' };
 }
 
+/** 스코어 글자 ("2 : 1", 승부차기면 "(4-3)" 추가, 경기 전이면 "vs") */
 function score(f) {
   if (f.homeScore == null) return 'vs';
   const pen = f.homePenalty != null ? ` (${f.homePenalty}-${f.awayPenalty})` : '';

@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+/** 내 정보 조회와 닉네임 · 비밀번호 · 좋아하는 팀 변경, 회원 탈퇴 */
 @Service
 @RequiredArgsConstructor
 public class MemberService {
@@ -28,6 +29,7 @@ public class MemberService {
     private final RefreshTokenService refreshTokenService;
     private final SocialAccountRepository socialAccountRepository;
 
+    /** 회원 엔티티를 응답으로 바꿈 (연결된 소셜 로그인 이름도 함께) */
     private MemberResponse toResponse(Member member) {
         var providers = socialAccountRepository.findByMemberId(member.getId()).stream()
                 .map(SocialAccount::getProvider).distinct().sorted().toList();
@@ -41,11 +43,13 @@ public class MemberService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
     }
 
+    /** 내 정보 */
     @Transactional(readOnly = true)
     public MemberResponse me(Long memberId) {
         return toResponse(getMember(memberId));
     }
 
+    /** 닉네임 변경: 공백 정리 후 금지 닉네임 · 중복을 확인 */
     @Transactional
     public MemberResponse changeNickname(Long memberId, String nickname) {
         Member member = getMember(memberId);
@@ -79,6 +83,7 @@ public class MemberService {
         refreshTokenService.revokeAll(memberId, currentRefreshToken);
     }
 
+    /** 회원 탈퇴: 비밀번호 확인(소셜 전용 회원은 생략) 후 소셜 연결을 끊고 개인정보를 지움 */
     @Transactional
     public void withdraw(Long memberId, String password) {
         Member member = getMember(memberId);
@@ -95,12 +100,14 @@ public class MemberService {
         return nickname.startsWith("탈퇴한회원");
     }
 
+    /** 입력한 비밀번호가 맞는지 확인 (틀리면 오류) */
     private void checkPassword(Member member, String rawPassword) {
         if (rawPassword == null || !passwordEncoder.matches(rawPassword, member.getPassword())) {
             throw new BusinessException(ErrorCode.WRONG_PASSWORD);
         }
     }
 
+    /** 좋아하는 팀 설정 */
     @Transactional
     public MemberResponse changeFavoriteTeam(Long memberId, Long teamId) {
         Team team = teamRepository.findById(teamId).orElseThrow(() -> new BusinessException(ErrorCode.TEAM_NOT_FOUND));
@@ -109,6 +116,7 @@ public class MemberService {
         return toResponse(member);
     }
 
+    /** 좋아하는 팀 해제 */
     @Transactional
     public MemberResponse clearFavoriteTeam(Long memberId) {
         Member member = getMember(memberId);

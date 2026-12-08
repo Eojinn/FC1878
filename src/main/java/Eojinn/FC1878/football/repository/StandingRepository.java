@@ -8,8 +8,10 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/** 순위표 DB 조회 */
 public interface StandingRepository extends JpaRepository<Standing, Long> {
 
+    /** 리그 · 시즌 · 팀으로 순위표 한 줄 찾기 (동기화할 때) */
     Optional<Standing> findByLeagueIdAndSeasonAndTeamId(Long leagueId, Integer season, Long teamId);
 
     /** 한 팀의 리그 순위 (최근 시즌 먼저) */
@@ -20,6 +22,7 @@ public interface StandingRepository extends JpaRepository<Standing, Long> {
             """)
     List<Standing> findByTeam(@Param("teamId") Long teamId);
 
+    /** 한 리그 · 시즌의 순위표 전체 (순위 순, 팀 함께) */
     @Query("""
             select s from Standing s join fetch s.team
             where s.league.id = :leagueId and s.season = :season

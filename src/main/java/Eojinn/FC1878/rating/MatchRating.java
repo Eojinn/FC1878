@@ -48,6 +48,7 @@ public class MatchRating extends BaseTimeEntity {
     @OneToMany(mappedBy = "matchRating", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PlayerRating> ratings = new ArrayList<>();
 
+    /** 한 회원의 경기 평점 묶음 만들기 (재미도 · MOM · 선수 평점) */
     public static MatchRating of(Member member, Fixture fixture) {
         MatchRating r = new MatchRating();
         r.member = member;
@@ -55,10 +56,12 @@ public class MatchRating extends BaseTimeEntity {
         return r;
     }
 
+    /** 재미도(별 1~5) 바꾸기 (null 이면 지움) */
     public void changeFun(Integer fun) {
         this.fun = fun;
     }
 
+    /** MOM 투표 바꾸기 (null 이면 지움) */
     public void changeMom(Player player, Side side) {
         this.momPlayer = player;
         this.momPlayerName = player == null ? null : player.getName();

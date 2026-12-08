@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+/** 맨 아래 푸터 (사이트 이름, 서비스 소개 · 약관 · 개인정보처리방침 · 버그 제보 링크, 데이터 출처) */
 export default function Footer() {
   return (
     <footer className="footer">

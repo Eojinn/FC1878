@@ -6,6 +6,7 @@ import TacticView from './TacticView';
 
 /* 게시글에 붙은 전술판 (읽기 전용). 지워졌으면 안내 */
 
+/** 게시글 안에 넣는 전술판 미리보기 (공유 코드로 불러와 읽기 전용으로 보여 줌) */
 export default function TacticEmbed({ code }) {
   const { data, loading, error } = useAsync(() => api.sharedTactic(code), [code]);
   const board = useMemo(() => { try { return data ? JSON.parse(data.data) : null; } catch { return null; } }, [data]);

@@ -17,6 +17,7 @@ export function useAsync(fn, deps = []) {
 
   useEffect(() => load(), [load]);
 
+  /** 불러온 데이터를 직접 고치기 (실시간 반영 등) */
   const setData = (updater) =>
     setState((s) => ({ ...s, data: typeof updater === 'function' ? updater(s.data) : updater }));
 

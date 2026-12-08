@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 /* 게시글 상세 이미지: 한 장이면 크게, 여러 장이면 격자. 누르면 크게 보기 (←→ · Esc) */
 
+/** 게시글 이미지 격자. 누르면 크게 보기 (← → 로 넘기기, Esc 로 닫기) */
 export default function ImageGallery({ images }) {
   const [open, setOpen] = useState(null); // 크게 보는 이미지 번호
   const close = useCallback(() => setOpen(null), []);

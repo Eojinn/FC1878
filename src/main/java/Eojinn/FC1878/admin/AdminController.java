@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** 관리자 페이지 API (관리자만 사용 가능) */
 @Tag(name = "관리자", description = "관리자(ADMIN)만. 처음 관리자는 ADMIN_EMAILS 환경변수로 지정")
 @RestController
 @RequestMapping("/api/admin")

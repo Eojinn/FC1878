@@ -33,6 +33,7 @@ public class SearchService {
     private final OverseasPlayerRepository overseasRepository;
     private final TransferRepository transferRepository;
 
+    /** 팀 · 선수 · 해외파 · 이적 선수를 한글 · 영문 · 별명으로 찾아 팀 / 선수 결과로 나눠 돌려줌 */
     public SearchResponse search(String keyword, int limit) {
         String q = keyword == null ? "" : keyword.trim();
         if (q.isEmpty()) return new SearchResponse(q, List.of(), List.of());
@@ -88,6 +89,7 @@ public class SearchService {
         return new SearchResponse(q, teams, playerList.subList(0, Math.min(size, playerList.size())));
     }
 
+    /** 팀 검색 결과 한 줄 (보조 이름 포함) */
     private static TeamResult team(Team t) {
         // 한글 표시 이름이 있으면 영문을, 없으면 검색용 한글 이름을 함께 보여줌 (예: Man United · 맨체스터 유나이티드)
         String sub = t.getKoreanName() != null && !t.getKoreanName().isBlank() ? t.getName()
@@ -102,6 +104,7 @@ public class SearchService {
     }
 
 
+    /** 검색 응답 (검색어, 팀 결과, 선수 결과) */
     public record SearchResponse(String query, List<TeamResult> teams, List<PlayerResult> players) {
     }
 

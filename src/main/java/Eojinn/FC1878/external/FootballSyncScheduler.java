@@ -73,6 +73,7 @@ public class FootballSyncScheduler {
         }
     }
 
+    /** 끝났는데 아직 정산 안 한 경기의 승부예측 포인트를 킥오프 순서대로 정산 */
     private void settleFinished() {
         // 킥오프 순서대로 정산해야 연속 적중이 경기 순서대로 계산됨
         for (Fixture f : fixtureRepository.findByStatusAndSettledFalse(FixtureStatus.FINISHED).stream()

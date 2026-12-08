@@ -48,6 +48,7 @@ public class ProfileService {
 
     /* ===== 팀 ===== */
 
+    /** 팀 페이지: 구단 정보(football-data.org, 캐시), 순위, 최근 · 다음 경기, 선수단, 팀 내 득점 · 도움 순위 */
     public TeamProfileResponse team(Long teamId) {
         Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_INPUT, "팀을 찾을 수 없어요."));
@@ -85,6 +86,7 @@ public class ProfileService {
                 TeamKoreanNames.primaryKorean(team.getSearchNames()));
     }
 
+    /** 선수단: DB 선수 기록과 football-data.org 스쿼드를 합쳐 포지션 → 등번호 → 이름 순으로 정렬 */
     private List<SquadMember> squad(Long teamId, TeamDetail detail, Integer season) {
         List<Player> players = playerRepository.findByTeamId(teamId);
         Comparator<SquadMember> order = Comparator.comparing((SquadMember m) -> PlayerRole.order(m.role()))
@@ -114,6 +116,7 @@ public class ProfileService {
 
     /* ===== 선수 ===== */
 
+    /** 선수 페이지: 기본 정보, 대회별 기록, 최근 이적 */
     public PlayerProfileResponse player(Long playerId) {
         Player p = playerRepository.findById(playerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_INPUT, "선수를 찾을 수 없어요."));
@@ -130,6 +133,7 @@ public class ProfileService {
                 p.photoUrl(PlayerPhoto.LARGE), PlayerPhoto.page(p.getPhoto()), p.photoFocus());
     }
 
+    /** 이적 엔티티를 응답으로 (이적료는 "€25M" 형식으로) */
     private static RecentTransfer transfer(Transfer t) {
         String fee = t.getFeeMillionEur() == null ? null
                 : "€" + t.getFeeMillionEur().stripTrailingZeros().toPlainString() + "M";
@@ -138,10 +142,12 @@ public class ProfileService {
 
     /* ===== 공통 ===== */
 
+    /** 생년월일로 만 나이 계산 */
     private static Integer age(LocalDate birth) {
         return birth == null ? null : Period.between(birth, LocalDate.now(TimeUtil.KST)).getYears();
     }
 
+    /** 여러 대회 기록의 합 (값이 하나도 없으면 null) */
     private static Integer sum(List<PlayerStat> list, java.util.function.Function<PlayerStat, Integer> f) {
         List<Integer> values = list.stream().map(f).filter(Objects::nonNull).toList();
         return values.isEmpty() ? null : values.stream().mapToInt(Integer::intValue).sum();
