@@ -13,7 +13,7 @@ export default function PostRow({ p, rank }) {
       )}
       <span className="post-row__title">
         {rank != null && <span className={'post-rank' + (rank <= 3 ? ' is-top' : '')}>{rank}</span>}
-        <span className="cat">{CATEGORY_LABEL[p.category] || p.category}</span>
+        <span className={`cat cat--${p.category}`}>{CATEGORY_LABEL[p.category] || p.category}</span>
         {p.hot && <span className="hot-badge" title="좋아요가 많은 글">인기</span>}
         {p.hasTactic && <span className="tactic-badge" title="전술판이 붙은 글">전술판</span>}
         <span className="ellipsis">{p.title}</span>

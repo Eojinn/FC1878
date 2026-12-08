@@ -31,7 +31,7 @@ export default function FixtureGroups({ groups }) {
       {g.fixtures.map((f) => {
         const st = statusOf(f);
         return (
-          <Link to={`/fixtures/${f.id}`} className="fixture-row" key={f.id}>
+          <Link to={`/fixtures/${f.id}`} className={'fixture-row' + (st.live ? ' is-live-row' : '')} key={f.id}>
             <span className={'fixture-row__time' + (st.live ? ' is-live' : '')}>{st.time}</span>
             <span className="fixture-row__team is-home">
               <span className="fixture-row__name">

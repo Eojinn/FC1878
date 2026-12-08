@@ -94,7 +94,7 @@ export default function PostDetailPage() {
                 신고가 쌓이거나 관리자가 가려서 이 글은 <strong>다른 사람에게 보이지 않아요</strong>. 글쓴이와 관리자만 볼 수 있어요.
               </p>
             )}
-            <span className="cat">{CATEGORY_LABEL[post.category]}</span>
+            <span className={`cat cat--${post.category}`}>{CATEGORY_LABEL[post.category]}</span>
             <h1 className="h1">{post.title}</h1>
             <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
             {post.tags?.length > 0 && (

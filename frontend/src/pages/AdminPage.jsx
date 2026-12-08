@@ -114,7 +114,7 @@ function Dashboard({ stats, go }) {
           <ul className="admin-preview">
             {preview.data?.content.map((r) => (
               <li key={r.postId}>
-                <span className="cat">{CATEGORY_LABEL[r.category]}</span>
+                <span className={`cat cat--${r.category}`}>{CATEGORY_LABEL[r.category]}</span>
                 <Link to={`/community/${r.postId}`} className="admin-preview__title">{r.title}</Link>
                 {r.blinded && <span className="admin-badge admin-badge--warn">가려짐</span>}
                 <span className="admin-badge admin-badge--alert">신고 {r.pendingReports}</span>
@@ -223,7 +223,7 @@ function ReportCard({ r, onDone }) {
   return (
     <li className={'card admin-report' + (r.handled ? ' is-handled' : '') + (r.deleted ? ' is-deleted' : '')}>
       <div className="admin-report__head">
-        <span className="cat">{CATEGORY_LABEL[r.category]}</span>
+        <span className={`cat cat--${r.category}`}>{CATEGORY_LABEL[r.category]}</span>
         {r.deleted
           ? <span className="admin-report__title is-deleted">{r.title}</span>
           : <Link to={`/community/${r.postId}`} className="admin-report__title">{r.title}</Link>}

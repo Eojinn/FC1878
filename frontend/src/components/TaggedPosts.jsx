@@ -16,7 +16,7 @@ export default function TaggedPosts({ type, id, name }) {
   return (
     <section className="card side-card side-card--flush tagged-posts" aria-label={`${name} 커뮤니티 이야기`}>
       <div className="side-card__head">
-        <h2 className="h3">커뮤니티 이야기</h2>
+        <h2 className="h3 titled titled--green">커뮤니티 이야기</h2>
         <div className="row-gap">
           {data?.totalElements > 5 && <Link to={`/community?${query}`} className="more">더 보기</Link>}
           <Link to={`/community/write?${writeQuery}`} className="more">이 {type === 'TEAM' ? '팀' : '선수'} 이야기 쓰기</Link>

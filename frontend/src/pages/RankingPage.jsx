@@ -67,7 +67,7 @@ export default function RankingPage() {
           <ol className="rank-list rank-list--full">
             {data?.map((u) => (
               <li key={u.memberId} className={user?.id === u.memberId ? 'is-me' : ''}>
-                <span className={'rank-badge' + (u.rank <= 3 ? ' is-top' : '')}>{u.rank}</span>
+                <span className={'rank-badge' + (u.rank <= 3 ? ` is-top is-r${u.rank}` : '')}>{u.rank}</span>
                 <span className="grow">{u.nickname}</span>
                 <strong className="num">{num(u.point)}P</strong>
               </li>

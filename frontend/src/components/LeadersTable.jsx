@@ -168,7 +168,7 @@ export function ScorersMini({ league }) {
   return (
     <section className="card side-card" aria-label="득점 순위">
       <div className="side-card__head">
-        <h2 className="h3">{league ? `${league.name} 득점` : '득점 순위'}</h2>
+        <h2 className="h3 titled titled--orange">{league ? `${league.name} 득점` : '득점 순위'}</h2>
         {league && <Link to={`/standings?league=${league.id}&type=goals`} className="more">전체</Link>}
       </div>
       <StateBox loading={loading} error={error} empty={!rows.length} emptyText="득점 기록이 아직 없어요.">

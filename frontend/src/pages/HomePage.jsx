@@ -15,7 +15,7 @@ import { EPL_IDS } from '../utils/format';
 function PopularLeagues({ leagues }) {
   return (
     <section className="card side-card" aria-labelledby="lg-title">
-      <h2 id="lg-title" className="h3">인기 리그</h2>
+      <h2 id="lg-title" className="h3 titled titled--purple">인기 리그</h2>
       <div className="league-tiles">
         {leagues.slice(0, 6).map((l) => (
           <Link key={l.id} to={`/standings?league=${l.id}`} className="league-tile">
@@ -79,7 +79,7 @@ export default function HomePage() {
       <div className="row row--top">
         <section className="col-main stack" aria-labelledby="fx-title">
           <div className="section-head">
-            <h2 id="fx-title" className="h2">경기 일정</h2>
+            <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
             <Link to="/fixtures" className="more">전체 일정 보기</Link>
           </div>
           <FixtureBoard leagues={leagues} />
