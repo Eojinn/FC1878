@@ -170,6 +170,279 @@ FC1878
 
 <br/>
 
+## 🗄️ DB 구조
+
+MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V26`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
+그림은 GitHub 에서 자동으로 그려집니다(Mermaid). `PK` 기본 키 · `FK` 외래 키 · `UK` 중복 금지.
+
+### 경기 데이터 (football-data.org · Wikidata 에서 받아 저장)
+
+```mermaid
+erDiagram
+    league ||--o{ fixture : "리그 경기"
+    league ||--o{ standing : "순위표"
+    league ||--o{ player_stat : "대회 기록"
+    team ||--o{ fixture : "홈 / 원정"
+    team ||--o{ standing : "순위 한 줄"
+    team |o--o{ player : "소속 선수"
+    player ||--o{ player_stat : "시즌 기록"
+
+    league {
+        bigint id PK
+        int external_id UK "football-data 대회 id"
+        varchar name
+        varchar korean_name
+        varchar country
+        varchar logo_url
+    }
+    team {
+        bigint id PK
+        int external_id UK "football-data 팀 id"
+        varchar name
+        varchar korean_name
+        varchar search_names "한글 이름 · 별명 (검색용)"
+        varchar recent_form "모든 대회 최근 5경기 WDLWW"
+        varchar logo_url
+    }
+    fixture {
+        bigint id PK
+        int external_id UK
+        bigint league_id FK
+        bigint home_team_id FK
+        bigint away_team_id FK
+        int season "시즌 시작 연도"
+        varchar round
+        datetime kickoff_at "한국 시간"
+        varchar status "SCHEDULED LIVE FINISHED POSTPONED CANCELLED"
+        int elapsed "진행 시간(분)"
+        int home_score
+        int away_score
+        int home_penalty
+        int away_penalty
+        bit settled "승부예측 정산 끝"
+        datetime finished_at "처음 끝난 시각"
+    }
+    standing {
+        bigint id PK
+        bigint league_id FK "UK league + season + team"
+        bigint team_id FK
+        int season
+        int team_rank
+        int played
+        int win
+        int draw
+        int lose
+        int goals_for
+        int goals_against
+        int points
+        varchar form "리그 최근 5경기"
+        datetime played_changed_at "경기 수가 바뀐 시각"
+    }
+    player {
+        bigint id PK
+        int external_id UK
+        bigint team_id FK "이적하면 바뀜, 팀이 없어지면 NULL"
+        varchar name
+        varchar korean_name "Wikidata"
+        varchar position "Centre-Back 등"
+        varchar role "GK DF MF FW"
+        int shirt_number "실제 등번호 (Wikidata)"
+        varchar nationality
+        date date_of_birth
+        varchar photo "위키미디어 사진 파일 이름"
+        double photo_face_x "얼굴 위치 (비율)"
+        double photo_face_y
+        double photo_face_w
+        double photo_ratio "사진 세로 / 가로"
+        datetime synced_at "스쿼드 동기화 시각"
+    }
+    player_stat {
+        bigint id PK
+        bigint player_id FK "UK player + league + season"
+        bigint league_id FK
+        bigint team_id FK
+        int season
+        int played_matches
+        int goals
+        int assists
+        int penalties
+    }
+```
+
+### 회원 · 승부예측 · 팬 평점 · 전술판
+
+```mermaid
+erDiagram
+    member ||--o{ social_account : "소셜 로그인 연결"
+    member }o--o| team : "좋아하는 팀"
+    member ||--o{ prediction : "승부예측"
+    fixture ||--o{ prediction : ""
+    member ||--o{ match_rating : "경기 평점"
+    fixture ||--o{ match_rating : ""
+    match_rating ||--o{ player_rating : "선수별 점수"
+    player |o--o{ player_rating : ""
+    player |o--o{ match_rating : "MOM"
+    fixture ||--o| match_review : "AI 리뷰"
+    member ||--o{ tactic_board : "저장한 전술판"
+
+    member {
+        bigint id PK
+        varchar email UK "소문자로 저장"
+        varchar password "BCrypt"
+        varchar nickname UK
+        varchar role "USER ADMIN WITHDRAWN"
+        int point
+        int current_streak "연속 적중"
+        int best_streak
+        bigint favorite_team_id FK
+        bit password_login "이메일 로그인 가능"
+    }
+    social_account {
+        bigint id PK
+        bigint member_id FK
+        varchar provider "google kakao apple, UK provider + provider_user_id"
+        varchar provider_user_id
+        varchar email
+    }
+    prediction {
+        bigint id PK
+        bigint member_id FK "UK member + fixture"
+        bigint fixture_id FK
+        varchar pick "HOME DRAW AWAY"
+        int home_score_pick
+        int away_score_pick
+        varchar result "PENDING WIN LOSE"
+        int earned_point
+        bit exact_hit "스코어 적중"
+        bit upset_hit "소수 의견 적중"
+        int streak_bonus
+        datetime settled_at
+    }
+    match_rating {
+        bigint id PK
+        bigint member_id FK "UK member + fixture"
+        bigint fixture_id FK
+        int fun "재미도 1-5"
+        bigint mom_player_id FK
+        varchar mom_player_name
+        varchar mom_side "HOME AWAY"
+    }
+    player_rating {
+        bigint id PK
+        bigint match_rating_id FK
+        bigint fixture_id FK
+        bigint player_id FK
+        varchar player_name "그때 이름 (선수가 지워져도 남김)"
+        varchar player_role
+        varchar side "HOME AWAY"
+        int score "1-10"
+    }
+    match_review {
+        bigint id PK
+        bigint fixture_id FK "UK"
+        varchar title
+        text body
+        varchar model "쓴 Gemini 모델"
+        int rating_count "쓸 때 평점 참여자 수"
+    }
+    tactic_board {
+        bigint id PK
+        bigint member_id FK
+        varchar title
+        mediumtext data "판 전체 JSON"
+        varchar share_code UK "공유 링크 코드"
+    }
+```
+
+### 커뮤니티
+
+```mermaid
+erDiagram
+    member ||--o{ post : "글쓴이"
+    post ||--o{ comment : "댓글"
+    member ||--o{ comment : ""
+    post ||--o{ post_like : "좋아요"
+    member ||--o{ post_like : ""
+    post ||--o{ post_report : "신고"
+    member ||--o{ post_report : ""
+    post ||--o{ post_image : "첨부 이미지"
+    post ||--o{ post_tag : "팀 · 선수 태그"
+
+    post {
+        bigint id PK
+        bigint member_id FK
+        varchar category "FREE MATCH TRANSFER OVERSEAS TACTICS"
+        varchar title
+        text content
+        int view_count
+        int like_count
+        int comment_count
+        int report_count
+        int report_reviewed_count "관리자가 확인한 신고 수"
+        bit blinded "신고로 가려짐"
+        bit deleted "삭제 표시 (실제로 안 지움)"
+        varchar tactic_code "붙인 전술판 share_code"
+    }
+    comment {
+        bigint id PK
+        bigint post_id FK
+        bigint member_id FK
+        varchar content
+    }
+    post_like {
+        bigint id PK
+        bigint post_id FK "UK post + member"
+        bigint member_id FK
+    }
+    post_report {
+        bigint id PK
+        bigint post_id FK "UK post + member"
+        bigint member_id FK
+        varchar reason "SPAM ABUSE ADULT ILLEGAL PRIVACY ETC"
+        varchar detail
+    }
+    post_image {
+        bigint id PK
+        bigint post_id FK "글이 지워지면 같이 지움"
+        varchar url "/uploads/posts/..."
+        int sort_order "0 이 대표 이미지"
+    }
+    post_tag {
+        bigint id PK
+        bigint post_id FK "UK post + type + ref_id"
+        varchar type "TEAM PLAYER"
+        bigint ref_id "team.id 또는 player.id"
+        varchar name "태그할 때 이름"
+        int sort_order
+    }
+```
+
+### 직접 관리하는 테이블 (다른 테이블과 연결 없음)
+
+| 테이블 | 내용 | 처음 데이터 |
+|---|---|---|
+| `overseas_player` | 해외파 한국 선수: 이름(한글 · 영문 · 다른 표기), 포지션, 소속팀 · 원소속팀(임대), 리그, 나라, 도시와 지도 좌표, 보여 줄 순서 | `V5` · `V9` |
+| `transfer` | 확정 이적: 선수(한글 · 영문 · 국적 · 한국 선수 여부), 이전 → 새 구단 · 리그, 종류(완전 이적 · 임대 · 자유 · 임대 복귀), 이적료(백만 유로) · 옵션, 발표일, 계약 기간 | `V6` |
+| `flyway_schema_history` | Flyway 가 어떤 마이그레이션을 적용했는지 기록 (직접 고치지 않기) | 자동 |
+
+### 연결 규칙 · 메모
+
+- **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
+- **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
+- **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V27__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+
+### Redis (DB 밖에 따로 저장하는 값)
+
+| 키 | 내용 | 유효 기간 |
+|---|---|---|
+| `auth:refresh:{토큰 해시}` · `auth:refresh:member:{회원 id}` | 리프레시 토큰 (원문 대신 해시) · 회원별 토큰 목록 | 로그인 유지 기간 |
+| `auth:login-fail:email:{이메일}` · `auth:login-fail:ip:{IP}` | 로그인 실패 횟수 | 잠금 시간 |
+| `oauth2:auth-request:{state}` | 소셜 로그인 중인 요청 | 몇 분 |
+| `ranking:points` · `ranking:week:{월요일}` · `ranking:month:{YYYY-MM}` | 포인트 랭킹 (정렬 집합) | 누적 / 100일 |
+
+<br/>
+
 ## 🚀 실행 방법
 
 ### 사전 준비
