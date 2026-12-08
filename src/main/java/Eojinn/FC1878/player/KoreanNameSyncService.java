@@ -24,7 +24,10 @@ import java.util.stream.Collectors;
 public class KoreanNameSyncService {
 
     private static final int PER_RUN = 300;
-    private static final int BATCH = 40;
+    /** Wikidata 에 한 번에 묻는 선수 수 (작을수록 질의가 가벼워 시간 초과 · 한도 초과가 줄어듦) */
+    private static final int BATCH = 20;
+    /** 질의 사이 쉬는 시간 */
+    private static final long BATCH_GAP_MS = 1_500;
 
     private final PlayerRepository playerRepository;
     private final WikidataClient wikidata;
@@ -38,6 +41,7 @@ public class KoreanNameSyncService {
         if (targets.isEmpty()) return;
         int found = 0;
         for (int i = 0; i < targets.size(); i += BATCH) {
+            if (i > 0 && !rest()) return;
             List<Player> batch = targets.subList(i, Math.min(i + BATCH, targets.size()));
             Map<String, List<Map<String, String>>> byName = lookup(batch);
             if (byName == null) return; // Wikidata 연결 실패 → 다음 차례에
@@ -89,5 +93,19 @@ public class KoreanNameSyncService {
         return candidates.stream()
                 .filter(r -> r.get("dob") != null && r.get("dob").startsWith(p.getDateOfBirth().toString()))
                 .map(r -> r.get("ko")).findFirst().orElse(null);
+    }
+
+    /**
+     * 질의 사이 잠깐 쉬기: Wikidata 는 IP 마다 1분에 쓸 수 있는 질의 시간이 정해져 있어서,
+     * 몰아서 보내면 그 사이 선수 페이지의 커리어 조회가 느려짐. @return 서버가 꺼지는 중이면 false
+     */
+    private static boolean rest() {
+        try {
+            Thread.sleep(BATCH_GAP_MS);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 }

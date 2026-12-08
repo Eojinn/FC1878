@@ -11,12 +11,16 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 
 /**
  * 선수 커리어 (Wikidata).
  * 1) 이름으로 후보 검색 → 2) 축구 선수 + (생년월일 / 한국 국적)으로 한 명 고르기 → 3) 프로필·소속팀 이력 조회
- * 같은 선수는 하루 동안 메모리에 저장해 두고 씀 (못 찾은 경우는 1시간).
+ * 같은 선수는 하루 동안 메모리에 저장해 두고 씀 (못 찾은 경우는 1시간, Wikidata 가 응답하지 않은 경우는 저장 안 함).
  */
 @Service
 @RequiredArgsConstructor
@@ -43,23 +47,41 @@ public class CareerService {
         if (hit != null && hit.expiresAt().isAfter(Instant.now())) return hit.response();
 
         CareerResponse res = fetch(name.trim(), lang, birthDate, preferKorea);
-        if (res == null) return CareerResponse.notFound(); // Wikidata 연결 실패: 저장하지 않고 다음에 다시 시도
+        // Wikidata 가 느리거나 연결 실패: "찾지 못함"과 구분해서 알려 주고, 저장하지 않아 다음에 다시 시도
+        if (res == null) return CareerResponse.wikidataDown();
         if (cache.size() > MAX_CACHE) cache.clear();
         cache.put(key, new Cached(res, Instant.now().plus(res.found() ? TTL : MISS_TTL)));
         return res;
     }
 
-    /** Wikidata 에서 커리어 가져오기: 이름 검색 → 후보 중 축구 선수 고르기 → 프로필 · 소속팀 이력 · 국가대표 기록 조회 */
+    /**
+     * Wikidata 에서 커리어 가져오기: 이름 검색 → 후보 중 축구 선수 고르기 → 프로필 · 국적 · 소속팀 이력 조회.
+     * @return 커리어 (찾지 못했으면 notFound), Wikidata 연결 실패 · 시간 초과면 null
+     */
     private CareerResponse fetch(String name, String lang, LocalDate birthDate, boolean preferKorea) {
         List<String> candidates = wikidata.search(name, lang);
+        if (candidates == null) return null;
         if (candidates.isEmpty()) return CareerResponse.notFound();
 
         String qid = pick(candidates, birthDate, preferKorea);
+        if (UNAVAILABLE.equals(qid)) return null;
         if (qid == null) return CareerResponse.notFound();
 
-        List<Map<String, String>> profile = wikidata.query(profileQuery(qid));
-        List<Map<String, String>> nation = wikidata.query(nationalityQuery(qid));
-        List<Map<String, String>> career = wikidata.query(careerQuery(qid));
+        // 세 질의를 동시에 보냄 (차례로 보내면 Wikidata 가 붐빌 때 대기 시간이 세 배)
+        List<Map<String, String>> profile, nation, career;
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            Future<List<Map<String, String>>> p = pool.submit(() -> wikidata.query(profileQuery(qid)));
+            Future<List<Map<String, String>>> n = pool.submit(() -> wikidata.query(nationalityQuery(qid)));
+            Future<List<Map<String, String>>> c = pool.submit(() -> wikidata.query(careerQuery(qid)));
+            profile = p.get();
+            nation = n.get();
+            career = c.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (ExecutionException e) {
+            return null;
+        }
         if (profile == null || career == null) return null;
 
         String en = first(profile, "label");
@@ -97,10 +119,13 @@ public class CareerService {
         Integer apps = sum(clubs, CareerEntry::apps);
         Integer goals = sum(clubs, CareerEntry::goals);
         return new CareerResponse(true, qid, "https://www.wikidata.org/wiki/" + qid, en, ko, dob, height, positions,
-                nationality, clubs, national, apps, goals);
+                nationality, clubs, national, apps, goals, false);
     }
 
-    /** 후보 중 축구 선수만. 생년월일이 맞는 사람 > 한국 국적(원할 때) > 검색 순서 */
+    /** pick 이 Wikidata 연결 실패로 고르지 못했을 때의 표시 (null 은 "맞는 사람 없음") */
+    static final String UNAVAILABLE = "UNAVAILABLE";
+
+    /** 후보 중 축구 선수만. 생년월일이 맞는 사람 > 한국 국적(원할 때) > 검색 순서. 연결 실패면 UNAVAILABLE */
     private String pick(List<String> candidates, LocalDate birthDate, boolean preferKorea) {
         String values = candidates.stream().filter(q -> q.matches("Q\\d+")).map(q -> "wd:" + q)
                 .collect(Collectors.joining(" "));
@@ -113,7 +138,8 @@ public class CareerService {
                   BIND(EXISTS { ?p wdt:P27 wd:Q884 } AS ?kr)
                 }
                 """.formatted(values));
-        if (rows == null || rows.isEmpty()) return null;
+        if (rows == null) return UNAVAILABLE;
+        if (rows.isEmpty()) return null;
         Map<String, Map<String, String>> byId = new LinkedHashMap<>();
         for (Map<String, String> r : rows) byId.putIfAbsent(qidOf(r.get("p")), r);
 

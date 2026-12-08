@@ -41,8 +41,11 @@ function CareerTable({ title, entries, appsLabel = '경기' }) {
   );
 }
 
-/** data: /api/players/{id}/career 또는 /api/career 응답 */
-export default function CareerSection({ data, loading, error }) {
+/**
+ * data: /api/players/{id}/career 또는 /api/career 응답
+ * onRetry: Wikidata 가 느려서 못 불러왔을 때 "다시 시도" 버튼으로 부를 함수
+ */
+export default function CareerSection({ data, loading, error, onRetry }) {
   return (
     <section className="card player-stats career" aria-label="커리어">
       <div className="career__head">
@@ -52,9 +55,15 @@ export default function CareerSection({ data, loading, error }) {
         )}
       </div>
 
-      {loading && <p className="muted small">커리어를 불러오는 중… (처음 볼 때는 몇 초 걸릴 수 있어요)</p>}
+      {loading && <p className="muted small">커리어를 불러오는 중… (처음 볼 때는 몇 초, Wikidata 가 붐비면 30초까지 걸릴 수 있어요)</p>}
       {!loading && error && <p className="muted small">커리어를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
-      {!loading && !error && data && !data.found && (
+      {!loading && !error && data?.unavailable && (
+        <div className="career__retry">
+          <p className="muted small">지금 Wikidata(커리어 데이터를 가져오는 곳)가 느려서 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+          {onRetry && <button type="button" className="btn btn--ghost btn--sm" onClick={onRetry}>다시 시도</button>}
+        </div>
+      )}
+      {!loading && !error && data && !data.found && !data.unavailable && (
         <p className="muted small">공개 데이터(Wikidata)에서 이 선수의 커리어를 찾지 못했어요. 유명하지 않은 선수이거나 이름 표기가 다를 수 있어요.</p>
       )}
 

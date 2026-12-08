@@ -19,7 +19,7 @@ export default function CareerPage() {
   const name = params.get('name') || '';
   const lang = params.get('lang') || 'en';
   const korea = params.get('korea') === 'true';
-  const { data, loading, error } = useAsync(
+  const { data, loading, error, reload } = useAsync(
     () => (name ? api.career({ name, lang, korea: korea || undefined }) : Promise.resolve(null)), [name, lang, korea]);
 
   const current = data?.clubs?.filter((c) => c.current).at(-1);
@@ -48,7 +48,7 @@ export default function CareerPage() {
             <Link to={`/news?q=${encodeURIComponent(displayName)}`} className="btn btn--ghost btn--sm">관련 뉴스</Link>
           </div>
         </section>
-        <CareerSection data={data} loading={loading} error={error} />
+        <CareerSection data={data} loading={loading} error={error} onRetry={reload} />
       </StateBox>
     </div>
   );

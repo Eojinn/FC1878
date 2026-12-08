@@ -68,32 +68,25 @@ export default function HomePage() {
       </aside>
       <div className="stack-lg home-layout__main">
       {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
-      <div className="row">
-        <div className="col-main">
+      {/* 가운데: 승부예측 → 경기 일정 / 오른쪽: 순위 · 득점 · 랭킹 · 인기글을 맨 위부터 */}
+      <div className="row row--top">
+        <div className="col-main stack-lg">
           {featured ? <PredictionCard fixture={featured} /> : (
             <section className="card pick-card pick-card--large">
               <h2 className="h2">오늘의 승부예측</h2>
               <p className="muted">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
             </section>
           )}
+          <section className="stack" aria-labelledby="fx-title">
+            <div className="section-head">
+              <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
+              <Link to="/fixtures" className="more">전체 일정 보기</Link>
+            </div>
+            <FixtureBoard leagues={leagues} />
+          </section>
         </div>
-        {/* 내 팀이 있으면 팔로우 안내가 없어서 승부예측 카드가 넓게 보임 */}
-        {!user?.favoriteTeamId && (
-          <div className="col-side stack-lg">
-            <FollowBanner />
-          </div>
-        )}
-      </div>
-
-      <div className="row row--top">
-        <section className="col-main stack" aria-labelledby="fx-title">
-          <div className="section-head">
-            <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
-            <Link to="/fixtures" className="more">전체 일정 보기</Link>
-          </div>
-          <FixtureBoard leagues={leagues} />
-        </section>
         <aside className="col-side stack-lg">
+          <FollowBanner />
           <StandingsMini league={epl} />
           <ScorersMini league={epl} />
           <RankingMini />

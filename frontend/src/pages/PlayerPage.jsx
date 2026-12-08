@@ -99,7 +99,7 @@ export default function PlayerPage() {
               )}
             </section>
 
-            <CareerSection data={career.data} loading={career.loading} error={career.error} />
+            <CareerSection data={career.data} loading={career.loading} error={career.error} onRetry={career.reload} />
 
             <TaggedPosts type="PLAYER" id={p.id} name={p.koreanName || p.name} />
 

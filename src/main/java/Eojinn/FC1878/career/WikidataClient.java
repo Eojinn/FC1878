@@ -25,18 +25,31 @@ public class WikidataClient {
     private final RestClient api;
     private final RestClient sparql;
 
+    /** 검색 API 응답 대기 시간 (가벼워서 보통 1초 안쪽) */
+    static final Duration SEARCH_TIMEOUT = Duration.ofSeconds(10);
+    /**
+     * SPARQL 응답 대기 시간. 질의 서버는 전 세계가 함께 써서 붐비면 10초를 넘기기도 함.
+     * 서버 쪽 최대 처리 시간(60초)보다는 짧게 둬서 화면이 너무 오래 기다리지 않게
+     */
+    static final Duration SPARQL_TIMEOUT = Duration.ofSeconds(30);
+
     /** Wikidata 검색 API 와 SPARQL 질의 서버 연결 준비 (응답이 늦으면 포기하도록 시간 제한) */
     public WikidataClient() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(10));
-        this.api = RestClient.builder().requestFactory(factory)
+        this.api = RestClient.builder().requestFactory(factory(SEARCH_TIMEOUT))
                 .baseUrl("https://www.wikidata.org").defaultHeader("User-Agent", USER_AGENT).build();
-        this.sparql = RestClient.builder().requestFactory(factory)
+        this.sparql = RestClient.builder().requestFactory(factory(SPARQL_TIMEOUT))
                 .baseUrl("https://query.wikidata.org").defaultHeader("User-Agent", USER_AGENT).build();
     }
 
-    /** 이름으로 항목 검색 → Q 번호 목록 (검색 순서 유지). 실패하면 빈 목록 */
+    /** 연결 5초, 응답은 readTimeout 까지 기다리는 연결 설정 */
+    private static SimpleClientHttpRequestFactory factory(Duration readTimeout) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(readTimeout);
+        return factory;
+    }
+
+    /** 이름으로 항목 검색 → Q 번호 목록 (검색 순서 유지). 결과가 없으면 빈 목록, 연결 실패 · 시간 초과면 null */
     public List<String> search(String name, String language) {
         try {
             SearchResponse res = api.get()
@@ -55,7 +68,7 @@ public class WikidataClient {
             return res.search().stream().map(SearchItem::id).filter(Objects::nonNull).toList();
         } catch (RestClientException e) {
             log.warn("Wikidata 검색 실패 name={}: {}", name, e.getMessage());
-            return List.of();
+            return null; // 실패(null)와 결과 없음(빈 목록)을 구분해야 "찾지 못함"으로 잘못 저장하지 않음
         }
     }
 

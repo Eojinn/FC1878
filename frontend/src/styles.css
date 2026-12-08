@@ -1478,3 +1478,6 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .league-menu__item { flex-shrink: 0; border: 1px solid var(--line); padding: 6px 12px 6px 8px; }
   .league-menu__more { display: none; }
 }
+
+/* 커리어: Wikidata 가 느릴 때 안내 + 다시 시도 */
+.career__retry { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

@@ -12,16 +12,23 @@ public final class CareerDtos {
     /**
      * 선수 프로필 + 커리어 (출처: Wikidata).
      * found=false 면 Wikidata 에서 선수를 찾지 못한 것 (나머지 값은 비어 있음)
+     * unavailable=true 면 Wikidata 가 느리거나 연결이 안 돼서 이번에는 확인하지 못한 것 (잠시 뒤 다시 시도하면 될 수 있음)
      */
     public record CareerResponse(boolean found, String wikidataId, String sourceUrl, String name, String koreanName,
                                  String birthDate, Integer heightCm, List<String> positions, String nationality,
                                  List<CareerEntry> clubs, List<CareerEntry> nationalTeams,
-                                 Integer clubApps, Integer clubGoals) {
+                                 Integer clubApps, Integer clubGoals, boolean unavailable) {
 
         /** Wikidata 에서 선수를 못 찾았을 때의 응답 */
         public static CareerResponse notFound() {
             return new CareerResponse(false, null, null, null, null, null, null, List.of(), null,
-                    List.of(), List.of(), null, null);
+                    List.of(), List.of(), null, null, false);
+        }
+
+        /** Wikidata 가 응답하지 않아 확인하지 못했을 때의 응답 (저장하지 않음) */
+        public static CareerResponse wikidataDown() {
+            return new CareerResponse(false, null, null, null, null, null, null, List.of(), null,
+                    List.of(), List.of(), null, null, true);
         }
     }
 
