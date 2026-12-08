@@ -134,9 +134,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .side-card--flush .side-card__head { padding: 20px 22px 10px; }
 .side-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .side-card .more { font-size: 13px; }
-.league-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.league-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500; text-align: center; }
-.league-tile:hover { border-color: var(--accent-ink); opacity: 1; }
 .follow-banner { background: linear-gradient(135deg, #4A121C 0%, #2A0E14 100%); border: 1px solid #5A1D28; color: #FFFFFF; border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .follow-banner p { margin: 0; font-size: 14px; line-height: 1.6; color: #D9BFC4; }
 .follow-banner__team { display: flex; align-items: center; gap: 14px; }
@@ -1457,3 +1454,27 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .cat--OVERSEAS { color: #4CC38A; background: #173326; }
 .cat--TACTICS { color: #C6A2FF; background: #2A1C40; }
 .cat--FREE { color: #CFC5C8; background: #2E2528; }
+
+
+/* ===== 홈: 왼쪽 인기 리그 메뉴 ===== */
+.home-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+.home-layout__left { position: sticky; top: 16px; }
+.home-layout__main { min-width: 0; }
+.league-menu { padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.league-menu > .h3 { padding: 0 8px; }
+.league-menu__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.league-menu__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 10px;
+  color: var(--text); font-size: 14px; font-weight: 500; transition: background-color .15s ease, color .15s ease; }
+.league-menu__item:hover, .league-menu__item:focus-visible { opacity: 1; background: var(--card-hover); color: #FFFFFF; }
+.league-menu__more { padding: 4px 8px 0; font-size: 13px; }
+/* 좁은 화면: 왼쪽 메뉴를 위쪽 가로 목록으로 */
+@media (max-width: 1000px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); }
+  .home-layout__left { position: static; }
+  .league-menu { padding: 14px; }
+  .league-menu > .h3 { padding: 0; }
+  .league-menu__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 8px; }
+  .league-menu__list::-webkit-scrollbar { display: none; }
+  .league-menu__item { flex-shrink: 0; border: 1px solid var(--line); padding: 6px 12px 6px 8px; }
+  .league-menu__more { display: none; }
+}

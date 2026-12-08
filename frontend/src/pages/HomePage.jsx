@@ -11,21 +11,24 @@ import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { EPL_IDS } from '../utils/format';
 
-/** 홈 사이드바의 인기 리그 바로가기 */
+/** 홈 왼쪽의 인기 리그 메뉴 (누르면 그 리그 순위표). 좁은 화면에서는 위쪽 가로 목록으로 바뀜 */
 function PopularLeagues({ leagues }) {
   return (
-    <section className="card side-card" aria-labelledby="lg-title">
+    <nav className="card league-menu" aria-labelledby="lg-title">
       <h2 id="lg-title" className="h3 titled titled--purple">인기 리그</h2>
-      <div className="league-tiles">
-        {leagues.slice(0, 6).map((l) => (
-          <Link key={l.id} to={`/standings?league=${l.id}`} className="league-tile">
-            <Emblem src={l.logoUrl} name={l.name} size={44} light />
-            <span>{l.name}</span>
-          </Link>
+      <ul className="league-menu__list">
+        {leagues.map((l) => (
+          <li key={l.id}>
+            <Link to={`/standings?league=${l.id}`} className="league-menu__item">
+              <Emblem src={l.logoUrl} name={l.name} size={28} light />
+              <span className="ellipsis">{l.name}</span>
+            </Link>
+          </li>
         ))}
-        {leagues.length === 0 && <p className="muted">리그 데이터가 아직 없어요.</p>}
-      </div>
-    </section>
+      </ul>
+      {leagues.length === 0 && <p className="muted small">리그 데이터가 아직 없어요.</p>}
+      <Link to="/standings" className="more league-menu__more">전체 순위 보기</Link>
+    </nav>
   );
 }
 
@@ -59,7 +62,11 @@ export default function HomePage() {
   const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
 
   return (
-    <div className="stack-lg">
+    <div className="home-layout">
+      <aside className="home-layout__left">
+        <PopularLeagues leagues={leagues} />
+      </aside>
+      <div className="stack-lg home-layout__main">
       {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
       <div className="row">
         <div className="col-main">
@@ -70,10 +77,12 @@ export default function HomePage() {
             </section>
           )}
         </div>
-        <div className="col-side stack-lg">
-          <PopularLeagues leagues={leagues} />
-          <FollowBanner />
-        </div>
+        {/* 내 팀이 있으면 팔로우 안내가 없어서 승부예측 카드가 넓게 보임 */}
+        {!user?.favoriteTeamId && (
+          <div className="col-side stack-lg">
+            <FollowBanner />
+          </div>
+        )}
       </div>
 
       <div className="row row--top">
@@ -90,6 +99,7 @@ export default function HomePage() {
           <RankingMini />
           <PopularPosts />
         </aside>
+      </div>
       </div>
     </div>
   );
