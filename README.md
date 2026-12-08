@@ -170,6 +170,77 @@ FC1878
 
 <br/>
 
+## 🏗️ 전체 아키텍처
+
+```mermaid
+flowchart TB
+    user(["👤 사용자 브라우저"])
+
+    subgraph FE["프론트엔드 · React 19 + Vite (localhost:5173)"]
+        direction LR
+        pages["화면 (pages)<br/>홈 · 경기 · 순위 · 커뮤니티<br/>전술판 · 팀빌더 …"]
+        apijs["api.js<br/>JWT 붙이기 · 자동 재발급"]
+        stomp["STOMP 클라이언트<br/>실시간 스코어 · 경기 알림"]
+        local[("localStorage<br/>전술판 · 팀빌더 · 알림 설정")]
+        local --- pages
+        pages --> apijs
+        pages --> stomp
+    end
+
+    subgraph BE["백엔드 · Spring Boot 4 (localhost:8080)"]
+        direction LR
+        sec["Spring Security<br/>JWT 필터 · CORS · OAuth2"]
+        ctrl["REST 컨트롤러 /api/**<br/>Swagger /swagger-ui.html"]
+        svc["서비스 계층<br/>정산 · 실시간 순위 · 검색<br/>커뮤니티 · 관리자 …"]
+        sched["주기 작업 @Scheduled<br/>경기 · 순위 · 선수 · 사진"]
+        broker["STOMP 브로커 /ws<br/>/topic/live"]
+        sec --> ctrl --> svc
+        sched --> svc
+        svc -- "스코어 변경 푸시" --> broker
+    end
+
+    subgraph DATA["저장소 (Docker Compose)"]
+        direction LR
+        mysql[("MySQL<br/>Flyway V1~V26")]
+        redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹")]
+        files[("uploads/<br/>게시글 이미지")]
+    end
+
+    subgraph EXT["외부 서비스"]
+        direction LR
+        fd["football-data.org<br/>경기 · 순위 · 스쿼드 · 득점"]
+        wd["Wikidata · 위키미디어<br/>커리어 · 한글 이름 · 사진 · 등번호"]
+        naver["네이버 뉴스"]
+        gemini["Google Gemini<br/>챗봇 · AI 리뷰"]
+        oauth["구글 · 카카오 · 애플<br/>소셜 로그인"]
+    end
+
+    user --> FE
+    FE -- "HTTP /api · /uploads · /oauth2 (api.js)<br/>WebSocket /ws (STOMP)<br/>개발 중엔 Vite 프록시가 8080 으로 전달" --> BE
+    BE -- "JPA · Redis · 파일" --> DATA
+    BE -- "REST · SPARQL · OAuth2" --> EXT
+```
+
+- **개발할 때**는 브라우저가 프론트(5173)에만 접속하고, `/api` · `/uploads` · `/oauth2` · `/ws` 요청은 Vite 가 백엔드(8080)로 넘겨 줍니다(`frontend/vite.config.js`). 그래서 쿠키 · 소셜 로그인 돌아오는 주소가 한 주소(5173)로 맞춰집니다.
+- **로그인**: 이메일 · 소셜 로그인 → 백엔드가 액세스 토큰(JWT, 응답 본문)과 리프레시 토큰(HttpOnly 쿠키, Redis 에 해시 저장)을 줌 → 프론트는 요청마다 `Authorization: Bearer …` 를 붙이고 만료 전에 `/api/auth/refresh` 로 새로 받습니다.
+- **실시간 스코어**: 주기 작업이 2분마다 football-data.org 경기를 받아 DB 에 반영 → 스코어 · 상태가 바뀐 경기만 `/topic/live` 로 푸시 → 경기일정 · 경기 상세 · 실시간 순위표 · 경기 알림이 새로고침 없이 바뀝니다.
+- 외부 API 키가 없어도 서버는 뜨고, 그 기능만 비어 있거나 안내가 나옵니다(경기 데이터 · 뉴스는 비어 있음, 챗봇 · AI 리뷰는 꺼짐).
+
+### 주기 작업 (서버가 켜져 있는 동안)
+
+| 작업 | 클래스 | 처음 실행 | 주기 | 하는 일 |
+|---|---|---|---|---|
+| 경기 동기화 · 정산 | `FootballSyncScheduler.syncFixtures` | 5초 뒤 | 2분 | 어제 ~ 6일 뒤 경기 저장, 바뀐 스코어 푸시, 끝난 경기 승부예측 정산 |
+| 순위 · 최근 5경기 | `FootballSyncScheduler.syncStandings` | 20초 뒤 | 3시간 | 대회별 순위표와 끝난 경기로 최근 5경기 계산 |
+| 득점 순위 · 선수 기록 | `PlayerStatSyncService` | 1분 뒤 | 3시간 | 대회별 득점 상위 100명 기록 |
+| 스쿼드 | `PlayerSyncService` | 3분 뒤 | 하루 | 대회 참가 팀 선수 저장 · 빠진 선수 정리 |
+| 한글 이름 | `KoreanNameSyncService` | 10분 뒤 | 6시간 | Wikidata 에서 300명씩 |
+| 사진 · 등번호 · 얼굴 위치 | `PlayerPhotoSyncService` | 12분 뒤 | 10분 | Wikidata 에서 400명씩, OpenCV 로 150장씩 얼굴 분석 |
+
+football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5초 간격을 지켜서(무료 플랜 분당 10회), 작업이 겹쳐도 한도를 넘지 않습니다.
+
+<br/>
+
 ## 🗄️ DB 구조
 
 MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V26`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
