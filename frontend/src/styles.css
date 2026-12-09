@@ -1508,7 +1508,8 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .table .group-row th { padding: 14px 12px 8px; font-size: 14px; font-weight: 800; color: var(--text); background: var(--card-2); border-top: 1px solid var(--line); }
 
 /* ===== 대회: 조별리그 / 토너먼트 ===== */
-.stage-tabs { max-width: 360px; }
+.stage-tabs { max-width: 360px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.stage-tabs:has(> :nth-child(3)) { max-width: 480px; }
 .ko { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .ko__title { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: baseline; gap: 6px; }
 .ko__list { display: flex; flex-direction: column; gap: 8px; }
@@ -1599,3 +1600,28 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .bracket__col.is-final .bracket__body .tie { border-color: #8A6A1E; box-shadow: 0 0 0 1px rgba(242, 182, 48, .35); }
 .bracket__col.is-final .bracket__head { color: #F2B630; }
 
+
+/* ===== 월드컵 역대 우승 ===== */
+.wc-history__title { margin: 0 0 14px; font-size: 17px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; }
+.wc-history__title small { font-size: 13px; font-weight: 500; color: var(--sub); }
+.wc-titles { padding: 18px 20px; }
+.wc-titles__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.wc-title { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 14px 14px 22px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+.wc-title.is-top { border-color: #8A6A1E; background: linear-gradient(0deg, rgba(242, 182, 48, .10), rgba(242, 182, 48, .10)), var(--card-2); }
+.wc-title__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wc-title__body strong { font-size: 15px; }
+.wc-title__years { font-size: 12px; color: var(--sub); font-family: var(--font-num); line-height: 1.4; }
+.wc-title__count { font-size: 30px; line-height: 1; color: #F2B630; }
+.wc-title__count small { margin-left: 2px; font-size: 13px; color: var(--sub); }
+.wc-title__stars { position: absolute; left: 66px; bottom: 6px; font-size: 10px; letter-spacing: 2px; color: #F2B630; }
+.wc-history .card:last-child { padding: 18px 20px; }
+.wc-finals td { padding: 10px; }
+.wc-finals__year { font-size: 15px; color: var(--sub); }
+.wc-finals tbody tr:first-child .wc-finals__year { color: #F2B630; }
+.wc-finals__host { color: var(--sub); }
+.wc-finals__score { font-size: 14px; font-weight: 600; }
+.wc-finals__runner { color: var(--sub); }
+.wc-nation { display: inline-flex; align-items: center; gap: 8px; }
+.wc-history img.emblem { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.wc-history__note { margin: 12px 0 0; font-size: 12px; color: var(--sub); }

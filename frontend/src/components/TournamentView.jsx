@@ -45,11 +45,15 @@ function MatchCard({ f }) {
   );
 }
 
-/** 조별리그 · 토너먼트 탭 */
+/** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 */
+export const HISTORY_LEAGUES = [2000];
+
+/** 조별리그 · 토너먼트 (· 역대 우승) 탭 */
 export function StageTabs({ externalId, stage, onChange }) {
   return (
     <div className="tb-tabs stage-tabs" role="tablist" aria-label="경기 단계">
-      {[['group', groupStageLabel(externalId)], ['knockout', '토너먼트']].map(([key, label]) => (
+      {[['group', groupStageLabel(externalId)], ['knockout', '토너먼트'],
+        ...(HISTORY_LEAGUES.includes(externalId) ? [['history', '역대 우승']] : [])].map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={stage === key}
                 className={'tb-tab' + (stage === key ? ' is-active' : '')} onClick={() => onChange(key)}>
           {label}
