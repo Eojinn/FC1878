@@ -1,12 +1,14 @@
 /* ===== 디자인 토큰 (다크 · 붉은끼 도는 블랙) ===== */
 :root {
   color-scheme: dark;            /* 입력칸·스크롤바 같은 브라우저 기본 요소도 어둡게 */
-  --bg: #140B0D;                 /* 페이지 배경: 거의 검정 + 살짝 와인빛 */
-  --card: #1C1114;               /* 카드·헤더·푸터 */
-  --card-hover: #26171B;         /* 마우스 올렸을 때 */
-  --line: #36222A;
+  --bg: #0E0A0B;                 /* 페이지 배경: 거의 검정 (카드와 확실히 구분되게 더 어둡게) */
+  --card: #1F171A;               /* 카드 (배경보다 한 단계 밝게) */
+  --card-2: #2A1F23;             /* 카드 안의 머리 줄 · 칸 */
+  --chrome: #070506;             /* 헤더 · 푸터 (본문보다 더 어둡게) */
+  --card-hover: #2C2125;         /* 마우스 올렸을 때 */
+  --line: #3A2B31;
   --text: #F3E9EB;
-  --sub: #B39A9F;
+  --sub: #B9A9AD;
   --accent: #D7263D;             /* 빨간 배경 (버튼·LIVE·마커) */
   --accent-ink: #FF4D63;         /* 어두운 배경 위의 빨간 글자 */
   --accent-text: #FFFFFF;
@@ -20,7 +22,7 @@
   --info: #8FB4FF;
   --info-soft: #1A2440;
   --bar-draw: #6B5A5F;
-  --bar-away: #8A93A3;
+  --bar-away: #5B8DEF;           /* 원정: 파랑 (홈 빨강과 확실히 구분) */
   --radius: 16px;
   --font: 'Noto Sans KR', system-ui, sans-serif;
   --font-num: 'Space Grotesk', 'Noto Sans KR', sans-serif;
@@ -93,8 +95,18 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .user-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; }
 .user-chip__point { font-family: var(--font-num); color: var(--accent-ink); }
 .gnb { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -12px; }
-.gnb__link { white-space: nowrap; flex-shrink: 0; padding: 12px 12px 14px; font-size: 15px; font-weight: 500; color: var(--text); border-bottom: 2px solid transparent; }
-.gnb__link.is-active { color: var(--accent-ink); font-weight: 700; border-bottom-color: var(--accent-ink); }
+/* 상단 메뉴: 평소엔 살짝 흐리게, 마우스를 대면 밝아지고 둥근 배경 + 가운데서 퍼지는 밑줄 */
+.gnb__link { position: relative; white-space: nowrap; flex-shrink: 0; padding: 12px 12px 14px; font-size: 15px; font-weight: 500;
+  color: #CDBFC3; border-radius: 10px 10px 0 0; transition: color .15s ease, background-color .15s ease; }
+.gnb__link::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  background: var(--accent-ink); transform: scaleX(0); transition: transform .2s ease, opacity .2s ease; opacity: .55; }
+.gnb__link:hover, .gnb__link:focus-visible { opacity: 1; color: #FFFFFF; background: rgba(255, 255, 255, .07); }
+.gnb__link:hover::after, .gnb__link:focus-visible::after { transform: scaleX(1); }
+.gnb__link:active { background: rgba(255, 255, 255, .12); }
+.gnb__link.is-active { color: var(--accent-ink); font-weight: 700; }
+.gnb__link.is-active::after { transform: scaleX(1); opacity: 1; }
+.gnb__link.is-active:hover { color: #FF6B7F; }
+@media (prefers-reduced-motion: reduce) { .gnb__link, .gnb__link::after { transition: none; } }
 
 /* ===== 승부예측 카드 ===== */
 .pick-card { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
@@ -122,9 +134,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .side-card--flush .side-card__head { padding: 20px 22px 10px; }
 .side-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .side-card .more { font-size: 13px; }
-.league-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.league-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500; text-align: center; }
-.league-tile:hover { border-color: var(--accent-ink); opacity: 1; }
 .follow-banner { background: linear-gradient(135deg, #4A121C 0%, #2A0E14 100%); border: 1px solid #5A1D28; color: #FFFFFF; border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .follow-banner p { margin: 0; font-size: 14px; line-height: 1.6; color: #D9BFC4; }
 .follow-banner__team { display: flex; align-items: center; gap: 14px; }
@@ -1256,3 +1265,264 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .attached-tactic { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--accent); }
 .attached-tactic .link-btn { margin-left: auto; }
 @media (max-width: 560px) { .tactic-list li { flex-direction: column; align-items: stretch; } .tactic-list__actions { justify-content: flex-end; } }
+
+/* ===== 경기 알림 ===== */
+.alert-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; text-align: center; }
+.alert-btn-wrap p { margin: 0; }
+.alert-btn { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+.alert-btn:hover { background: var(--card-hover); }
+.alert-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.alert-btn.is-static { display: inline-flex; align-items: center; cursor: default; font-weight: 500; }
+.alert-settings { display: flex; flex-direction: column; gap: 10px; }
+.alert-settings > p { margin: 0; }
+.perm--granted { color: var(--ok); }
+.perm--denied { color: var(--accent-ink); }
+.switch { position: relative; width: 46px; height: 26px; flex: none; border-radius: 13px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; padding: 0; }
+.switch__knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--sub); transition: transform .15s, background .15s; }
+.switch.is-on { background: var(--accent); border-color: var(--accent); }
+.switch.is-on .switch__knob { transform: translateX(20px); background: #fff; }
+.switch:disabled { opacity: .4; cursor: not-allowed; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.check-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.check-row input, .check-chip input { accent-color: var(--accent); }
+.alert-follow h3 { margin: 4px 0 6px; font-weight: 700; }
+.alert-follow ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.alert-follow li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.alert-follow li a { flex: 1; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-settings > .btn { align-self: flex-start; }
+
+/* ===== 선수 사진 ===== */
+.player-avatar { position: relative; flex: none; display: inline-block; border-radius: 50%; background: var(--card-hover); }
+.player-avatar__clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: 1px solid var(--line); }
+.player-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+.player-avatar img.is-focused { position: absolute; max-width: none; object-fit: fill; }
+.player-avatar__role { position: absolute; right: -4px; bottom: -3px; min-width: 22px; height: 15px; padding: 0 3px; border-radius: 4px; font-family: var(--font-num); font-size: 9px; font-weight: 800; line-height: 15px; text-align: center; box-shadow: 0 0 0 2px var(--card); }
+.search-player { grid-template-columns: 40px minmax(0, 1fr) 190px 64px; }
+.player-hero__photo { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.player-hero__photo figcaption { font-size: 11px; }
+.player-hero__photo figcaption a:hover { text-decoration: underline; }
+.leaders-player .player-avatar { grid-row: span 3; }
+
+/* ===== 등번호 ===== */
+.player-hero__num.is-position { background: transparent; color: var(--sub); border: 2px dashed var(--line); }
+.shirt-no { flex: none; width: 24px; text-align: right; font-weight: 800; color: var(--text); }
+.shirt-no.is-position { color: var(--sub); opacity: .55; font-weight: 600; }
+.tb-bench__num.is-position { opacity: .6; }
+
+/* ===== 팀빌더 ===== */
+.lb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.lb-board { display: flex; flex-direction: column; gap: 10px; }
+.lb-title { height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 20px; font-weight: 800; }
+.lb-pitch { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 68 / 88; border-radius: 16px; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #2f7d43 0 10%, #348a4a 10% 20%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.lb-pitch__lines > span { position: absolute; border: 2px solid rgba(255,255,255,.55); }
+.lb-pitch__lines::before { content: ''; position: absolute; inset: 2.5%; border: 2px solid rgba(255,255,255,.55); border-radius: 4px; }
+.lb-pitch__half { left: 2.5%; right: 2.5%; top: 50%; height: 0; border-width: 2px 0 0 !important; }
+.lb-pitch__circle { left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.lb-pitch__box { left: 22%; right: 22%; height: 13%; }
+.lb-pitch__box--top { top: 2.5%; border-top: 0 !important; }
+.lb-pitch__box--bottom { bottom: 2.5%; border-bottom: 0 !important; }
+.lb-slot { position: absolute; transform: translate(-50%, -38%); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 104px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; font: inherit; }
+.lb-slot__face { position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(0,0,0,.35); transition: transform .12s; }
+.lb-slot:not(.is-filled) .lb-slot__face { background: rgba(255,255,255,.14) !important; box-shadow: 0 0 0 2px rgba(255,255,255,.7); border: 0; }
+.lb-slot:hover .lb-slot__face, .lb-slot:focus-visible .lb-slot__face { transform: scale(1.06); }
+.lb-slot.is-selected .lb-slot__face { box-shadow: 0 0 0 3px #FFE45C, 0 0 0 7px rgba(255,228,92,.35); }
+.lb-slot .player-avatar__clip { border: 0; }
+.lb-slot__num { font-size: 22px; font-weight: 800; }
+.lb-slot__num.is-position { opacity: .6; }
+.lb-slot__badge { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; font-size: 12px; font-weight: 800; line-height: 22px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.lb-slot__badge.is-position { opacity: .75; }
+.lb-slot__name { max-width: 100%; font-size: 13px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-slot__team { max-width: 100%; margin-top: -3px; font-size: 11px; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-role--GK { background: #C9A227; } .lb-role--DF { background: #3B6FD8; } .lb-role--MF { background: #2E9E5B; } .lb-role--FW { background: #D2354A; }
+.lb-notice { text-align: center; margin: 0; }
+.lb-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+.lb-panel { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.lb-panel .h3 { margin: 4px 0 0; }
+.lb-panel > p { margin: 0; }
+.lb-team { display: flex; gap: 8px; align-items: center; }
+.lb-team > :first-child { flex: 1; min-width: 0; }
+.lb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lb-saved li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lb-saved li:first-child { border-top: 0; }
+.lb-saved li.is-current .lb-saved__open strong { color: var(--accent-ink); }
+.lb-saved__open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lb-picker { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 100px); }
+.lb-picker__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lb-picker__label { margin: 0; }
+.lb-picker__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
+.lb-pick { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ava text team" "ava placed placed"; align-items: center; column-gap: 10px;
+  padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lb-pick:hover { background: var(--card-hover); }
+.lb-pick > :first-child { grid-area: ava; }
+.lb-pick__text { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
+.lb-pick__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-pick__team { grid-area: team; display: inline-flex; align-items: center; gap: 5px; max-width: 120px; color: var(--sub); }
+.lb-pick__team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-pick__placed { grid-area: placed; color: var(--accent-ink); }
+.lb-pick.is-placed { opacity: .8; }
+.lb-picker__custom { display: flex; gap: 6px; }
+.lb-picker__custom input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.lb-picker__clear { align-self: flex-start; }
+@media (max-width: 900px) {
+  .lb-layout { grid-template-columns: 1fr; }
+  .lb-side { position: static; }
+  .lb-slot { width: 76px; }
+  .lb-slot__face { width: 46px; height: 46px; }
+  .lb-slot .player-avatar { width: 46px !important; height: 46px !important; }
+  .lb-slot__name { font-size: 11px; }
+  .lb-slot__team { display: none; }
+}
+.lb > .section-head > span { white-space: nowrap; }
+
+/* 실시간 순위표: 진행 중 경기 스코어 · 승점 변화 · 순위 화살표 */
+.live-table__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 4px 14px; }
+.live-table__status { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; flex-wrap: wrap; }
+.live-table__status .small { font-weight: 400; }
+.live-table__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live-table__dot { animation: none; } }
+.table tr.is-live-row td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.live-team { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.live-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  white-space: nowrap; border: 1px solid var(--line); background: var(--bg); color: var(--sub); text-decoration: none; }
+.live-chip:hover { border-color: var(--sub); }
+.live-chip.is-live { color: var(--text); }
+.live-chip.is-live.live-chip--W { border-color: #1F7A52; background: #12301F; }
+.live-chip.is-live.live-chip--D { border-color: var(--bar-draw); }
+.live-chip.is-live.live-chip--L { border-color: var(--accent); background: var(--accent-soft); }
+.live-chip.is-live .live-chip__time { color: var(--accent-ink); }
+.live-chip__score { font-family: var(--font-num); letter-spacing: .02em; }
+.live-pts { margin-left: 4px; font-size: 11px; font-weight: 700; color: var(--ok); }
+.live-pts.is-zero { color: var(--sub); }
+.rank-move { display: block; font-size: 10px; font-weight: 700; line-height: 1.1; }
+.rank-move.is-up { color: var(--ok); }
+.rank-move.is-down { color: var(--accent-ink); }
+
+
+/* ===== 구분감: 영역마다 다른 색 (헤더 · 승부예측 · 제목 표시 · 태그 · 메달) ===== */
+.card { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.header, .footer { background: var(--chrome); }
+
+/* 제목 앞 색 표시: 영역마다 다른 색 */
+.titled { display: inline-flex; align-items: center; gap: 10px; }
+.titled::before { content: ''; flex-shrink: 0; width: 12px; height: 12px; border-radius: 4px; background: var(--tone, var(--accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone, var(--accent)) 22%, transparent); }
+.titled--red { --tone: #E8384F; }
+.titled--blue { --tone: #4F8EF7; }
+.titled--gold { --tone: #F2B630; }
+.titled--green { --tone: #3CCB7F; }
+.titled--purple { --tone: #A87BEF; }
+.titled--orange { --tone: #F08A3C; }
+
+/* 오늘의 승부예측(홈): 남색 카드로 화면의 주인공 */
+.pick-card--large { background: #111A2F; border-color: #26355A; }
+.pick-card--large .muted, .pick-card--large .pick-card__vs > span { color: #A9B4CC; }
+.pick-card--large .ratio { background: #0A1222; }
+.pick-card--large .pick-btn { border-color: #34466F; background: rgba(255, 255, 255, .04); }
+.pick-card--large .pick-btn.is-picked { background: var(--accent); border-color: var(--accent-ink); }
+.ratio__labels > :first-child { color: #FF6B7F; }
+.ratio__labels > :last-child { color: #8DB6FF; }
+
+/* 팀 팔로우 안내: 금색 계열 (내 팀 · 승부예측과 겹치지 않게) */
+.follow-banner { background: #2B2110; border-color: #5C4517; }
+.follow-banner p { color: #E6D5B3; }
+
+/* 경기 일정: 리그 머리 줄을 한 단계 밝게, 진행 중 경기는 줄 전체를 붉게 */
+.fixture-group__head { background: var(--card-2); }
+.fixture-row.is-live-row { background: rgba(215, 38, 61, .12); }
+.fixture-row.is-live-row:hover { background: rgba(215, 38, 61, .2); }
+.fixture-row.is-live-row .fixture-row__score { color: var(--accent-ink); }
+
+/* 미니 순위표: 순위 번호에 구역 색 (챔스권 파랑 · 강등권 빨강 등) */
+.rank-pill { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-num); font-size: 13px; font-weight: 700; color: var(--sub); }
+.rank-pill[style*="--zone"] { background: color-mix(in srgb, var(--zone) 26%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zone) 60%, transparent); }
+
+/* 랭킹 1~3위: 금 · 은 · 동 */
+.rank-badge.is-r1 { background: #F2B630; color: #1A1206; }
+.rank-badge.is-r2 { background: #C3CAD4; color: #14161A; }
+.rank-badge.is-r3 { background: #D9935F; color: #1A0F06; }
+
+/* 게시글 카테고리: 종류마다 다른 색 */
+.cat--MATCH { color: #8FB4FF; background: #1A2440; }
+.cat--TRANSFER { color: #F2A65A; background: #3A2612; }
+.cat--OVERSEAS { color: #4CC38A; background: #173326; }
+.cat--TACTICS { color: #C6A2FF; background: #2A1C40; }
+.cat--FREE { color: #CFC5C8; background: #2E2528; }
+
+
+/* ===== 홈: 왼쪽 인기 리그 메뉴 ===== */
+.home-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+.home-layout__left { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius, 16px); }
+.home-layout__main { min-width: 0; }
+.league-menu { padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.league-menu__group { display: flex; flex-direction: column; gap: 8px; }
+.league-menu__group + .league-menu__group { padding-top: 12px; border-top: 1px solid var(--line); }
+.league-menu__group > .h3 { padding: 0 8px; font-size: 15px; }
+.league-menu__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.league-menu__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 10px;
+  color: var(--text); font-size: 14px; font-weight: 500; transition: background-color .15s ease, color .15s ease; }
+.league-menu__item:hover, .league-menu__item:focus-visible { opacity: 1; background: var(--card-hover); color: #FFFFFF; }
+.league-menu__more { padding: 4px 8px 0; font-size: 13px; }
+/* 좁은 화면: 왼쪽 메뉴를 위쪽 가로 목록으로 */
+@media (max-width: 1000px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); }
+  .home-layout__left { position: static; max-height: none; overflow: visible; }
+  .league-menu { padding: 14px; }
+  .league-menu__group > .h3 { padding: 0; }
+  .league-menu__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 8px; }
+  .league-menu__list::-webkit-scrollbar { display: none; }
+  .league-menu__item { flex-shrink: 0; border: 1px solid var(--line); padding: 6px 12px 6px 8px; }
+  .league-menu__more { display: none; }
+}
+
+/* 커리어: Wikidata 가 느릴 때 안내 + 다시 시도 */
+.career__retry { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ===== 홈 오른쪽 작은 승부예측 카드 (남색 유지, 크기만 줄임) ===== */
+.pick-card--compact { padding: 18px; gap: 14px; background: #111A2F; border-color: #26355A; }
+.pick-card--compact .pick-card__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+.pick-card--compact .pick-card__head .muted { font-size: 12px; }
+.pick-card--compact .badge-soft { font-size: 11px; }
+.pick-card--compact .muted, .pick-card--compact .pick-card__vs > span { color: #A9B4CC; }
+.pick-card--compact .pick-card__team { font-size: 14px; gap: 6px; }
+.pick-card--compact .pick-card__vs > span { font-size: 20px; }
+.pick-card--compact .pick-card__vs small { font-size: 11px; }
+.pick-card--compact .ratio { height: 8px; background: #0A1222; }
+.pick-card--compact .ratio__labels { font-size: 12px; margin-top: 6px; }
+.pick-card--compact .pick-card__buttons { gap: 6px; }
+.pick-card--compact .pick-btn { height: 44px; font-size: 13px; padding: 0 4px; border-color: #34466F; background: rgba(255, 255, 255, .04); }
+.pick-card--compact .pick-btn.is-picked { background: var(--accent); border-color: var(--accent-ink); }
+.pick-card--compact .score-step__box { gap: 4px; }
+.pick-card--compact .pick-rules { font-size: 12px; }
+.pick-card--compact .score-pick { padding: 12px; gap: 10px; }
+.pick-card--compact .score-pick__row { gap: 6px; }
+.pick-card--compact .score-step__box button { width: 30px; height: 30px; }
+
+/* 순위표: 월드컵 · 유로 조 머리 줄 */
+.table .group-row th { padding: 14px 12px 8px; font-size: 14px; font-weight: 800; color: var(--text); background: var(--card-2); border-top: 1px solid var(--line); }
+
+/* ===== 대회: 조별리그 / 토너먼트 ===== */
+.stage-tabs { max-width: 360px; }
+.ko { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.ko__rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 6px; }
+.ko__round { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ko__title { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: baseline; gap: 6px; }
+.ko__list { display: flex; flex-direction: column; gap: 8px; }
+.ko-match { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--text); transition: background-color .15s ease, border-color .15s ease; }
+.ko-match:hover { opacity: 1; background: var(--card-hover); border-color: var(--sub); }
+.ko-match.is-live { border-color: var(--accent); }
+.ko-match__time { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.ko-match__team { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.ko-match__team.is-win { font-weight: 800; }
+.ko-match__team.is-lose { color: var(--sub); }
+.ko-match__team .num { font-family: var(--font-num); font-size: 15px; }
+.ko-match__pen { padding-left: 30px; }
+.group-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.group-matches__group { display: flex; flex-direction: column; gap: 10px; }

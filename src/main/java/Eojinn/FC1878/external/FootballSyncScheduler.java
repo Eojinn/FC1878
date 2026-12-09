@@ -47,7 +47,7 @@ public class FootballSyncScheduler {
 
     /**
      * 서버 시작 20초 뒤 1회, 이후 3시간마다 순위표 + 최근 5경기 동기화
-     * (대회마다 순위표 1회 + 끝난 경기 1회 요청 → 6개 대회면 12회, 요청 간격은 FootballDataClient 가 지켜 줌)
+     * (대회마다 순위표 1회 + 시즌 경기 1회 요청 → 12개 대회면 24회, 요청 간격은 FootballDataClient 가 지켜 줌)
      */
     @Scheduled(initialDelay = 20_000, fixedDelayString = "${football.api.standings-sync-ms:10800000}")
     public void syncStandings() {
@@ -55,7 +55,9 @@ public class FootballSyncScheduler {
         for (String code : props.competitions()) {
             try {
                 syncService.syncStandings(code);
-                finished.put(code, client.finishedMatches(code));
+                java.util.List<FootballDataDtos.Match> season = client.seasonMatches(code);
+                syncService.saveSeasonMatches(season); // 지난 라운드 · 토너먼트 대진까지 DB 에
+                finished.put(code, season);
                 Thread.sleep(STANDINGS_GAP_MS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

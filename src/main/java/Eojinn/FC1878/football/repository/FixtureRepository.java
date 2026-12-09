@@ -68,4 +68,13 @@ public interface FixtureRepository extends JpaRepository<Fixture, Long> {
             """)
     List<Fixture> findLiveTableCandidates(@Param("leagueId") Long leagueId, @Param("season") Integer season,
                                           @Param("finishedSince") LocalDateTime finishedSince);
+
+    /** 한 리그 · 시즌의 경기 전부 (킥오프 순, 리그 · 두 팀 함께) — 조별리그 / 토너먼트 화면용 */
+    @Query("""
+            select f from Fixture f
+              join fetch f.league join fetch f.homeTeam join fetch f.awayTeam
+            where f.league.id = :leagueId and f.season = :season
+            order by f.kickoffAt, f.id
+            """)
+    List<Fixture> findSeason(@Param("leagueId") Long leagueId, @Param("season") Integer season);
 }

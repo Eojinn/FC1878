@@ -70,4 +70,11 @@ public class FootballController {
                                            @RequestParam(required = false) Integer season) {
         return queryService.liveTable(leagueId, season != null ? season : queryService.defaultSeason(leagueId, apiProperties.season()));
     }
+
+    /** 대회 경기 나눠 보기: GET /api/leagues/{id}/tournament (조별리그 / 토너먼트 라운드별, 시즌 생략하면 최근 시즌) */
+    @GetMapping("/leagues/{leagueId}/tournament")
+    public TournamentResponse tournament(@PathVariable Long leagueId,
+                                         @RequestParam(required = false) Integer season) {
+        return queryService.tournament(leagueId, season != null ? season : queryService.defaultSeason(leagueId, apiProperties.season()));
+    }
 }

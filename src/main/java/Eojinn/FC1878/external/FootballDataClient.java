@@ -65,17 +65,20 @@ public class FootballDataClient {
         }
     }
 
-    /** 대회의 이번 시즌 끝난 경기 전부 (요청 1회, 최근 5경기 계산용). 실패하면 빈 목록 */
-    public List<Match> finishedMatches(String competitionCode) {
+    /**
+     * 대회의 이번 시즌 경기 전부 (요청 1회): 끝난 경기 + 남은 일정.
+     * 최근 5경기 계산과, 2분 동기화 범위(어제~6일 뒤) 밖의 경기(지난 라운드 · 토너먼트 대진)를 DB 에 채우는 데 씀. 실패하면 빈 목록
+     */
+    public List<Match> seasonMatches(String competitionCode) {
         throttle();
         try {
             MatchesResponse res = restClient.get()
-                    .uri(u -> u.path("/competitions/{code}/matches").queryParam("status", "FINISHED").build(competitionCode))
+                    .uri(u -> u.path("/competitions/{code}/matches").build(competitionCode))
                     .retrieve()
                     .body(MatchesResponse.class);
             return res == null || res.matches() == null ? List.of() : res.matches();
         } catch (RestClientResponseException e) {
-            logError("finished matches " + competitionCode, e);
+            logError("season matches " + competitionCode, e);
             return List.of();
         }
     }

@@ -72,4 +72,12 @@ public final class FootballDtos {
     /** 실시간 순위표: 저장된 순위표 + 아직 반영 안 된 경기 (계산은 프론트에서, 실시간 스코어가 오면 다시 계산) */
     public record LiveTableResponse(List<StandingResponse> standings, List<LiveTableMatch> matches) {
     }
+
+    /** 토너먼트 한 라운드 (예: "16강")와 그 경기들 */
+    public record KnockoutRound(String round, List<FixtureResponse> fixtures) {
+    }
+
+    /** 대회 경기를 조별리그(챔스는 리그 페이즈)와 토너먼트로 나눈 응답 */
+    public record TournamentResponse(Integer season, List<FixtureResponse> groupStage, List<KnockoutRound> knockout) {
+    }
 }

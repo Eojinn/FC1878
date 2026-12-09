@@ -37,15 +37,29 @@ public class FootballSyncService {
     private final StandingRepository standingRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
-    /** from~to 기간 경기 동기화 (요청 1회) */
+    /** from~to 기간 경기 동기화 (요청 1회). 스코어 · 상태가 바뀐 경기는 실시간으로 푸시 */
     @Transactional
     public int syncFixtures(LocalDate from, LocalDate to) {
-        int count = 0;
         var matches = client.matches(from, to);
         log.info("football-data.org 경기 {}건 수신 ({} ~ {})", matches.size(), from, to);
+        return upsertMatches(matches, true);
+    }
+
+    /**
+     * 시즌 경기 전체 저장 (3시간마다, 대회별). 지난 라운드 · 토너먼트 대진 · 먼 일정까지 채움.
+     * 한꺼번에 많이 바뀌므로 실시간 푸시는 하지 않음
+     */
+    @Transactional
+    public int saveSeasonMatches(List<Match> matches) {
+        return upsertMatches(matches, false);
+    }
+
+    /** 경기 목록 저장 (push: 바뀐 경기를 WebSocket 으로 알릴지) */
+    private int upsertMatches(List<Match> matches, boolean push) {
+        int count = 0;
         for (Match m : matches) {
             if (m.homeTeam() == null || m.homeTeam().id() == null
-                    || m.awayTeam() == null || m.awayTeam().id() == null) {
+                    || m.awayTeam() == null || m.awayTeam().id() == null || m.utcDate() == null) {
                 continue; // 토너먼트 대진 미정 경기
             }
             League league = upsertLeague(m.competition(), m.area());
@@ -57,6 +71,7 @@ public class FootballSyncService {
             // 새 경기는 킥오프 시간·상태를 모두 채운 뒤에 저장해야 함 (kickoff_at 은 NOT NULL)
             Fixture fixture = fixtureRepository.findByExternalId(m.id()).orElse(null);
             boolean isNew = fixture == null;
+            boolean wasFinished = !isNew && fixture.getStatus() == Eojinn.FC1878.football.domain.FixtureStatus.FINISHED;
             if (isNew) {
                 fixture = Fixture.of(m.id(), league, home, away, seasonYear);
             }
@@ -71,11 +86,18 @@ public class FootballSyncService {
                     m.minuteValue(),
                     score == null ? null : score.home(), score == null ? null : score.away(),
                     pen == null ? null : pen.home(), pen == null ? null : pen.away());
+            boolean nowFinished = fixture.getStatus() == Eojinn.FC1878.football.domain.FixtureStatus.FINISHED;
+            if (!push && nowFinished && !wasFinished) {
+                // 시즌 일괄 저장에서 처음 "끝남"을 알게 된 경기: 끝난 지 한참 됐으면 순위표에 이미 들어간 것으로 봄
+                if (fixture.getKickoffAt().plusHours(3).isBefore(TimeUtil.nowKst())) fixture.forgetFinishedAt();
+                // 처음 저장하는데 이미 끝난 경기 = 예측이 있을 수 없음 → 정산할 것 없음
+                if (isNew) fixture.markSettled();
+            }
             if (isNew) {
                 fixture = fixtureRepository.save(fixture);
             }
 
-            if (changed && fixture.getId() != null) {
+            if (push && changed && fixture.getId() != null) {
                 FixtureResponse payload = FixtureResponse.from(fixture);
                 messagingTemplate.convertAndSend("/topic/fixtures/" + fixture.getId(), payload);
                 messagingTemplate.convertAndSend("/topic/live", payload);
@@ -124,6 +146,7 @@ public class FootballSyncService {
             Integer leagueExtId = null;
             Integer season = null;
             for (Match m : e.getValue()) {
+                if (!"FINISHED".equals(m.status())) continue; // 남은 일정 · 진행 중 경기는 빼고
                 if (m.homeTeam() == null || m.awayTeam() == null || m.homeTeam().id() == null
                         || m.awayTeam().id() == null || m.utcDate() == null) continue;
                 char home = resultOf(m.score(), true);

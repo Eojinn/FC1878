@@ -99,6 +99,14 @@ public class Fixture extends BaseTimeEntity {
         return status == FixtureStatus.SCHEDULED && now.isBefore(kickoffAt);
     }
 
+    /**
+     * 끝난 시각 지우기: 시즌 일괄 저장 때 한참 전에 끝난 경기를 처음 알게 된 경우.
+     * 이미 순위표에 들어간 경기라서 실시간 순위표가 다시 더하지 않게 함
+     */
+    public void forgetFinishedAt() {
+        this.finishedAt = null;
+    }
+
     /** 승부예측 포인트 정산을 마쳤다고 표시 */
     public void markSettled() {
         this.settled = true;

@@ -20,6 +20,10 @@ export const api = {
   leagues: () => request('/leagues'),
   teams: () => request('/teams'),
   squad: (teamId) => request(`/teams/${teamId}/squad`),
+  // 팀빌더
+  lineupPlayers: (ids) => request('/lineup/players', { params: { ids: ids.join(',') } }),
+  lineupPopular: (role, limit = 12) => request('/lineup/popular', { params: { role, limit } }),
+  lineupTeam: (teamId) => request(`/lineup/teams/${teamId}`),
   search: (q, limit = 20) => request('/search', { params: { q, limit } }),
   teamProfile: (id) => request(`/teams/${id}/profile`),
   player: (id) => request(`/players/${id}`),
@@ -38,6 +42,8 @@ export const api = {
   chat: (messages) => request('/chat', { method: 'POST', body: { messages } }),
   leaders: (leagueId, type = 'goals', size = 50) => request(`/leagues/${leagueId}/leaders`, { params: { type, size } }),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
+  liveStandings: (leagueId) => request(`/leagues/${leagueId}/standings/live`),
+  tournament: (leagueId) => request(`/leagues/${leagueId}/tournament`),
 
   // 승부예측 / 랭킹
   predictionStats: (fixtureId) => request(`/fixtures/${fixtureId}/predictions`),

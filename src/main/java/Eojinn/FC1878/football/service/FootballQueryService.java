@@ -130,4 +130,31 @@ public class FootballQueryService {
             default -> false;
         };
     }
+
+    /** 토너먼트 라운드 순서 (이 순서대로 보여 줌, 모르는 라운드는 맨 뒤) */
+    static final List<String> KNOCKOUT_ORDER = List.of("플레이오프", "32강", "16강", "8강", "4강", "3·4위전", "결승");
+
+    /** 조별리그(또는 챔스 리그 페이즈) 경기인지: 라운드 이름이 "조별리그 …" · "Regular Season - N" 이거나 비어 있으면 */
+    static boolean isGroupStage(String round) {
+        return round == null || round.startsWith("조별리그") || round.startsWith("Regular Season");
+    }
+
+    /** 대회 경기를 조별리그 / 토너먼트(라운드별)로 나눔 (리그가 없으면 오류) */
+    public TournamentResponse tournament(Long leagueId, Integer season) {
+        if (!leagueRepository.existsById(leagueId)) throw new BusinessException(ErrorCode.LEAGUE_NOT_FOUND);
+        List<FixtureResponse> group = new java.util.ArrayList<>();
+        Map<String, List<FixtureResponse>> byRound = new LinkedHashMap<>();
+        for (Fixture f : fixtureRepository.findSeason(leagueId, season)) {
+            FixtureResponse r = FixtureResponse.from(f);
+            if (isGroupStage(f.getRound())) group.add(r);
+            else byRound.computeIfAbsent(f.getRound(), k -> new java.util.ArrayList<>()).add(r);
+        }
+        List<KnockoutRound> knockout = byRound.entrySet().stream()
+                .sorted(java.util.Comparator.comparingInt(e -> {
+                    int i = KNOCKOUT_ORDER.indexOf(e.getKey());
+                    return i < 0 ? Integer.MAX_VALUE : i;
+                }))
+                .map(e -> new KnockoutRound(e.getKey(), e.getValue())).toList();
+        return new TournamentResponse(season, group, knockout);
+    }
 }
