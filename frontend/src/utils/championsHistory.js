@@ -3,7 +3,7 @@
  * 지난 결과는 바뀌지 않으므로 직접 적어 둠. 기록에 없는 시즌의 결승이 끝나면
  * 대진표 결과로 한 줄이 자동으로 더해짐 (ChampionsHistory 참고)
  *
- * teams: 키 → { name, flag }. flag는 국기 이미지(flagcdn.com)용 국가 코드 (클럽은 소속 나라 국기)
+ * teams: 키 → { name, flag | en }. flag는 국기 이미지(flagcdn.com)용 국가 코드, en은 클럽 엠블럼을 찾을 영문 이름들
  * finals: year(대회가 끝난 해), place(개최국 / 결승 도시), winner · runnerUp(teams 키),
  *         score(우승 팀 기준), aet(연장), pen(승부차기), note(기타), winnerName · runnerUpName(이름만 따로 표시할 때)
  */
@@ -60,24 +60,26 @@ const CHAMPIONS_LEAGUE = {
   yearLabel: (y) => `${y - 1}-${String(y).slice(2)}`,
   // football-data의 시즌 번호는 시작한 해 (2025 = 2025-26 시즌)
   seasonToYear: (season) => season + 1,
+  // 클럽은 국기 대신 팀 엠블럼 (en: football-data 영문 이름. 서버 DB 에서 엠블럼을 찾음, 없으면 이름 약자 원)
+  crests: true,
   note: '1991-92 시즌까지는 유러피언컵, 1992-93 시즌부터 챔피언스리그로 치러졌어요. 1973-74 결승은 1-1 무승부 뒤 재경기 결과예요.',
   teams: {
-    rma: { name: '레알 마드리드', flag: 'es' }, bar: { name: '바르셀로나', flag: 'es' }, atm: { name: '아틀레티코 마드리드', flag: 'es' },
-    val: { name: '발렌시아', flag: 'es' },
-    mil: { name: 'AC 밀란', flag: 'it' }, int: { name: '인테르', flag: 'it' }, juv: { name: '유벤투스', flag: 'it' },
-    fio: { name: '피오렌티나', flag: 'it' }, rom: { name: 'AS 로마', flag: 'it' }, sam: { name: '삼프도리아', flag: 'it' },
-    bay: { name: '바이에른 뮌헨', flag: 'de' }, bvb: { name: '도르트문트', flag: 'de' }, ham: { name: '함부르크', flag: 'de' },
-    ein: { name: '프랑크푸르트', flag: 'de' }, bmg: { name: '묀헨글라트바흐', flag: 'de' }, lev: { name: '레버쿠젠', flag: 'de' },
-    liv: { name: '리버풀', flag: 'gb-eng' }, mun: { name: '맨체스터 유나이티드', flag: 'gb-eng' }, che: { name: '첼시', flag: 'gb-eng' },
-    mci: { name: '맨체스터 시티', flag: 'gb-eng' }, nfo: { name: '노팅엄 포레스트', flag: 'gb-eng' }, avl: { name: '아스톤 빌라', flag: 'gb-eng' },
-    lee: { name: '리즈 유나이티드', flag: 'gb-eng' }, ars: { name: '아스널', flag: 'gb-eng' }, tot: { name: '토트넘', flag: 'gb-eng' },
-    cel: { name: '셀틱', flag: 'gb-sct' },
-    aja: { name: '아약스', flag: 'nl' }, fey: { name: '페예노르트', flag: 'nl' }, psv: { name: 'PSV', flag: 'nl' },
-    ben: { name: '벤피카', flag: 'pt' }, por: { name: '포르투', flag: 'pt' },
-    psg: { name: '파리 생제르맹', flag: 'fr' }, mar: { name: '마르세유', flag: 'fr' }, rei: { name: '랭스', flag: 'fr' },
-    ase: { name: '생테티엔', flag: 'fr' }, mon: { name: 'AS 모나코', flag: 'mc' },
-    ste: { name: '스테아우아 부쿠레슈티', flag: 'ro' }, rsb: { name: '츠르베나 즈베즈다', flag: 'rs' }, par: { name: '파르티잔', flag: 'rs' },
-    pan: { name: '파나티나이코스', flag: 'gr' }, bru: { name: '클럽 브뤼허', flag: 'be' }, mal: { name: '말뫼', flag: 'se' },
+    rma: { name: '레알 마드리드', en: ['Real Madrid', 'Real Madrid CF'] }, bar: { name: '바르셀로나', en: ['Barcelona', 'FC Barcelona', 'Barça'] }, atm: { name: '아틀레티코 마드리드', en: ['Atleti', 'Atletico Madrid', 'Club Atlético de Madrid'] },
+    val: { name: '발렌시아', en: ['Valencia', 'Valencia CF'] },
+    mil: { name: 'AC 밀란', en: ['Milan', 'AC Milan'] }, int: { name: '인테르', en: ['Inter', 'FC Internazionale Milano', 'Inter Milan'] }, juv: { name: '유벤투스', en: ['Juventus', 'Juventus FC'] },
+    fio: { name: '피오렌티나', en: ['Fiorentina', 'ACF Fiorentina'] }, rom: { name: 'AS 로마', en: ['Roma', 'AS Roma'] }, sam: { name: '삼프도리아', en: ['Sampdoria', 'UC Sampdoria'] },
+    bay: { name: '바이에른 뮌헨', en: ['Bayern', 'FC Bayern München', 'Bayern Munich'] }, bvb: { name: '도르트문트', en: ['Dortmund', 'Borussia Dortmund'] }, ham: { name: '함부르크', en: ['HSV', 'Hamburger SV'] },
+    ein: { name: '프랑크푸르트', en: ['Frankfurt', 'Eintracht Frankfurt'] }, bmg: { name: '묀헨글라트바흐', en: ["M'gladbach", 'Borussia Mönchengladbach'] }, lev: { name: '레버쿠젠', en: ['Leverkusen', 'Bayer 04 Leverkusen'] },
+    liv: { name: '리버풀', en: ['Liverpool', 'Liverpool FC'] }, mun: { name: '맨체스터 유나이티드', en: ['Man United', 'Manchester United FC'] }, che: { name: '첼시', en: ['Chelsea', 'Chelsea FC'] },
+    mci: { name: '맨체스터 시티', en: ['Man City', 'Manchester City FC'] }, nfo: { name: '노팅엄 포레스트', en: ['Nottingham', 'Nottingham Forest FC', 'Nottingham Forest'] }, avl: { name: '아스톤 빌라', en: ['Aston Villa', 'Aston Villa FC'] },
+    lee: { name: '리즈 유나이티드', en: ['Leeds United', 'Leeds United FC'] }, ars: { name: '아스널', en: ['Arsenal', 'Arsenal FC'] }, tot: { name: '토트넘', en: ['Tottenham', 'Tottenham Hotspur FC'] },
+    cel: { name: '셀틱', en: ['Celtic', 'Celtic FC'] },
+    aja: { name: '아약스', en: ['Ajax', 'AFC Ajax'] }, fey: { name: '페예노르트', en: ['Feyenoord', 'Feyenoord Rotterdam'] }, psv: { name: 'PSV', en: ['PSV', 'PSV Eindhoven'] },
+    ben: { name: '벤피카', en: ['Benfica', 'SL Benfica'] }, por: { name: '포르투', en: ['Porto', 'FC Porto'] },
+    psg: { name: '파리 생제르맹', en: ['PSG', 'Paris Saint-Germain FC'] }, mar: { name: '마르세유', en: ['Marseille', 'Olympique de Marseille'] }, rei: { name: '랭스', en: ['Reims', 'Stade de Reims'] },
+    ase: { name: '생테티엔', en: ['Saint-Étienne', 'AS Saint-Étienne'] }, mon: { name: 'AS 모나코', en: ['Monaco', 'AS Monaco FC'] },
+    ste: { name: '스테아우아 부쿠레슈티', en: ['FCSB', 'Steaua Bucuresti'] }, rsb: { name: '츠르베나 즈베즈다', en: ['Crvena Zvezda', 'FK Crvena Zvezda'] }, par: { name: '파르티잔', en: ['Partizan', 'FK Partizan'] },
+    pan: { name: '파나티나이코스', en: ['Panathinaikos', 'Panathinaikos FC'] }, bru: { name: '클럽 브뤼허', en: ['Club Brugge', 'Club Brugge KV'] }, mal: { name: '말뫼', en: ['Malmö FF', 'Malmo FF'] },
   },
   finals: [
     { year: 2026, place: '부다페스트', winner: 'psg', runnerUp: 'ars', score: '1-1', aet: true, pen: '4-3' },
@@ -166,13 +168,23 @@ export function finalScoreText(f) {
   return extra.length ? `${f.score} (${extra.join(', ')})` : f.score;
 }
 
+/** 기록에 있는 팀의 로고: 클럽은 서버에서 찾은 엠블럼(logos: 영문 이름 → 주소), 나라는 국기 */
+export function logoOf(team, logos = {}) {
+  if (!team) return null;
+  if (team.en) return team.en.map((n) => logos[n]).find(Boolean) || null;
+  return flagUrl(team.flag);
+}
+
+/** 엠블럼을 찾을 영문 이름 전부 (클럽 기록만) */
+export const crestNames = (history) => Object.values(history.teams).flatMap((t) => t.en || []);
+
 /** 결승 한 줄의 우승 / 준우승 팀 표시용 정보 { name, logoUrl } */
-export function sideOf(history, f, role) {
+export function sideOf(history, f, role, logos) {
   const key = f[role];
   const team = history.teams[key];
   return {
     name: f[`${role}Name`] || team?.name || key,
-    logoUrl: f[`${role}Logo`] || flagUrl(team?.flag),
+    logoUrl: f[`${role}Logo`] || logoOf(team, logos),
   };
 }
 
@@ -180,13 +192,13 @@ export function sideOf(history, f, role) {
  * 팀별 우승 횟수 (많은 순, 같으면 먼저 우승한 순).
  * @return [{ key, name, logoUrl, years:[...] }]
  */
-export function titleCounts(history, finals) {
+export function titleCounts(history, finals, logos) {
   const map = new Map();
   for (const f of finals) {
     const key = f.winner || f.winnerName;
     if (!map.has(key)) {
       const team = history.teams[f.winner];
-      map.set(key, { key, name: team?.name || f.winnerName, logoUrl: f.winnerLogo || flagUrl(team?.flag), years: [] });
+      map.set(key, { key, name: team?.name || f.winnerName, logoUrl: f.winnerLogo || logoOf(team, logos), years: [] });
     }
     map.get(key).years.push(f.year);
   }

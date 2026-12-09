@@ -44,6 +44,8 @@ export const api = {
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
   liveStandings: (leagueId) => request(`/leagues/${leagueId}/standings/live`),
   tournament: (leagueId) => request(`/leagues/${leagueId}/tournament`),
+  /** 영문 이름 배열 → { 이름: 엠블럼 주소 } (DB 에 있는 팀만) */
+  teamLogos: (names) => request('/teams/logos', { params: { names: names.join(',') } }),
 
   // 승부예측 / 랭킹
   predictionStats: (fixtureId) => request(`/fixtures/${fixtureId}/predictions`),

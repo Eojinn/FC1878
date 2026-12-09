@@ -71,6 +71,29 @@ public class FootballQueryService {
                 .sorted(java.util.Comparator.comparing(TeamResponse::name)).toList();
     }
 
+    /** 한 번에 찾을 수 있는 이름 수 (너무 긴 요청 막기) */
+    private static final int MAX_LOGO_NAMES = 200;
+
+    /**
+     * 영문 팀 이름으로 엠블럼 찾기 (역대 우승 화면용: 지난 시즌 우승 팀은 경기 데이터에 id 가 없어서 이름으로 찾음).
+     * 이름 비교는 TeamKoreanNames.key 기준이라 "Real Madrid CF" · "Real Madrid" 처럼 FC · 악센트 차이는 무시.
+     * DB 에 없는 팀(예전 우승 팀 등)은 결과에서 빠짐
+     *
+     * @return 요청한 이름 → 엠블럼 주소 (찾은 것만)
+     */
+    public Map<String, String> logosByName(List<String> names) {
+        Map<String, String> byKey = new java.util.HashMap<>();
+        for (var t : teamRepository.findAll()) {
+            if (t.getLogoUrl() != null && !t.getLogoUrl().isBlank()) byKey.putIfAbsent(TeamKoreanNames.key(t.getName()), t.getLogoUrl());
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String name : names.stream().limit(MAX_LOGO_NAMES).toList()) {
+            String logo = byKey.get(TeamKoreanNames.key(name));
+            if (logo != null) out.put(name, logo);
+        }
+        return out;
+    }
+
     /** 경기 하나 (없으면 오류) */
     public FixtureResponse fixture(Long id) {
         return fixtureRepository.findDetail(id).map(FixtureResponse::from)

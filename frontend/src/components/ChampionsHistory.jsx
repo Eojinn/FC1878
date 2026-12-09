@@ -1,7 +1,7 @@
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf } from '../utils/bracket';
-import { CHAMPIONS_HISTORY, finalScoreText, sideOf, titleCounts } from '../utils/championsHistory';
+import { CHAMPIONS_HISTORY, crestNames, finalScoreText, sideOf, titleCounts } from '../utils/championsHistory';
 import Emblem from './Emblem';
 
 /**
@@ -37,20 +37,23 @@ function Side({ side, strong }) {
 
 /**
  * 역대 우승 (월드컵 · 챔피언스리그): 위에 팀별 우승 횟수, 아래에 연도(시즌)별 결승 기록.
- * 클럽은 엠블럼 대신 소속 나라 국기로 표시
+ * 나라는 국기, 클럽은 팀 엠블럼으로 표시
  */
 export default function ChampionsHistory({ leagueId, externalId }) {
   const history = CHAMPIONS_HISTORY[externalId];
   // 진행 중인 시즌의 결승이 끝났으면 그 결과도 함께 (실패해도 지난 기록은 그대로 보여 줌)
   const { data } = useAsync(() => api.tournament(leagueId).catch(() => null), [leagueId]);
+  // 클럽 엠블럼: 기록에 적힌 영문 이름으로 서버 DB 에서 찾기 (없는 팀은 이름 약자 원)
+  const { data: logos } = useAsync(
+    () => (history?.crests ? api.teamLogos(crestNames(history)).catch(() => ({})) : Promise.resolve({})), [externalId]);
   if (!history) return null;
   const extra = latestFinal(history, data);
   const finals = extra ? [extra, ...history.finals] : history.finals;
-  const counts = titleCounts(history, finals);
+  const counts = titleCounts(history, finals, logos || {});
   const most = counts[0].years.length;
 
   return (
-    <div className="stack wc-history">
+    <div className={'stack wc-history' + (history.crests ? '' : ' is-flags')}>
       <section className="card wc-titles" aria-label={`${history.unit}별 우승 횟수`}>
         <h2 className="wc-history__title">{history.unit}별 우승 횟수 <small>{finals.length}개 대회 · {counts.length}{history.unit === '나라' ? '개국' : '개 클럽'}</small></h2>
         <ol className="wc-titles__list">
@@ -91,9 +94,9 @@ export default function ChampionsHistory({ leagueId, externalId }) {
                 <tr key={f.year}>
                   <td className="num wc-finals__year">{history.yearLabel(f.year)}</td>
                   <td className="left wc-finals__host">{f.place || '-'}</td>
-                  <td className="left"><Side side={sideOf(history, f, 'winner')} strong /></td>
+                  <td className="left"><Side side={sideOf(history, f, 'winner', logos || {})} strong /></td>
                   <td className="wc-finals__score num">{finalScoreText(f)}</td>
-                  <td className="left wc-finals__runner"><Side side={sideOf(history, f, 'runnerUp')} /></td>
+                  <td className="left wc-finals__runner"><Side side={sideOf(history, f, 'runnerUp', logos || {})} /></td>
                 </tr>
               ))}
             </tbody>

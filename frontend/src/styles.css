@@ -1625,5 +1625,5 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .wc-finals__score { font-size: 14px; font-weight: 600; }
 .wc-finals__runner { color: var(--sub); }
 .wc-nation { display: inline-flex; align-items: center; gap: 8px; }
-.wc-history img.emblem { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.wc-history.is-flags img.emblem { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 .wc-history__note { margin: 12px 0 0; font-size: 12px; color: var(--sub); }

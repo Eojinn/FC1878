@@ -51,6 +51,12 @@ public class FootballController {
         return queryService.teams();
     }
 
+    /** 영문 이름으로 팀 엠블럼 찾기: GET /api/teams/logos?names=Real Madrid,AC Milan (찾은 것만 이름 → 주소) */
+    @GetMapping("/teams/logos")
+    public java.util.Map<String, String> teamLogos(@RequestParam List<String> names) {
+        return queryService.logosByName(names);
+    }
+
     /** 경기 하나 */
     @GetMapping("/fixtures/{id}")
     public FixtureResponse fixture(@PathVariable Long id) {
