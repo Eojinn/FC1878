@@ -5,11 +5,12 @@ import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
 import LeadersTable from '../components/LeadersTable';
 import StateBox from '../components/StateBox';
+import { GroupMatches, KnockoutBracket, StageTabs, TOURNAMENT_LEAGUES } from '../components/TournamentView';
 import { useAsync } from '../hooks/useAsync';
 import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
 import { applyLive, countLive, mergeLiveFixture } from '../utils/liveTable';
-import { zoneNote, zoneOf, zonesOf } from '../utils/zones';
+import { GROUP_TOURNAMENTS, zoneNote, zoneOf, zonesOf } from '../utils/zones';
 
 const TABS = [
   { key: 'teams', label: '팀 순위' },
@@ -24,10 +25,14 @@ export default function StandingsPage() {
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
   const league = leagues.find((l) => l.id === leagueId);
   const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
-  /** 탭 · 리그를 주소에 반영 (기본 탭은 주소에서 뺌) */
+  // 월드컵 · 유로 · 챔스: 조별리그(리그 페이즈) / 토너먼트
+  const isTournament = TOURNAMENT_LEAGUES.includes(league?.externalId);
+  const stage = params.get('stage') === 'knockout' ? 'knockout' : 'group';
+  /** 탭 · 리그 · 단계를 주소에 반영 (기본값은 주소에서 빼고, 리그를 바꾸면 단계는 처음으로) */
   const go = (next) => {
-    const merged = { league: leagueId, type, ...next };
-    setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null && !(k === 'type' && v === 'teams'))));
+    const merged = { league: leagueId, type, stage: 'league' in next ? null : stage, ...next };
+    setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null
+      && !(k === 'type' && v === 'teams') && !(k === 'stage' && v === 'group'))));
   };
 
   return (
@@ -49,7 +54,15 @@ export default function StandingsPage() {
           </button>
         ))}
       </div>
-      {type === 'teams' ? <TeamTable league={league} leagueId={leagueId} /> : <LeadersTable league={league} type={type} />}
+      {type === 'teams' && isTournament && (
+        <StageTabs externalId={league.externalId} stage={stage} onChange={(s) => go({ stage: s })} />
+      )}
+      {type !== 'teams' && <LeadersTable league={league} type={type} />}
+      {type === 'teams' && (!isTournament || stage === 'group') && <TeamTable league={league} leagueId={leagueId} />}
+      {type === 'teams' && isTournament && stage === 'group' && GROUP_TOURNAMENTS.includes(league.externalId) && (
+        <GroupMatches leagueId={leagueId} />
+      )}
+      {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} />}
     </div>
   );
 }

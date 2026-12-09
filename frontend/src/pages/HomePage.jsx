@@ -13,14 +13,17 @@ import { EPL_IDS } from '../utils/format';
 import { groupLeagues } from '../utils/leagues';
 
 /**
- * 홈 왼쪽의 리그 메뉴: 인기 리그(유럽 5대 리그) · 그 밖의 1부 리그 · 2부 리그 · 대회로 나눠 보여 줌.
+ * 홈 왼쪽의 리그 메뉴: 인기 리그(유럽 5대 리그)와 주요 대회만 보여 주고,
+ * 나머지는 "전체 리그 보기"를 누르면 넘어가는 전체 리그 화면(/leagues)에서 봄.
  * 누르면 그 리그 순위표. 좁은 화면에서는 분류마다 가로 목록으로 바뀜
  */
 function PopularLeagues({ leagues }) {
   const groups = groupLeagues(leagues);
+  const hiddenCount = groups.filter((g) => !g.main).reduce((n, g) => n + g.leagues.length, 0);
+  const visible = groups.filter((g) => g.main);
   return (
     <nav className="card league-menu" aria-label="리그 메뉴">
-      {groups.map((g) => (
+      {visible.map((g) => (
         <section key={g.key} className="league-menu__group" aria-labelledby={`lg-${g.key}`}>
           <h2 id={`lg-${g.key}`} className={`h3 titled titled--${g.tone}`}>{g.title}</h2>
           <ul className="league-menu__list">
@@ -36,7 +39,12 @@ function PopularLeagues({ leagues }) {
         </section>
       ))}
       {leagues.length === 0 && <p className="muted small">리그 데이터가 아직 없어요.</p>}
-      <Link to="/standings" className="more league-menu__more">전체 순위 보기</Link>
+      <Link to="/leagues" className="league-menu__toggle">
+        전체 리그 보기{hiddenCount > 0 && ` (+${hiddenCount})`}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+             strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </Link>
+
     </nav>
   );
 }

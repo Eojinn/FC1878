@@ -2,12 +2,15 @@
  * 리그 · 대회 분류 (홈 왼쪽 메뉴 등). football-data.org 대회 ID 로 구분
  */
 
-/** 분류 순서와 각 분류에 들어가는 대회 */
+/**
+ * 분류 순서와 각 분류에 들어가는 대회.
+ * main: true 는 홈 왼쪽 메뉴에 보이는 분류, 나머지는 "전체 리그 보기" 화면(/leagues)에서만 보임
+ */
 export const LEAGUE_GROUPS = [
-  { key: 'top5', title: '인기 리그', tone: 'purple', ids: [2021, 2014, 2019, 2002, 2015] }, // 유럽 5대 리그
-  { key: 'other', title: '그 밖의 1부 리그', tone: 'green', ids: [2003, 2017, 2013] },       // 에레디비시 · 프리메이라리가 · 브라질
-  { key: 'second', title: '2부 리그', tone: 'orange', ids: [2016] },                          // 챔피언십
-  { key: 'cup', title: '대회', tone: 'blue', ids: [2001, 2000, 2018] },                       // 챔피언스리그 · 월드컵 · 유로
+  { key: 'top5', title: '인기 리그', tone: 'purple', main: true, ids: [2021, 2014, 2019, 2002, 2015] }, // 유럽 5대 리그
+  { key: 'cup', title: '주요 대회', tone: 'blue', main: true, ids: [2001, 2000, 2018] },               // 챔피언스리그 · 월드컵 · 유로
+  { key: 'other', title: '그 밖의 1부 리그', tone: 'green', ids: [2003, 2017, 2013] },                  // 에레디비시 · 프리메이라리가 · 브라질
+  { key: 'second', title: '2부 리그', tone: 'orange', ids: [2016] },                                    // 챔피언십
 ];
 
 /**
@@ -22,3 +25,19 @@ export function groupLeagues(leagues = []) {
     return { ...g, leagues: list };
   }).filter((g) => g.leagues.length > 0);
 }
+
+/** 리그 한 줄 설명 (전체 리그 화면용) */
+export const LEAGUE_INFO = {
+  2021: '잉글랜드 1부',
+  2014: '스페인 1부',
+  2019: '이탈리아 1부',
+  2002: '독일 1부',
+  2015: '프랑스 1부',
+  2001: '유럽 클럽 대항전',
+  2000: '국가대표 · 4년마다',
+  2018: '유럽 국가대표 · 4년마다',
+  2003: '네덜란드 1부',
+  2017: '포르투갈 1부',
+  2013: '브라질 1부 · 1~12월 시즌',
+  2016: '잉글랜드 2부',
+};

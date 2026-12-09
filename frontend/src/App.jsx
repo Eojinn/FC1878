@@ -10,6 +10,7 @@ import HomePage from './pages/HomePage';
 const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const LeaguesPage = lazy(() => import('./pages/LeaguesPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
 const FixtureDetailPage = lazy(() => import('./pages/FixtureDetailPage'));
 const FixturesPage = lazy(() => import('./pages/FixturesPage'));
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="/predict" element={<FixturesPage predictMode />} />
             <Route path="/predict/me" element={<MyPredictionsPage />} />
             <Route path="/standings" element={<StandingsPage />} />
+            <Route path="/leagues" element={<LeaguesPage />} />
             <Route path="/ranking" element={<RankingPage />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/community/write" element={<PostWritePage />} />

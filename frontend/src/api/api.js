@@ -43,6 +43,7 @@ export const api = {
   leaders: (leagueId, type = 'goals', size = 50) => request(`/leagues/${leagueId}/leaders`, { params: { type, size } }),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
   liveStandings: (leagueId) => request(`/leagues/${leagueId}/standings/live`),
+  tournament: (leagueId) => request(`/leagues/${leagueId}/tournament`),
 
   // 승부예측 / 랭킹
   predictionStats: (fixtureId) => request(`/fixtures/${fixtureId}/predictions`),

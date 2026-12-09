@@ -1468,7 +1468,6 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .league-menu__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 10px;
   color: var(--text); font-size: 14px; font-weight: 500; transition: background-color .15s ease, color .15s ease; }
 .league-menu__item:hover, .league-menu__item:focus-visible { opacity: 1; background: var(--card-hover); color: #FFFFFF; }
-.league-menu__more { padding: 4px 8px 0; font-size: 13px; }
 /* 좁은 화면: 왼쪽 메뉴를 위쪽 가로 목록으로 */
 @media (max-width: 1000px) {
   .home-layout { grid-template-columns: minmax(0, 1fr); }
@@ -1478,7 +1477,6 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .league-menu__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 8px; }
   .league-menu__list::-webkit-scrollbar { display: none; }
   .league-menu__item { flex-shrink: 0; border: 1px solid var(--line); padding: 6px 12px 6px 8px; }
-  .league-menu__more { display: none; }
 }
 
 /* 커리어: Wikidata 가 느릴 때 안내 + 다시 시도 */
@@ -1506,3 +1504,40 @@ a.player-hero__team:hover { border-color: var(--accent); }
 
 /* 순위표: 월드컵 · 유로 조 머리 줄 */
 .table .group-row th { padding: 14px 12px 8px; font-size: 14px; font-weight: 800; color: var(--text); background: var(--card-2); border-top: 1px solid var(--line); }
+
+/* ===== 대회: 조별리그 / 토너먼트 ===== */
+.stage-tabs { max-width: 360px; }
+.ko { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.ko__rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 6px; }
+.ko__round { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ko__title { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: baseline; gap: 6px; }
+.ko__list { display: flex; flex-direction: column; gap: 8px; }
+.ko-match { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--text); transition: background-color .15s ease, border-color .15s ease; }
+.ko-match:hover { opacity: 1; background: var(--card-hover); border-color: var(--sub); }
+.ko-match.is-live { border-color: var(--accent); }
+.ko-match__time { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.ko-match__team { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.ko-match__team.is-win { font-weight: 800; }
+.ko-match__team.is-lose { color: var(--sub); }
+.ko-match__team .num { font-family: var(--font-num); font-size: 15px; }
+.ko-match__pen { padding-left: 30px; }
+.group-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.group-matches__group { display: flex; flex-direction: column; gap: 10px; }
+
+/* 홈 리그 메뉴: 나머지 리그 펼치기 / 접기 */
+.league-menu__toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; margin-top: 2px;
+  border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 700;
+  transition: background-color .15s ease, color .15s ease; }
+.league-menu__toggle:hover, .league-menu__toggle:focus-visible { background: var(--card-hover); color: var(--text); }
+
+/* 전체 리그 화면 */
+.league-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.league-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--card); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: border-color .15s ease; }
+.league-card:hover { border-color: var(--sub); }
+.league-card__main { display: flex; align-items: center; gap: 12px; color: var(--text); min-width: 0; }
+.league-card__main:hover { opacity: 1; }
+.league-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 16px; }
+.league-card__links { display: flex; flex-wrap: wrap; gap: 6px; }
+.league-card__links .chip { display: inline-flex; align-items: center; color: var(--text); }
