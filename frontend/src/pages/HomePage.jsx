@@ -1,0 +1,108 @@
+import { Link } from 'react-router-dom';
+import { api } from '../api/api';
+import { useAuth } from '../auth/AuthContext';
+import Emblem from '../components/Emblem';
+import FixtureBoard from '../components/FixtureBoard';
+import { ScorersMini } from '../components/LeadersTable';
+import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
+import PredictionCard from '../components/PredictionCard';
+import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar';
+import { useAsync } from '../hooks/useAsync';
+import { useLeagues } from '../hooks/useLeagues';
+import { EPL_IDS } from '../utils/format';
+import { groupLeagues } from '../utils/leagues';
+
+/**
+ * 홈 왼쪽의 리그 메뉴: 인기 리그(유럽 5대 리그) · 그 밖의 1부 리그 · 2부 리그 · 대회로 나눠 보여 줌.
+ * 누르면 그 리그 순위표. 좁은 화면에서는 분류마다 가로 목록으로 바뀜
+ */
+function PopularLeagues({ leagues }) {
+  const groups = groupLeagues(leagues);
+  return (
+    <nav className="card league-menu" aria-label="리그 메뉴">
+      {groups.map((g) => (
+        <section key={g.key} className="league-menu__group" aria-labelledby={`lg-${g.key}`}>
+          <h2 id={`lg-${g.key}`} className={`h3 titled titled--${g.tone}`}>{g.title}</h2>
+          <ul className="league-menu__list">
+            {g.leagues.map((l) => (
+              <li key={l.id}>
+                <Link to={`/standings?league=${l.id}`} className="league-menu__item">
+                  <Emblem src={l.logoUrl} name={l.name} size={28} light />
+                  <span className="ellipsis">{l.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {leagues.length === 0 && <p className="muted small">리그 데이터가 아직 없어요.</p>}
+      <Link to="/standings" className="more league-menu__more">전체 순위 보기</Link>
+    </nav>
+  );
+}
+
+/** 내 팀이 없을 때만 보임 (내 팀이 있으면 홈 맨 위 "내 팀" 영역이 대신함) */
+function FollowBanner() {
+  const { user } = useAuth();
+  if (user?.favoriteTeamId) return null;
+  if (user) {
+    return (
+      <section className="follow-banner">
+        <h2 className="h3">좋아하는 팀을 골라 주세요</h2>
+        <p>팀을 고르면 홈 맨 위에 다음 경기, 최근 결과, 순위, 팀 소식이 나와요.</p>
+        <FavoriteTeamPicker label="팀 검색해서 고르기" />
+      </section>
+    );
+  }
+  return (
+    <section className="follow-banner">
+      <h2 className="h3">좋아하는 팀을 팔로우하세요</h2>
+      <p>로그인하고 팀을 고르면 다음 경기, 최근 결과, 순위, 팀 소식을 홈에서 바로 볼 수 있어요.</p>
+      <Link to="/login" className="btn btn--light">로그인하고 팀 선택</Link>
+    </section>
+  );
+}
+
+/** 홈 화면 (내 팀, 오늘의 승부예측, 경기 일정, 사이드바) */
+export default function HomePage() {
+  const { leagues } = useLeagues();
+  const { data: featured, loading } = useAsync(() => api.featured(), []);
+  const { user } = useAuth();
+  const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
+
+  return (
+    <div className="home-layout">
+      <aside className="home-layout__left">
+        <PopularLeagues leagues={leagues} />
+      </aside>
+      <div className="stack-lg home-layout__main">
+      {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
+      {/* 가운데: 경기 일정을 크게 / 오른쪽: 작은 승부예측 카드 → 순위 · 득점 · 랭킹 · 인기글 */}
+      <div className="row row--top">
+        <div className="col-main stack-lg">
+          <section className="stack" aria-labelledby="fx-title">
+            <div className="section-head">
+              <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
+              <Link to="/fixtures" className="more">전체 일정 보기</Link>
+            </div>
+            <FixtureBoard leagues={leagues} />
+          </section>
+        </div>
+        <aside className="col-side stack-lg">
+          {featured ? <PredictionCard fixture={featured} compact /> : (
+            <section className="card pick-card pick-card--compact">
+              <h2 className="h3 titled titled--blue">오늘의 승부예측</h2>
+              <p className="muted small">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
+            </section>
+          )}
+          <FollowBanner />
+          <StandingsMini league={epl} />
+          <ScorersMini league={epl} />
+          <RankingMini />
+          <PopularPosts />
+        </aside>
+      </div>
+      </div>
+    </div>
+  );
+}

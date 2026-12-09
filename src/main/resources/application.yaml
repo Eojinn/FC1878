@@ -1,0 +1,119 @@
+spring:
+  application:
+    name: FC1878
+  servlet:
+    multipart:
+      max-file-size: 5MB          # 게시글 이미지 한 장
+      max-request-size: 6MB
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # 테이블은 Flyway가 만들고, JPA는 검증만
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 100
+  flyway:
+    enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 2                 # 선수 동기화(오래 걸림)가 경기 동기화를 막지 않도록
+  docker:
+    compose:
+      lifecycle-management: start-only
+
+jwt:
+  # 운영에서는 반드시 환경변수 JWT_SECRET 으로 32바이트 이상 랜덤 값 주입
+  secret: ${JWT_SECRET:}   # 로그인 토큰 서명 키. 비우면 실행마다 임시 키(로컬용), 운영은 64자 이상 무작위 값 필수
+  access-token-validity-seconds: 1800   # 액세스 토큰 30분 (만료되면 프론트가 자동 갱신)
+  refresh-token-validity-days: 14       # "로그인 상태 유지" 기간
+
+football:
+  api:
+    # 데이터 제공: football-data.org (무료 플랜: 주요 12개 대회 현재 시즌, 분당 10회, 스코어는 지연 제공)
+    enabled: ${FOOTBALL_API_ENABLED:true}    # 토큰이 있으면 자동 동기화 (끄려면 false)
+    base-url: https://api.football-data.org/v4
+    key: ${FOOTBALL_API_KEY:}               # football-data.org 토큰 (환경변수로만 넣기). 없으면 샘플 데이터 사용
+    season: ${FOOTBALL_API_SEASON:2026}     # 순위 화면 기본 시즌 (2026-27 시즌 = 2026)
+    # 대회 코드 (football-data.org 무료 플랜 12개 전부)
+    #   PL 프리미어리그, PD 라리가, SA 세리에A, BL1 분데스리가, FL1 리그1, CL 챔피언스리그,
+    #   ELC 챔피언십(잉글랜드 2부), DED 에레디비시, PPL 프리메이라리가, BSA 브라질 세리에A, WC 월드컵, EC 유로
+    competitions: PL,PD,SA,BL1,FL1,CL,ELC,DED,PPL,BSA,WC,EC
+    fixture-sync-ms: 120000                 # 경기 동기화 주기 (2분, 요청 1회)
+    standings-sync-ms: 10800000             # 순위 동기화 주기 (3시간, 대회 수만큼 요청)
+
+app:
+  # AI 축구 챗봇: Google Gemini API (AI Studio 에서 무료 키 발급). 키가 비어 있으면 챗봇 창에 "연결 전"만 표시
+  ai:
+    base-url: https://generativelanguage.googleapis.com/v1beta
+    api-key: ${GEMINI_API_KEY:}       # 환경변수나 config/application.yaml 로만 넣기
+    model: ${GEMINI_MODEL:gemini-flash-latest}   # AI Studio 의 모델 이름. 404 가 나면 다른 Flash 모델로 바꾸기
+    guest-daily-limit: 10              # 로그인 안 한 사람(IP) 하루 질문 수
+    member-daily-limit: 50             # 회원 1명 하루 질문 수
+    max-tool-rounds: 5                 # 한 질문에 DB 조회 최대 횟수
+    review-min-ratings: 3              # 팬 평점이 이만큼 모이면 AI 경기 리뷰를 씀
+  news:
+    # 해외축구 뉴스: 네이버 API 허브 뉴스 검색 (키가 비어 있으면 샘플 기사 표시)
+    naver-base-url: https://naverapihub.apigw.ntruss.com
+    naver-client-id: ${NAVER_CLIENT_ID:}
+    naver-client-secret: ${NAVER_CLIENT_SECRET:}
+    cache-minutes: 10            # 같은 검색은 10분 동안 저장해 두고 씀
+  auth:
+    cookie-secure: ${COOKIE_SECURE:false}   # https 로 배포하면 true
+    login-max-attempts: 5        # 같은 이메일로 5번 틀리면
+    login-ip-max-attempts: 30    # 같은 IP 에서 30번 틀리면
+    login-lock-minutes: 10       # 10분 동안 로그인 금지
+  # 소셜 로그인. 키가 비어 있는 서비스는 버튼이 안 보임 (키는 config/application.yaml 이나 환경변수로만)
+  oauth:
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    kakao:
+      client-id: ${KAKAO_CLIENT_ID:}          # REST API 키
+      client-secret: ${KAKAO_CLIENT_SECRET:}  # 보안 > Client Secret
+      scope: ${KAKAO_SCOPE:profile_nickname}  # 이메일 동의 항목을 켰다면 profile_nickname,account_email
+    apple:
+      client-id: ${APPLE_CLIENT_ID:}          # Services ID
+      team-id: ${APPLE_TEAM_ID:}
+      key-id: ${APPLE_KEY_ID:}
+      private-key-path: ${APPLE_PRIVATE_KEY_PATH:}  # AuthKey_XXXX.p8 파일 경로
+      private-key: ${APPLE_PRIVATE_KEY:}
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:3000
+  player-photo:
+    face-detect: ${PLAYER_PHOTO_FACE_DETECT:true}   # 선수 사진 얼굴 인식 (OpenCV). false 면 사진을 위쪽 가운데 기준으로만 자름
+  admin:
+    emails: ${ADMIN_EMAILS:}   # 서버를 켤 때 이 이메일로 가입한 회원을 관리자로 (쉼표로 여러 개, 가입 후 서버를 다시 켜면 적용)
+  community:
+    hot-like-count: 5      # 좋아요가 이만큼 모이면 목록에 "인기" 배지
+    blind-report-count: 5  # 신고가 이만큼 쌓이면 글을 가림 (글쓴이 · 관리자만 열람)
+  upload:
+    dir: ${UPLOAD_DIR:uploads}    # 게시글 이미지를 저장할 폴더 (프로젝트 폴더 기준, git 에는 안 올라감)
+    max-image-bytes: 5242880      # 5MB
+  prediction:
+    win-point: 10          # 승무패 적중
+    exact-bonus: 20        # 정확한 스코어까지 적중하면 추가
+    upset-bonus: 5         # 소수 의견 적중 추가 (참여자 upset-min-total 명 이상, 내 선택 비율 upset-percent% 미만)
+    upset-percent: 25
+    upset-min-total: 5
+
+# API 문서: http://localhost:8080/swagger-ui.html (운영에서 숨기려면 SWAGGER_ENABLED=false)
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+    persist-authorization: true    # 새로고침해도 Authorize 토큰 유지
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
