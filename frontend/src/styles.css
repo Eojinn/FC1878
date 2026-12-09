@@ -60,7 +60,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .col-main { flex: 999 1 560px; min-width: 0; }
 .col-side { flex: 1 1 340px; min-width: 0; }
 .page-narrow { max-width: 880px; width: 100%; margin: 0 auto; }
-.page-narrow.is-wide { max-width: 1200px; }
+/* 대진표: 본문 폭을 넘어 화면 가로를 넓게 씀 (가운데 정렬 유지) */
+.page-narrow.is-wide { --wide: min(1680px, calc(100vw - 48px)); max-width: none; width: var(--wide); margin-left: calc(50% - var(--wide) / 2); }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .more { font-size: 14px; font-weight: 500; }
 .state { padding: 28px 16px; text-align: center; color: var(--sub); }
@@ -1541,21 +1542,34 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .league-card__links { display: flex; flex-wrap: wrap; gap: 6px; }
 .league-card__links .chip { display: inline-flex; align-items: center; color: var(--text); }
 
-/* ===== 토너먼트 대진표 ===== */
+/* ===== 토너먼트 대진표 (가로형: 왼쪽 → 결승 ← 오른쪽) ===== */
 .bracket { display: flex; overflow-x: auto; padding: 4px 0 10px; }
-.bracket__col { display: flex; flex-direction: column; flex: 1 0 180px; max-width: 250px; padding: 0 18px; }
+.bracket__col { position: relative; display: flex; flex-direction: column; flex: 1 0 165px; min-width: 0; padding: 0 14px; }
 .bracket__col:first-child { padding-left: 0; }
 .bracket__col:last-child { padding-right: 0; }
+.bracket__col.is-center { flex-basis: 180px; padding: 0 14px; }
 .bracket__head { margin: 0 0 8px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
   color: var(--sub); border-bottom: 1px solid var(--line); }
 .bracket__body { flex: 1; display: flex; flex-direction: column; }
 .bracket__pair { flex: 1; display: flex; flex-direction: column; position: relative; }
 .bracket__slot { flex: 1; display: flex; align-items: center; position: relative; padding: 4px 0; }
 .bracket__slot > .tie { width: 100%; }
-/* 선: 칸 → 오른쪽, 두 칸을 잇는 세로선, 묶음 가운데 → 다음 라운드 */
-.bracket__col.is-out .bracket__slot::after { content: ''; position: absolute; right: -18px; width: 18px; top: 50%; border-top: 2px solid var(--line); }
-.bracket__col.is-out .bracket__pair.is-pair::after { content: ''; position: absolute; right: -18px; top: 25%; bottom: 25%; border-right: 2px solid var(--line); }
-.bracket__col.is-out .bracket__pair.is-pair::before { content: ''; position: absolute; right: -36px; width: 18px; top: 50%; border-top: 2px solid var(--line); }
+/* 선 (왼쪽 절반): 칸 → 오른쪽, 두 칸을 잇는 세로선, 묶음 가운데 → 다음 라운드 */
+.bracket__col.is-out .bracket__slot::after { content: ''; position: absolute; width: 14px; top: 50%; border-top: 2px solid var(--line); }
+.bracket__col.is-out .bracket__pair.is-pair::after { content: ''; position: absolute; top: 25%; bottom: 25%; }
+.bracket__col.is-out .bracket__pair.is-pair::before { content: ''; position: absolute; width: 14px; top: 50%; border-top: 2px solid var(--line); }
+.bracket__col.is-left.is-out .bracket__slot::after { right: -14px; }
+.bracket__col.is-left.is-out .bracket__pair.is-pair::after { right: -14px; border-right: 2px solid var(--line); }
+.bracket__col.is-left.is-out .bracket__pair.is-pair::before { right: -28px; }
+/* 오른쪽 절반은 좌우 반대로 */
+.bracket__col.is-right.is-out .bracket__slot::after { left: -14px; }
+.bracket__col.is-right.is-out .bracket__pair.is-pair::after { left: -14px; border-left: 2px solid var(--line); }
+.bracket__col.is-right.is-out .bracket__pair.is-pair::before { left: -28px; }
+/* 결승 열: 양옆 준결승에서 들어오는 선 */
+.bracket__col.is-center .bracket__slot::before,
+.bracket__col.is-center .bracket__slot::after { content: ''; position: absolute; width: 14px; top: 50%; border-top: 2px solid var(--line); }
+.bracket__col.is-center .bracket__slot::before { left: -14px; }
+.bracket__col.is-center .bracket__slot::after { right: -14px; }
 .tie { display: flex; flex-direction: column; gap: 2px; padding: 5px 6px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--card-2); color: var(--text); transition: background-color .15s ease, border-color .15s ease; }
 .tie:hover { opacity: 1; background: var(--card-hover); border-color: var(--sub); }
@@ -1565,21 +1579,22 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .tie__live { padding: 1px 6px; border-radius: 4px; background: var(--accent); color: #FFFFFF; font-weight: 800; }
 .tie__agg-label { margin-left: auto; font-weight: 700; }
 .tie__agg-label + .tie__agg-label { margin-left: 0; }
-.tie__team { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 7px; min-height: 26px;
-  padding: 0 4px; border-radius: 6px; font-size: 13px; }
+.tie__team { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; min-height: 24px;
+  padding: 0 4px; border-radius: 6px; font-size: 12.5px; }
 .tie__team.is-win { font-weight: 800; background: rgba(255, 255, 255, .05); box-shadow: inset 3px 0 0 var(--accent-ink); }
 .tie__team.is-lose { color: var(--sub); }
 .tie__team.is-lose .num { opacity: .7; }
-.tie__legs { font-size: 11px; color: var(--sub); font-weight: 500; }
+.tie__legs { font-size: 10px; color: var(--sub); font-weight: 500; }
 .tie__score { font-family: var(--font-num); font-size: 15px; min-width: 18px; text-align: right; }
 .tie__pen { margin-left: 2px; font-size: 11px; font-weight: 600; color: var(--sub); }
-.bracket__col { position: relative; }
 .bracket__third { display: flex; flex-direction: column; gap: 6px; }
-.bracket__col .bracket__third { position: absolute; left: 18px; right: 0; bottom: 4px; }
-.bracket__col:first-child .bracket__third { position: static; margin-top: 12px; }
-.champion { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+.bracket__col .bracket__third { position: absolute; left: 14px; right: 14px; bottom: 4px; }
+.ko > .bracket__third { max-width: 230px; margin-top: 12px; }
+/* 우승: 결승 칸 위 (가운데 열 윗부분) */
+.champion { position: absolute; left: 14px; right: 14px; top: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 8px; border-radius: 12px; text-align: center;
   background: linear-gradient(0deg, rgba(242, 182, 48, .14), rgba(242, 182, 48, .14)), var(--card-2); border: 1px solid #8A6A1E; color: #F2B630; }
-.champion__label { font-weight: 800; }
+.champion__label { font-size: 12px; font-weight: 800; letter-spacing: .1em; }
 .champion strong { color: var(--text); font-size: 16px; }
 .bracket__col.is-final .bracket__body .tie { border-color: #8A6A1E; box-shadow: 0 0 0 1px rgba(242, 182, 48, .35); }
 .bracket__col.is-final .bracket__head { color: #F2B630; }

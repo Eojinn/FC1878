@@ -83,3 +83,20 @@ export function championOf(columns) {
   const t = final.ties[0];
   return t.teams.find((x) => x.id === t.winnerId) || null;
 }
+
+/**
+ * 양쪽 대진표로 나누기: 각 라운드의 앞쪽 절반은 왼쪽, 뒤쪽 절반은 오른쪽.
+ * (buildBracket 순서상 앞 절반끼리 · 뒤 절반끼리 만나므로 결승에서 양쪽이 만남)
+ * 마지막 라운드가 한 경기(결승)면 가운데 열로 뺌
+ * @return { left: column[], center: column|null, right: column[] } (right는 가운데 → 바깥 순서)
+ */
+export function splitBracket(columns) {
+  const last = columns[columns.length - 1];
+  const center = last && last.ties.length === 1 ? last : null;
+  const sides = center ? columns.slice(0, -1) : columns;
+  const half = (c) => Math.ceil(c.ties.length / 2);
+  // 한쪽만 보면 경기 수가 절반이 되므로, 이어지는지(linked)는 원래 값 그대로
+  const left = sides.map((c) => ({ ...c, ties: c.ties.slice(0, half(c)) }));
+  const right = sides.map((c) => ({ ...c, ties: c.ties.slice(half(c)) })).filter((c) => c.ties.length).reverse();
+  return { left, center, right };
+}
