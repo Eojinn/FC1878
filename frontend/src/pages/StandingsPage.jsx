@@ -36,7 +36,8 @@ export default function StandingsPage() {
   };
 
   return (
-    <div className="stack page-narrow">
+    // 대진표는 열이 많아서 넓게
+    <div className={'stack page-narrow' + (type === 'teams' && isTournament && stage === 'knockout' ? ' is-wide' : '')}>
       <h1 className="h1">순위</h1>
       <div className="tb-tabs standings-tabs" role="tablist" aria-label="순위 종류">
         {TABS.map((t) => (

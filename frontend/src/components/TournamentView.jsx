@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
+import { buildBracket, championOf, THIRD_PLACE } from '../utils/bracket';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -27,7 +28,7 @@ function MatchCard({ f }) {
   const played = f.status === 'FINISHED' || f.status === 'LIVE';
   const side = (team, score, key) => (
     <div className={'ko-match__team' + (win === key ? ' is-win' : win ? ' is-lose' : '')}>
-      <Emblem src={team.logoUrl} name={team.name} size={22} />
+      <Emblem src={team.logoUrl} name={team.name} size={20} />
       <span className="ellipsis">{team.name}</span>
       <strong className="num">{played ? score : ''}</strong>
     </div>
@@ -58,23 +59,115 @@ export function StageTabs({ externalId, stage, onChange }) {
   );
 }
 
-/** 토너먼트: 라운드별 열 (32강 → 16강 → … → 결승), 옆으로 밀어서 봄 */
+/** 맞대결 한 칸의 팀 한 줄 (엠블럼 · 이름 · 점수, 이긴 팀 강조) */
+function TieTeam({ tie, team, index }) {
+  const win = tie.winnerId === team.id;
+  const lose = tie.winnerId != null && !win;
+  const legs = tie.legs.length > 1 && tie.status !== 'upcoming';
+  return (
+    <div className={'tie__team' + (win ? ' is-win' : '') + (lose ? ' is-lose' : '')}>
+      <Emblem src={team.logoUrl} name={team.name} size={20} />
+      <span className="ellipsis">{team.name}</span>
+      {legs && (
+        <span className="tie__legs" title="1차전 · 2차전">
+          {tie.legs.map((f) => (f.status === 'SCHEDULED' ? '-' : (f.home.id === team.id ? f.homeScore : f.awayScore))).join(' · ')}
+        </span>
+      )}
+      <strong className="tie__score num">
+        {tie.agg ? tie.agg[index] : ''}
+        {tie.pens && <small className="tie__pen">({tie.pens[team.id]})</small>}
+      </strong>
+    </div>
+  );
+}
+
+/** 맞대결 카드: 두 팀 (+ 진행 중 / 예정이면 상태 줄). 누르면 (2차전이 있으면 마지막) 경기 상세 */
+function TieCard({ tie }) {
+  const f = tie.legs[tie.legs.length - 1];
+  const live = tie.status === 'live';
+  const labels = [tie.legs.length > 1 && (tie.status === 'upcoming' ? '1 · 2차전' : '합계'), tie.pens && '승부차기'].filter(Boolean);
+  // 끝난 경기는 날짜를 툴팁으로만 (칸을 낮게 해서 대진표가 한 화면에 들어오도록)
+  const showMeta = live || tie.status === 'upcoming' || labels.length > 0;
+  return (
+    <Link to={`/fixtures/${f.id}`} title={kickoffLabel(tie.kickoffAt)}
+          className={'tie' + (live ? ' is-live' : '') + (tie.status === 'upcoming' ? ' is-upcoming' : '')}>
+      {showMeta && (
+        <span className="tie__meta">
+          {live && <><span className="tie__live">LIVE</span>{f.elapsed != null && `${f.elapsed}′`}</>}
+          {tie.status === 'upcoming' && kickoffLabel(tie.kickoffAt)}
+          {labels.length > 0 && <span className="tie__agg-label">{labels.join(' · ')}</span>}
+        </span>
+      )}
+      {tie.teams.map((t, i) => <TieTeam key={t.id} tie={tie} team={t} index={i} />)}
+    </Link>
+  );
+}
+
+/** 3·4위전 (대진표 선과는 따로) */
+function ThirdPlace({ ties }) {
+  return (
+    <div className="bracket__third">
+      <h3 className="bracket__head">{THIRD_PLACE}</h3>
+      {ties.map((t) => <TieCard key={t.key} tie={t} />)}
+    </div>
+  );
+}
+
+/** 우승 팀 표시 (결승이 끝났을 때) */
+function Champion({ team }) {
+  return (
+    <div className="champion">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+           strokeLinejoin="round" aria-hidden="true">
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" />
+      </svg>
+      <span className="champion__label">우승</span>
+      <Emblem src={team.logoUrl} name={team.name} size={26} />
+      <strong>{team.name}</strong>
+    </div>
+  );
+}
+
+/**
+ * 토너먼트 대진표: 라운드마다 한 열, 다음 라운드에서 만나는 맞대결끼리 선으로 이어 줌.
+ * 1 · 2차전은 한 칸으로 묶어 합계, 승부차기는 괄호. 3·4위전은 대진표 아래에 따로
+ */
 export function KnockoutBracket({ leagueId }) {
   const { data, loading, error } = useAsync(() => api.tournament(leagueId), [leagueId]);
-  const rounds = data?.knockout || [];
+  const { columns, third } = buildBracket(data?.knockout);
+  const champion = championOf(columns);
   return (
     <section className="card ko" aria-label="토너먼트">
-      <StateBox loading={loading} error={error} empty={!rounds.length} emptyText="아직 토너먼트 경기가 없어요.">
-        <div className="ko__rounds">
-          {rounds.map((r) => (
-            <div key={r.round} className="ko__round">
-              <h3 className="ko__title">{r.round} <span className="muted small">{r.fixtures.length}경기</span></h3>
-              <div className="ko__list">
-                {r.fixtures.map((f) => <MatchCard key={f.id} f={f} />)}
+      <StateBox loading={loading} error={error} empty={!columns.length && !third.length} emptyText="아직 토너먼트 경기가 없어요.">
+        {champion && <Champion team={champion} />}
+        <div className="bracket">
+          {columns.map((c, ci) => {
+            const linkedIn = ci > 0 && columns[ci - 1].linked;
+            // 다음 라운드로 이어지는 열은 두 칸씩 묶어서 오른쪽에 ㄷ자 선
+            const groups = c.linked
+              ? Array.from({ length: c.ties.length / 2 }, (_, i) => c.ties.slice(i * 2, i * 2 + 2))
+              : c.ties.map((t) => [t]);
+            return (
+              <div key={c.round} className={'bracket__col' + (c.linked ? ' is-out' : '') + (linkedIn ? ' is-in' : '') + (c.round === '결승' ? ' is-final' : '')}>
+                <h3 className="bracket__head">{c.round}</h3>
+                <div className="bracket__body">
+                  {groups.map((g) => (
+                    <div key={g.map((t) => t.key).join('|')} className={'bracket__pair' + (g.length === 2 ? ' is-pair' : '')}>
+                      {g.map((t) => (
+                        <div key={t.key} className="bracket__slot"><TieCard tie={t} /></div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                {/* 3·4위전은 결승 열 아래쪽 빈 자리에 */}
+                {ci === columns.length - 1 && third.length > 0 && <ThirdPlace ties={third} />}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+        {third.length > 0 && !columns.length && (
+          <ThirdPlace ties={third} />
+        )}
       </StateBox>
     </section>
   );
