@@ -32,6 +32,7 @@ export const api = {
   fixtures: (params) => request('/fixtures', { params }),
   fixture: (id) => request(`/fixtures/${id}`),
   headToHead: (id) => request(`/fixtures/${id}/h2h`),
+  matchLineups: (id) => request(`/fixtures/${id}/lineups`),
   ratings: (id) => request(`/fixtures/${id}/ratings`),
   review: (id) => request(`/fixtures/${id}/review`),
   saveRatings: (id, body) => request(`/fixtures/${id}/ratings`, { method: 'PUT', body }),

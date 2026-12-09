@@ -11,6 +11,7 @@
 # football:
 #   api:
 #     key: football-data.org_토큰_32자            # 영문·숫자로 된 토큰으로 바꾸기
+#     lineups: true                               # 경기 라인업 켜기 (Deep Data 유료 플랜일 때만)
 
 # jwt:
 #   secret: 무작위_64자                           # 안 쓰면 실행마다 임시 키 (README 'JWT 비밀 값' 참고)

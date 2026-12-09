@@ -117,4 +117,23 @@ public final class FootballDataDtos {
     public record TableRow(int position, TeamRef team, int playedGames, String form, int won, int draw, int lost,
                            int points, int goalsFor, int goalsAgainst) {
     }
+
+    /**
+     * 경기 하나 상세 (GET /matches/{id}) 중 라인업 부분.
+     * 라인업 · 벤치 · 포메이션은 football-data.org Deep Data 플랜부터 채워짐 (무료 플랜은 비어 있음)
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MatchDetail(Integer id, String status, LineupTeam homeTeam, LineupTeam awayTeam) {
+    }
+
+    /** 경기 상세의 한 팀: 포메이션(예: "4-3-3"), 감독, 선발 11명(lineup), 교체 명단(bench) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record LineupTeam(Integer id, String name, String shortName, String formation, Coach coach,
+                             List<LineupPlayer> lineup, List<LineupPlayer> bench) {
+    }
+
+    /** 라인업의 선수 한 명 (position 예: "Goalkeeper", "Centre-Back", "Left Winger", 없을 수도 있음) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record LineupPlayer(Integer id, String name, String position, Integer shirtNumber) {
+    }
 }

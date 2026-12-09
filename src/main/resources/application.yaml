@@ -42,6 +42,8 @@ football:
     competitions: PL,PD,SA,BL1,FL1,CL,ELC,DED,PPL,BSA,WC,EC
     fixture-sync-ms: 120000                 # 경기 동기화 주기 (2분, 요청 1회)
     standings-sync-ms: 10800000             # 순위 동기화 주기 (3시간, 대회 수만큼 요청)
+    # 경기 상세 라인업: football-data.org Deep Data 플랜(유료)부터 제공. false 면 화면에 "준비 중" 만 표시 (외부 요청 없음)
+    lineups: ${FOOTBALL_API_LINEUPS:false}
 
 app:
   # AI 축구 챗봇: Google Gemini API (AI Studio 에서 무료 키 발급). 키가 비어 있으면 챗봇 창에 "연결 전"만 표시

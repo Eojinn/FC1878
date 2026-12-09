@@ -157,6 +157,23 @@ public class FootballDataClient {
         }
     }
 
+    /**
+     * 경기 하나 상세 (GET /matches/{id}, 요청 1회): 라인업 · 벤치 · 포메이션.
+     * 실패하면 ApiStatusException
+     */
+    public MatchDetail matchDetail(int externalMatchId) {
+        throttle();
+        try {
+            return restClient.get()
+                    .uri("/matches/{id}", externalMatchId)
+                    .retrieve()
+                    .body(MatchDetail.class);
+        } catch (RestClientResponseException e) {
+            logError("match " + externalMatchId, e);
+            throw new ApiStatusException(e.getStatusCode().value());
+        }
+    }
+
     /** football-data.org 가 오류 상태 코드를 돌려줌 */
     public static class ApiStatusException extends RuntimeException {
         private final int status;
