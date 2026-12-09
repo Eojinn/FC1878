@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/bracket';
+import { CHAMPIONS_HISTORY } from '../utils/championsHistory';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -45,8 +46,8 @@ function MatchCard({ f }) {
   );
 }
 
-/** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 */
-export const HISTORY_LEAGUES = [2000];
+/** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 · 챔피언스리그 */
+export const HISTORY_LEAGUES = Object.keys(CHAMPIONS_HISTORY).map(Number);
 
 /** 조별리그 · 토너먼트 (· 역대 우승) 탭 */
 export function StageTabs({ externalId, stage, onChange }) {

@@ -66,7 +66,7 @@ export default function StandingsPage() {
       )}
       {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} />}
       {type === 'teams' && isTournament && stage === 'history' && HISTORY_LEAGUES.includes(league.externalId) && (
-        <ChampionsHistory leagueId={leagueId} />
+        <ChampionsHistory leagueId={leagueId} externalId={league.externalId} />
       )}
     </div>
   );
