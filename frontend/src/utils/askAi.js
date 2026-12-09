@@ -8,3 +8,4 @@ export const ASK_EVENT = 'fc1878:ask';
 export function askAi(question) {
   window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: { question } }));
 }
+

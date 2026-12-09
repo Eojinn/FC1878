@@ -1598,3 +1598,4 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .champion strong { color: var(--text); font-size: 16px; }
 .bracket__col.is-final .bracket__body .tie { border-color: #8A6A1E; box-shadow: 0 0 0 1px rgba(242, 182, 48, .35); }
 .bracket__col.is-final .bracket__head { color: #F2B630; }
+
