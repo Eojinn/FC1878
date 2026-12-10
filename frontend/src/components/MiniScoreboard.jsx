@@ -131,8 +131,9 @@ export default function MiniScoreboard() {
   /** "항상 위" 창으로 꺼내기 (크롬 · 엣지) */
   const openPip = async () => {
     try {
-      const w = await window.documentPictureInPicture.requestWindow({ width: 340, height: 64 + ids.length * 76 });
+      const w = await window.documentPictureInPicture.requestWindow({ width: 360, height: 70 + ids.length * 76 });
       copyStyles(w);
+      w.document.title = 'FC1878 실시간 스코어';
       w.document.body.className = 'mini-pip-body';
       w.addEventListener('pagehide', () => setPip(null));
       setPip(w);
@@ -148,6 +149,13 @@ export default function MiniScoreboard() {
   const content = (
     <>
       <div className="mini-score__head" onPointerDown={pip ? undefined : startDrag}>
+        {/* 다른 창으로 꺼냈을 때는 어느 사이트 창인지 알 수 있게 FC1878 로고 */}
+        {pip && (
+          <span className="mini-score__brand">
+            <span className="logo__mark" aria-hidden="true">18</span>
+            <span className="mini-score__brand-text">FC1878</span>
+          </span>
+        )}
         <strong>실시간 스코어</strong>
         {liveCount > 0 && <span className="mini-score__live">LIVE {liveCount}</span>}
         <span className="mini-score__tools">

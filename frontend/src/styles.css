@@ -1731,3 +1731,9 @@ a.player-hero__team:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .mini-match__dot, .mini-match.is-goal .mini-match__score { animation: none; }
 }
+/* "항상 위" 창의 FC1878 로고 */
+.mini-score__brand { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 0; margin-right: 2px; border: 0; border-right: 1px solid var(--line);
+  background: transparent; color: var(--text); }
+.mini-score__brand .logo__mark { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
+.mini-score__brand-text { font-family: var(--font-num); font-weight: 700; font-size: 14px; letter-spacing: -0.02em; }
+.mini-score.is-pip .mini-score__head { height: 42px; }
