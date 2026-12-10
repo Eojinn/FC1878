@@ -261,13 +261,21 @@ public class FootballSyncService {
         };
     }
 
-    /** "GROUP_A" → "A" (조가 없는 리그는 null) */
+    /** 조 이름으로 인정하는 모양: 알파벳 1~2자 (A ~ L 등) */
+    private static final java.util.regex.Pattern GROUP_NAME = java.util.regex.Pattern.compile("[A-Z]{1,2}");
+
+    /**
+     * football-data 순위표의 group 값 → 조 이름 ("GROUP_A" · "Group A" → "A").
+     * 일반 리그도 group 칸에 "Matchday" 같은 값이 올 때가 있어서, 알파벳 1~2자인 진짜 조 이름만 남기고 나머지는 null
+     * (null 이면 화면에 "○조" 머리 줄이 생기지 않음)
+     */
     static String groupOf(String group) {
         if (group == null || group.isBlank()) return null;
         String g = group.trim();
-        if (g.startsWith("GROUP_")) g = g.substring("GROUP_".length());
-        else if (g.startsWith("Group ")) g = g.substring("Group ".length());
-        return g.length() > 20 ? g.substring(0, 20) : g;
+        if (g.regionMatches(true, 0, "GROUP_", 0, 6)) g = g.substring(6);
+        else if (g.regionMatches(true, 0, "Group ", 0, 6)) g = g.substring(6);
+        g = g.trim().toUpperCase(java.util.Locale.ROOT);
+        return GROUP_NAME.matcher(g).matches() ? g : null;
     }
 
     /** "W,W,D,L,W" → "WWDLW" */

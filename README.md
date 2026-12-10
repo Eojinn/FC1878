@@ -103,7 +103,7 @@
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V27`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V28`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -157,7 +157,7 @@ FC1878
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
 │       ├── face                  # OpenCV 정면 얼굴 인식 모델 (Haar cascade)
-│       └── db/migration          # Flyway SQL (V1__init.sql … V27)
+│       └── db/migration          # Flyway SQL (V1__init.sql … V28)
 └── frontend                      # React + Vite
     ├── public                    # 브라우저 탭 아이콘 (favicon, 방패 로고) · 홈 화면 아이콘
     └── src
@@ -205,7 +205,7 @@ flowchart TB
 
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
-        mysql[("MySQL<br/>Flyway V1~V27")]
+        mysql[("MySQL<br/>Flyway V1~V28")]
         redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹")]
         files[("uploads/<br/>게시글 이미지")]
     end
@@ -247,7 +247,7 @@ football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5�
 
 ## 🗄️ DB 구조
 
-MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V27`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
+MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V28`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
 그림은 GitHub 에서 자동으로 그려집니다(Mermaid). `PK` 기본 키 · `FK` 외래 키 · `UK` 중복 금지.
 
 ### 경기 데이터 (football-data.org · Wikidata 에서 받아 저장)
@@ -506,7 +506,7 @@ erDiagram
 - **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
 - **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
 - **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
-- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V28__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V29__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
 
 ### Redis (DB 밖에 따로 저장하는 값)
 
@@ -747,7 +747,7 @@ frontend/dist/
 - 대회 목록은 `application.yaml` 의 `football.api.competitions` 에서 바꿉니다. 유로파리그 · FA컵 같은 컵 대회는 무료 플랜에 없습니다(유료 플랜으로 바꾸면 코드만 추가).
 - 월드컵 · 유로(국가대표 대회)는 경기 · 순위 · 득점만 받고, 선수 스쿼드 동기화에서는 뺍니다. 넣으면 선수 소속팀이 국가대표로 바뀌기 때문입니다(`FootballApiProperties.clubCompetitions()`).
 - 순위표 기본 시즌은 리그마다 "순위표가 있는 가장 최근 시즌"입니다. 브라질은 1~12월 시즌, 유로는 4년마다라서 하나의 설정값으로 맞출 수 없기 때문입니다(없으면 `football.api.season`).
-- 조별리그가 있는 대회는 `standing.group_name`(`V27`)에 조 이름을 저장하고, 순위표 · 실시간 순위표를 조별로 나눠 보여 줍니다.
+- 조별리그가 있는 대회는 `standing.group_name`(`V27`)에 조 이름을 저장하고, 순위표 · 실시간 순위표를 조별로 나눠 보여 줍니다. 알파벳 1~2자(A ~ L)인 진짜 조 이름만 저장해서, 일반 리그 순위표에 오는 "Matchday" 같은 값은 무시합니다(`V28` 이 예전에 잘못 저장된 값을 정리).
 - 3시간마다 대회별 **시즌 경기 전체**(`GET /competitions/{code}/matches`)를 받아 DB 에 채웁니다. 2분 동기화는 어제 ~ 6일 뒤만 받아서, 지난 라운드와 토너먼트 대진은 이 작업으로 들어옵니다. 한꺼번에 들어온 지난 경기는 실시간 푸시 · 실시간 순위표 · 승부예측 정산 대상에서 뺍니다.
 
 - 환경변수 `FOOTBALL_API_KEY` 에 football-data.org 토큰을 넣으면 2분마다 경기, 3시간마다 순위가 동기화되고
