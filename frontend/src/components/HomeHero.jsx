@@ -9,7 +9,7 @@ import Emblem from './Emblem';
  * 홈 맨 위 배너: 몇 초마다 자동으로 넘어가며 주요 화면을 보여 줌
  * (오늘의 빅매치 승부예측 · 축구 뉴스 · 커뮤니티 인기글 · 이적시장 · 월드컵 역대 우승 · 전술판).
  * - 데이터가 없는 슬라이드는 빼고, 마우스를 올리거나 키보드로 들어오면 · 탭이 안 보이면 멈춤
- * - 점 · 화살표 · 좌우 스와이프로 직접 넘길 수 있음
+ * - 아래 이름 탭 · 화살표 · 좌우 스와이프로 직접 넘길 수 있음
  */
 
 const INTERVAL_MS = 6000;
@@ -82,10 +82,11 @@ export default function HomeHero({ leagues = [], featured }) {
   const worldCup = leagues.find((l) => l.externalId === 2000);
 
   const slides = [];
-  if (featured) slides.push({ key: 'match', node: <MatchSlide fixture={featured} /> });
+  if (featured) slides.push({ key: 'match', label: '빅매치', node: <MatchSlide fixture={featured} /> });
   if (news?.items?.length) {
     slides.push({
       key: 'news',
+      label: '축구 뉴스',
       node: <ListSlide tone="blue" kicker="축구 뉴스" title="지금 가장 새로운 소식" to="/news" cta="뉴스 더 보기" icon="📰"
                        items={news.items.slice(0, 3).map((n) => ({ key: n.link, title: n.title, meta: [n.source, n.publishedAt && relativeTime(n.publishedAt)].filter(Boolean).join(' · ') }))} />,
     });
@@ -93,6 +94,7 @@ export default function HomeHero({ leagues = [], featured }) {
   if (posts?.content?.length) {
     slides.push({
       key: 'posts',
+      label: '인기글',
       node: <ListSlide tone="purple" kicker="커뮤니티 · 이번 주 인기글" title="팬들이 가장 많이 본 글" to="/community" cta="커뮤니티 가기" icon="💬"
                        items={posts.content.slice(0, 3).map((p) => ({ key: p.id, title: p.title, meta: `👍 ${num(p.likeCount)} · 💬 ${num(p.commentCount)}` }))} />,
     });
@@ -100,6 +102,7 @@ export default function HomeHero({ leagues = [], featured }) {
   if (transfers?.items?.length) {
     slides.push({
       key: 'transfers',
+      label: '이적시장',
       node: <ListSlide tone="green" kicker="이적시장" title="이번 이적시장 최고 이적료" to="/transfers" cta="이적시장 보기" icon="🔁"
                        items={transfers.items.slice(0, 3).map((t) => ({
                          key: t.id,
@@ -111,6 +114,7 @@ export default function HomeHero({ leagues = [], featured }) {
   if (worldCup) {
     slides.push({
       key: 'worldcup',
+      label: '월드컵 역대 우승',
       node: <Slide tone="gold" kicker="월드컵 · 역대 우승" title="1930년부터 2026년까지, 우승국 한눈에" to={`/standings?league=${worldCup.id}&stage=history`}
                    cta="역대 우승 보기" visual={<span className="hero-icon">🏆</span>}>
         <p className="hero-slide__desc">브라질 5회, 독일 · 이탈리아 4회… 나라별 우승 횟수와 연도별 결승 기록</p>
@@ -119,6 +123,7 @@ export default function HomeHero({ leagues = [], featured }) {
   }
   slides.push({
     key: 'tactics',
+    label: '전술판',
     node: <Slide tone="teal" kicker="전술판" title="나만의 전술을 그리고 공유하세요" to="/tacticboard" cta="전술판 열기"
                  visual={<span className="hero-icon">📋</span>}>
       <p className="hero-slide__desc">포메이션을 고르고 선수를 끌어다 놓고, 움직임을 그려서 커뮤니티 글에 붙일 수 있어요.</p>
@@ -129,6 +134,7 @@ export default function HomeHero({ leagues = [], featured }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef(null);
+  const tabsRef = useRef(null);
   const at = count ? index % count : 0;
 
   const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
@@ -139,6 +145,14 @@ export default function HomeHero({ leagues = [], featured }) {
     const timer = setInterval(() => { if (!document.hidden) setIndex((i) => (i + 1) % count); }, INTERVAL_MS);
     return () => clearInterval(timer);
   }, [paused, count]);
+
+  // 좁은 화면에서 탭이 가로로 넘칠 때: 지금 탭이 보이도록 탭 줄만 옆으로 (페이지는 안 움직임)
+  useEffect(() => {
+    const bar = tabsRef.current;
+    const tab = bar?.children[at];
+    if (!tab || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [at]);
 
   if (!count) return null;
   return (
@@ -166,12 +180,13 @@ export default function HomeHero({ leagues = [], featured }) {
         <>
           <button type="button" className="hero__arrow is-prev" onClick={() => go(at - 1)} aria-label="이전 소식">‹</button>
           <button type="button" className="hero__arrow is-next" onClick={() => go(at + 1)} aria-label="다음 소식">›</button>
-          <div className="hero__dots" role="tablist" aria-label="소식 고르기">
+          {/* 아래 이름 탭: 지금 슬라이드는 밑줄이 다음으로 넘어갈 때까지 차오름 */}
+          <div ref={tabsRef} className="hero__tabs" role="tablist" aria-label="소식 고르기">
             {slides.map((s, i) => (
-              <button key={s.key} type="button" role="tab" aria-selected={i === at} aria-label={`${i + 1}번째 소식`}
-                      className={'hero__dot' + (i === at ? ' is-active' : '') + (paused ? ' is-paused' : '')}
+              <button key={s.key} type="button" role="tab" aria-selected={i === at}
+                      className={'hero__tab' + (i === at ? ' is-active' : '') + (paused ? ' is-paused' : '')}
                       onClick={() => go(i)}>
-                {/* 지금 슬라이드는 다음으로 넘어갈 때까지 채워지는 막대 */}
+                {s.label}
                 {i === at && <span key={`${at}-${paused}`} className="hero__progress" style={{ animationDuration: `${INTERVAL_MS}ms` }} />}
               </button>
             ))}
