@@ -85,7 +85,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .emblem--fallback { border-radius: 50%; color: #FFFFFF; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-num); }
 
 /* ===== 헤더 ===== */
-.header { background: var(--card); border-bottom: 1px solid var(--line); }
+.header { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line); transition: box-shadow .2s ease; }
+/* 스크롤해서 내려가면 헤더 아래 그림자로 본문과 구분 */
+.header.is-scrolled { box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+/* #이동 · scrollIntoView 가 고정 헤더 밑에 가려지지 않게 */
+html { scroll-padding-top: calc(var(--header-h, 0px) + 12px); }
 .header__inner { padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .header__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .header__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; }
@@ -403,7 +407,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .tb-page { width: min(1600px, calc(100vw - 64px)); margin-left: calc(50% - min(800px, 50vw - 32px)); }
 /* 팀 설정·선수 교체 패널은 왼쪽, 피치는 오른쪽 */
 .tb-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
-.tb-side { position: sticky; top: 16px; order: -1; }
+.tb-side { position: sticky; top: calc(var(--header-h, 0px) + 16px); order: -1; }
 .tb-tabs--main { margin-bottom: 2px; }
 .tb-panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .tb-panel .field select, .tb-panel .field input { width: 100%; }
@@ -1346,7 +1350,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .lb-slot__team { max-width: 100%; margin-top: -3px; font-size: 11px; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-role--GK { background: #C9A227; } .lb-role--DF { background: #3B6FD8; } .lb-role--MF { background: #2E9E5B; } .lb-role--FW { background: #D2354A; }
 .lb-notice { text-align: center; margin: 0; }
-.lb-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+.lb-side { position: sticky; top: calc(var(--header-h, 0px) + 16px); display: flex; flex-direction: column; gap: 14px; }
 .lb-panel { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .lb-panel .h3 { margin: 4px 0 0; }
 .lb-panel > p { margin: 0; }
@@ -1464,7 +1468,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 
 /* ===== 홈: 왼쪽 인기 리그 메뉴 ===== */
 .home-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
-.home-layout__left { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius, 16px); }
+.home-layout__left { position: sticky; top: calc(var(--header-h, 0px) + 16px); max-height: calc(100vh - var(--header-h, 0px) - 32px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius, 16px); }
 .home-layout__main { min-width: 0; }
 .league-menu { padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .league-menu__group { display: flex; flex-direction: column; gap: 8px; }
@@ -1821,3 +1825,11 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .hero__track { transition: none; }
   .hero__progress { animation: none; transform: none; }
 }
+
+/* 좁은 화면: 스크롤해서 내려가면 헤더 윗줄(로고 · 검색 · 로그인)을 위로 밀어 숨기고 메뉴 줄만 보이게 → 본문이 덜 가려짐
+   (높이를 줄이지 않고 밀어 올리기만 해서 본문이 덜컥 움직이지 않음) */
+@media (max-width: 640px) {
+  .header { transition: box-shadow .2s ease, transform .25s ease; }
+  .header.is-scrolled { transform: translateY(calc(-1 * var(--header-collapse, 0px))); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .header { transition: none; } }
