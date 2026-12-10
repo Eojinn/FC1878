@@ -1760,8 +1760,8 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .hero { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--card); }
 .hero__track { display: flex; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
 .hero__item { flex: 0 0 100%; min-width: 0; }
-.hero-slide { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: center; gap: 24px;
-  min-height: 236px; padding: 30px 64px 44px; }
+.hero-slide { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: 20px;
+  min-height: 220px; padding: 26px 68px 42px 60px; }
 /* 슬라이드마다 다른 색 그라데이션 */
 .hero-slide--red { background: radial-gradient(120% 140% at 100% 0%, rgba(215, 38, 61, .45), transparent 60%), var(--card); }
 .hero-slide--blue { background: radial-gradient(120% 140% at 100% 0%, rgba(91, 141, 239, .38), transparent 60%), var(--card); }
@@ -1784,7 +1784,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .hero-slide__visual { display: flex; align-items: center; justify-content: center; }
 .hero-match { display: flex; align-items: center; gap: 14px; }
 .hero-match__vs { font-family: var(--font-num); font-size: 22px; font-weight: 800; color: var(--sub); }
-.hero-icon { font-size: 96px; line-height: 1; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .45)); }
+.hero-icon { font-size: 84px; line-height: 1; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .45)); }
 .hero-ratio { display: flex; flex-direction: column; gap: 6px; width: min(420px, 100%); }
 .hero-ratio__bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 3px; background: var(--bg); }
 .hero-ratio__label { font-size: 12px; color: var(--sub); }
@@ -1805,7 +1805,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .hero__progress { position: absolute; inset: 0; transform-origin: left; background: var(--text); animation: hero-progress linear forwards; }
 .hero__dot.is-paused .hero__progress { animation-play-state: paused; }
 @keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .hero-slide { grid-template-columns: minmax(0, 1fr); padding: 24px 22px 44px; min-height: 0; }
   .hero-slide__visual { display: none; }
   .hero-slide__title { font-size: 22px; }

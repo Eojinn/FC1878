@@ -81,14 +81,13 @@ export default function HomePage() {
   const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
 
   return (
-    <div className="stack-lg">
-      {/* 맨 위: 자동으로 넘어가는 주요 소식 배너 */}
-      <HomeHero leagues={leagues} featured={featured} />
-      <div className="home-layout">
-        <aside className="home-layout__left">
-          <PopularLeagues leagues={leagues} />
-        </aside>
-        <div className="stack-lg home-layout__main">
+    <div className="home-layout">
+      <aside className="home-layout__left">
+        <PopularLeagues leagues={leagues} />
+      </aside>
+      <div className="stack-lg home-layout__main">
+        {/* 맨 위: 자동으로 넘어가는 주요 소식 배너 (왼쪽 리그 메뉴 옆) */}
+        <HomeHero leagues={leagues} featured={featured} />
         {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
         {/* 가운데: 경기 일정을 크게 / 오른쪽: 작은 승부예측 카드 → 순위 · 득점 · 랭킹 · 인기글 */}
         <div className="row row--top">
@@ -115,7 +114,6 @@ export default function HomePage() {
             <RankingMini />
             <PopularPosts />
           </aside>
-        </div>
         </div>
       </div>
     </div>

@@ -38,9 +38,9 @@ function MatchSlide({ fixture: f }) {
            to={`/fixtures/${f.id}`} cta="지금 예측하기"
            visual={(
              <div className="hero-match">
-               <Emblem src={f.home.logoUrl} name={f.home.name} size={92} />
+               <Emblem src={f.home.logoUrl} name={f.home.name} size={76} />
                <span className="hero-match__vs">VS</span>
-               <Emblem src={f.away.logoUrl} name={f.away.name} size={92} />
+               <Emblem src={f.away.logoUrl} name={f.away.name} size={76} />
              </div>
            )}>
       <p className="hero-slide__desc">{f.league.name} · {kickoffLabel(f.kickoffAt)} 킥오프</p>
