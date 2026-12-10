@@ -60,6 +60,8 @@ export const api = {
 
   // 해외축구 뉴스
   news: (params) => request('/news', { params }),
+  /** 해외 매체 (BBC · ESPN · 가디언 RSS + AI 번역). translating 이면 잠시 뒤 다시 요청 */
+  newsGlobal: (params) => request('/news/global', { params }),
 
   // 이적시장
   transfers: (params) => request('/transfers', { params }),

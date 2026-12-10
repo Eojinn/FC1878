@@ -1678,3 +1678,12 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .lu-player__num { width: 24px; height: 24px; font-size: 11px; }
   .lu-player__name { font-size: 9px; }
 }
+
+/* ===== 해외 매체 뉴스 (RSS + AI 번역) ===== */
+.news-source-tabs__badge { margin-left: 4px; padding: 1px 6px; border-radius: 5px; background: var(--card-2); color: var(--sub); font-size: 11px; font-weight: 700; }
+.tb-tab.is-active .news-source-tabs__badge { background: rgba(255, 255, 255, .2); color: inherit; }
+.news-global-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.news-original-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); cursor: pointer; }
+.news-item__original { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); }
+.news-item__ai { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); font-size: 11px; color: var(--sub); }
+.news-translating { margin: 0; }
