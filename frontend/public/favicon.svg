@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- FC1878 로고 (헤더의 빨간 네모 "18"과 같은 모양) -->
-  <rect width="64" height="64" rx="17" fill="#D7263D"/>
-  <text x="32" y="43.5" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif"
-        font-size="30" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">18</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56">
+  <!-- FC1878 로고 (헤더의 방패 엠블럼과 같은 모양: src/components/Logo.jsx) -->
+  <path d="M24 1.5 L45 7.5 V26 C45 40.5 35.6 49.6 24 54.5 C12.4 49.6 3 40.5 3 26 V7.5 Z" fill="#D7263D"/>
+  <path d="M24 1.5 L45 7.5 V19 H3 V7.5 Z" fill="#9E1528"/>
+  <path d="M24 5.8 L41 10.6 V26 C41 37.9 33.4 45.6 24 49.9 C14.6 45.6 7 37.9 7 26 V10.6 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.6"/>
+  <path d="M24 8.6 L28.4 11.8 L26.7 17 H21.3 L19.6 11.8 Z" fill="#FFFFFF"/>
+  <text x="24" y="39.5" text-anchor="middle" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">18</text>
 </svg>

@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from './Emblem';
 import HeaderSearch from './HeaderSearch';
+import { LogoMark, LogoText } from './Logo';
 
 const MENU = [
   { to: '/', label: '홈', end: true },
@@ -27,8 +28,8 @@ export default function Header() {
       <div className="container header__inner">
         <div className="header__top">
           <Link to="/" className="logo">
-            <span className="logo__mark" aria-hidden="true">18</span>
-            <span className="logo__text">FC1878</span>
+            <LogoMark size={38} />
+            <LogoText />
           </Link>
 
           <div className="header__actions">

@@ -6,6 +6,7 @@ import { useLiveScores } from '../hooks/useLiveScores';
 import { kickoffLabel } from '../utils/format';
 import { setCollapsed, setPosition, unpinFixture, useMiniScore } from '../utils/miniScore';
 import Emblem from './Emblem';
+import { LogoMark, LogoText } from './Logo';
 
 /*
  * 작은 스코어 창: 경기 상세에서 "작은 창으로 띄우기"를 누른 경기들을 다른 화면에서도 화면 구석에 띄워 둠.
@@ -152,8 +153,8 @@ export default function MiniScoreboard() {
         {/* 다른 창으로 꺼냈을 때는 어느 사이트 창인지 알 수 있게 FC1878 로고 */}
         {pip && (
           <span className="mini-score__brand">
-            <span className="logo__mark" aria-hidden="true">18</span>
-            <span className="mini-score__brand-text">FC1878</span>
+            <LogoMark size={24} />
+            <LogoText className="mini-score__brand-text" />
           </span>
         )}
         <strong>실시간 스코어</strong>

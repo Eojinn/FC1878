@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from '../components/Emblem';
 import FixtureBoard from '../components/FixtureBoard';
+import HomeNews from '../components/HomeNews';
 import { ScorersMini } from '../components/LeadersTable';
 import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
 import PredictionCard from '../components/PredictionCard';
@@ -71,7 +72,7 @@ function FollowBanner() {
   );
 }
 
-/** 홈 화면 (내 팀, 오늘의 승부예측, 경기 일정, 사이드바) */
+/** 홈 화면 (내 팀, 오늘의 승부예측, 경기 일정, 축구 뉴스, 사이드바) */
 export default function HomePage() {
   const { leagues } = useLeagues();
   const { data: featured, loading } = useAsync(() => api.featured(), []);
@@ -95,6 +96,7 @@ export default function HomePage() {
             </div>
             <FixtureBoard leagues={leagues} />
           </section>
+          <HomeNews />
         </div>
         <aside className="col-side stack-lg">
           {featured ? <PredictionCard fixture={featured} compact /> : (
