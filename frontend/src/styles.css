@@ -1687,3 +1687,47 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .news-item__original { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); }
 .news-item__ai { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); font-size: 11px; color: var(--sub); }
 .news-translating { margin: 0; }
+
+/* ===== 작은 스코어 창 (다른 화면에서도 띄워 두는 실시간 스코어) ===== */
+.scoreboard__actions { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+.scoreboard__actions .alert-btn-wrap { margin-top: 0; }
+.mini-score { position: fixed; left: 24px; bottom: 24px; z-index: 59; width: min(320px, calc(100vw - 32px)); border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 36px rgba(0, 0, 0, .55); overflow: hidden; }
+.mini-score__head { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 12px; background: var(--card-2);
+  border-bottom: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none; font-size: 13px; }
+.mini-score__head:active { cursor: grabbing; }
+.mini-score.is-collapsed .mini-score__head { border-bottom: 0; }
+.mini-score__live { padding: 1px 6px; border-radius: 4px; background: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 800; }
+.mini-score__tools { margin-left: auto; display: flex; gap: 2px; }
+.mini-score__tools button { width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: var(--sub); font-size: 15px; cursor: pointer; }
+.mini-score__tools button:hover { background: var(--card-hover); color: var(--text); }
+.mini-score__list { display: flex; flex-direction: column; }
+.mini-score__empty { margin: 0; padding: 12px; }
+.mini-match { position: relative; border-bottom: 1px solid var(--line); transition: background-color .3s ease; }
+.mini-match:last-child { border-bottom: 0; }
+.mini-match__body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px 8px;
+  padding: 10px 30px 8px 12px; color: var(--text); }
+.mini-match__body:hover { opacity: 1; background: var(--card-hover); }
+.mini-match__team { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; }
+.mini-match__team.is-away { justify-content: flex-end; text-align: right; }
+.mini-match__score { font-family: var(--font-num); font-size: 18px; font-weight: 800; white-space: nowrap; }
+.mini-match__state { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--sub); }
+.mini-match.is-live .mini-match__state { color: var(--accent-ink); font-weight: 700; }
+.mini-match__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: mini-pulse 1.4s ease-in-out infinite; }
+.mini-match.is-goal { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.mini-match.is-goal .mini-match__score { animation: mini-goal .6s ease 3; }
+.mini-match__close { position: absolute; top: 6px; right: 4px; width: 24px; height: 24px; border-radius: 6px; border: 0; background: transparent;
+  color: var(--sub); font-size: 16px; line-height: 1; cursor: pointer; }
+.mini-match__close:hover { background: var(--card-hover); color: var(--text); }
+@keyframes mini-pulse { 50% { opacity: .3; } }
+@keyframes mini-goal { 50% { transform: scale(1.25); color: var(--accent-ink); } }
+/* "항상 위" 창 (Document Picture-in-Picture): 창 전체를 채움 */
+.mini-pip-body { margin: 0; background: var(--card); }
+.mini-score.is-pip { position: static; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.mini-score.is-pip .mini-score__head { cursor: default; }
+@media (max-width: 640px) {
+  .mini-score { left: 16px; bottom: 86px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-match__dot, .mini-match.is-goal .mini-match__score { animation: none; }
+}

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import ChatWidget from './components/ChatWidget';
 import MatchNotifier from './components/MatchNotifier';
+import MiniScoreboard from './components/MiniScoreboard';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
@@ -34,7 +35,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage'));
 const TacticSharedPage = lazy(() => import('./pages/TacticSharedPage'));
 
-/** 앱 전체 틀: 위 헤더, 가운데 주소별 화면(라우트), 아래 푸터와 챗봇 · 경기 알림 */
+/** 앱 전체 틀: 위 헤더, 가운데 주소별 화면(라우트), 아래 푸터와 챗봇 · 경기 알림 · 작은 스코어 창 */
 export default function App() {
   return (
     <div className="app">
@@ -77,6 +78,7 @@ export default function App() {
       <Footer />
       <ChatWidget />
       <MatchNotifier />
+      <MiniScoreboard />
     </div>
   );
 }
