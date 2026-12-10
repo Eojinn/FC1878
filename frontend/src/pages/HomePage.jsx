@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from '../components/Emblem';
 import FixtureBoard from '../components/FixtureBoard';
+import HomeHero from '../components/HomeHero';
 import HomeNews from '../components/HomeNews';
 import { ScorersMini } from '../components/LeadersTable';
 import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
@@ -72,7 +73,7 @@ function FollowBanner() {
   );
 }
 
-/** 홈 화면 (내 팀, 오늘의 승부예측, 경기 일정, 축구 뉴스, 사이드바) */
+/** 홈 화면 (맨 위 자동 배너, 내 팀, 오늘의 승부예측, 경기 일정, 축구 뉴스, 사이드바) */
 export default function HomePage() {
   const { leagues } = useLeagues();
   const { data: featured, loading } = useAsync(() => api.featured(), []);
@@ -80,38 +81,42 @@ export default function HomePage() {
   const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
 
   return (
-    <div className="home-layout">
-      <aside className="home-layout__left">
-        <PopularLeagues leagues={leagues} />
-      </aside>
-      <div className="stack-lg home-layout__main">
-      {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
-      {/* 가운데: 경기 일정을 크게 / 오른쪽: 작은 승부예측 카드 → 순위 · 득점 · 랭킹 · 인기글 */}
-      <div className="row row--top">
-        <div className="col-main stack-lg">
-          <section className="stack" aria-labelledby="fx-title">
-            <div className="section-head">
-              <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
-              <Link to="/fixtures" className="more">전체 일정 보기</Link>
-            </div>
-            <FixtureBoard leagues={leagues} />
-          </section>
-          <HomeNews />
-        </div>
-        <aside className="col-side stack-lg">
-          {featured ? <PredictionCard fixture={featured} compact /> : (
-            <section className="card pick-card pick-card--compact">
-              <h2 className="h3 titled titled--blue">오늘의 승부예측</h2>
-              <p className="muted small">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
-            </section>
-          )}
-          <FollowBanner />
-          <StandingsMini league={epl} />
-          <ScorersMini league={epl} />
-          <RankingMini />
-          <PopularPosts />
+    <div className="stack-lg">
+      {/* 맨 위: 자동으로 넘어가는 주요 소식 배너 */}
+      <HomeHero leagues={leagues} featured={featured} />
+      <div className="home-layout">
+        <aside className="home-layout__left">
+          <PopularLeagues leagues={leagues} />
         </aside>
-      </div>
+        <div className="stack-lg home-layout__main">
+        {user?.favoriteTeamId && <MyTeamHome teamId={user.favoriteTeamId} />}
+        {/* 가운데: 경기 일정을 크게 / 오른쪽: 작은 승부예측 카드 → 순위 · 득점 · 랭킹 · 인기글 */}
+        <div className="row row--top">
+          <div className="col-main stack-lg">
+            <section className="stack" aria-labelledby="fx-title">
+              <div className="section-head">
+                <h2 id="fx-title" className="h2 titled titled--red">경기 일정</h2>
+                <Link to="/fixtures" className="more">전체 일정 보기</Link>
+              </div>
+              <FixtureBoard leagues={leagues} />
+            </section>
+            <HomeNews />
+          </div>
+          <aside className="col-side stack-lg">
+            {featured ? <PredictionCard fixture={featured} compact /> : (
+              <section className="card pick-card pick-card--compact">
+                <h2 className="h3 titled titled--blue">오늘의 승부예측</h2>
+                <p className="muted small">{loading ? '불러오는 중…' : '예정된 경기가 없어요.'}</p>
+              </section>
+            )}
+            <FollowBanner />
+            <StandingsMini league={epl} />
+            <ScorersMini league={epl} />
+            <RankingMini />
+            <PopularPosts />
+          </aside>
+        </div>
+        </div>
       </div>
     </div>
   );
