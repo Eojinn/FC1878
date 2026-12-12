@@ -29,6 +29,35 @@
 
 <br/>
 
+## 🖼️ 화면 미리보기
+
+<p align="center">
+  <img src="docs/images/home.png" alt="홈: 자동 슬라이드 배너 · 리그 메뉴 · 내 팀 영역" width="900"/>
+  <br/><sub><b>홈</b> · 자동으로 넘어가는 배너(빅매치 · 뉴스 · 인기글 · 이적시장 · 역대 우승 · 전술판), 왼쪽 리그 메뉴, 내 팀의 다음 경기 · 최근 결과 · 순위</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/bracket.png" alt="월드컵 토너먼트 가로형 대진표" width="900"/>
+  <br/><sub><b>토너먼트 대진표</b> · 양쪽에서 가운데 결승으로 모이는 가로형, 연결선 · 승부차기 · 우승 팀 표시</sub>
+</p>
+
+| 경기 상세 · AI 경기 리뷰 | 팬 평점 · MOM |
+|---|---|
+| <img src="docs/images/ai-review.png" alt="경기 상세와 AI 경기 리뷰" width="440"/> | <img src="docs/images/fan-ratings.png" alt="팬 평점과 MOM 투표" width="440"/> |
+| 결과 · 순위 · 팬 평점만 보고 Gemini 가 쓰는 리뷰 | 경기 재미도 · 팬 선정 MOM · 팀별 선수 평균 평점 |
+| **두 팀 순위 비교** | **상대 전적** |
+| <img src="docs/images/team-compare.png" alt="두 팀 순위 비교" width="440"/> | <img src="docs/images/head-to-head.png" alt="상대 전적" width="440"/> |
+| 순위 · 구역 · 승점 차 막대, 더 나은 기록은 ▲ | 최근 맞대결을 이번 경기 홈 / 원정 기준으로 |
+
+| 전술판 | AI 축구 챗봇 |
+|---|---|
+| <img src="docs/images/tactic-board.png" alt="전술판" width="520"/> | <img src="docs/images/ai-chatbot.png" alt="AI 축구 챗봇" width="360"/> |
+| 두 팀 포메이션 · 드래그 · 패스 / 침투 화살표 · 벤치 교체 | 사이트 DB 를 조회해 답하고, 선수 페이지 · 축구 사전 링크를 붙임 |
+
+> 실시간 순위(경기 중 스코어 · 예상 순위), 실시간 스코어 작은 창(항상 위 창), 해외 매체 번역 화면은 경기 시간에 찍어 추가할 예정입니다.
+
+<br/>
+
 ## ✨ 주요 기능
 
 | 기능 | 내용 |
@@ -132,7 +161,8 @@ FC1878
 ├── .githooks/pre-commit          # 커밋 전 키 · 비밀 값 · 빌드 결과물 검사
 ├── .github/workflows/            # ci.yml: push · PR 마다 백엔드 테스트 · 프론트 빌드 / secret-scan.yml: gitleaks 키 유출 검사 (.gitleaks.toml 규칙)
 ├── docs/
-│   └── SOCIAL_LOGIN.md           # 소셜 로그인 키 발급 · 설정 방법
+│   ├── SOCIAL_LOGIN.md           # 소셜 로그인 키 발급 · 설정 방법
+│   └── images/                   # README 화면 미리보기 스크린샷
 ├── src/main
 │   ├── java/Eojinn/FC1878
 │   │   ├── global                # 설정, 보안(JWT · Security), 공통 에러 처리
