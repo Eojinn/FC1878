@@ -54,7 +54,15 @@
 | <img src="docs/images/tactic-board.png" alt="전술판" width="520"/> | <img src="docs/images/ai-chatbot.png" alt="AI 축구 챗봇" width="360"/> |
 | 두 팀 포메이션 · 드래그 · 패스 / 침투 화살표 · 벤치 교체 | 사이트 DB 를 조회해 답하고, 선수 페이지 · 축구 사전 링크를 붙임 |
 
-> 실시간 순위(경기 중 스코어 · 예상 순위), 실시간 스코어 작은 창(항상 위 창), 해외 매체 번역 화면은 경기 시간에 찍어 추가할 예정입니다.
+| 실시간 순위표 | 해외 매체 뉴스 (AI 번역) |
+|---|---|
+| <img src="docs/images/live-standings.png" alt="실시간 순위표" width="440"/> | <img src="docs/images/global-news.png" alt="해외 매체 뉴스 AI 번역" width="440"/> |
+| 방금 끝난 경기 스코어로 승점 · 순위를 다시 계산(▲▼ 순위 변화, +승점) | BBC · ESPN · 가디언 기사 제목 · 요약을 한국어로, 원제 · "AI 번역" 표시 |
+
+| 실시간 스코어 작은 창 | 다른 사이트 위에서도 (항상 위 창) |
+|---|---|
+| <img src="docs/images/mini-score.png" alt="경기 상세에서 작은 창으로 띄우기" width="520"/> | <img src="docs/images/mini-score-pip.png" alt="다른 사이트 위에 떠 있는 스코어 창" width="360"/> |
+| 경기 상세 "📌 작은 창으로 띄우기" → 다른 화면에서도 구석에 스코어 | ⧉ 로 꺼내면 브라우저 밖 작은 창이 다른 사이트 · 프로그램 위에 떠 있음 (크롬 · 엣지) |
 
 <br/>
 
