@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import StateBox from '../components/StateBox';
+import SuspendDialog from '../components/SuspendDialog';
 import { REPORT_REASONS } from '../components/ReportDialog';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
@@ -26,6 +27,7 @@ const ROLE_FILTERS = [
   { key: 'USER', label: '일반' },
   { key: 'ADMIN', label: '관리자' },
   { key: 'WITHDRAWN', label: '탈퇴' },
+  { key: 'SUSPENDED', label: '이용 정지' },
 ];
 
 const ROLE_LABEL = { USER: '일반', ADMIN: '관리자', WITHDRAWN: '탈퇴' };
@@ -100,6 +102,8 @@ function Dashboard({ stats, go }) {
                       onClick={() => go({ tab: 'reports' })} />
             <StatCard label="가려진 글" value={s.blindedPosts} tone={s.blindedPosts > 0 ? 'warn' : ''}
                       onClick={() => go({ tab: 'reports', status: 'BLINDED' })} />
+            <StatCard label="이용 정지" value={s.suspendedMembers ?? 0} tone={s.suspendedMembers > 0 ? 'warn' : ''}
+                      onClick={() => go({ tab: 'members', role: 'SUSPENDED' })} />
           </div>
         )}
       </StateBox>
@@ -297,10 +301,37 @@ function MembersPanel({ params, go, me, onChanged }) {
   const q = params.get('q') ?? '';
   const role = ROLE_FILTERS.some((f) => f.key === params.get('role')) ? params.get('role') : '';
   const page = Math.max(0, Number(params.get('page')) || 0);
-  const { data, loading, error, setData } = useAsync(() => api.adminMembers({ q, role, page }), [q, role, page]);
+  const suspendedOnly = role === 'SUSPENDED';
+  const { data, loading, error, setData } = useAsync(
+    () => api.adminMembers({ q, role: suspendedOnly ? '' : role, suspended: suspendedOnly || undefined, page }),
+    [q, role, page]);
   const [text, setText] = useState(q);
-  const [confirm, setConfirm] = useState(null);   // { id, role }
+  const [confirm, setConfirm] = useState(null);   // { id, role } 또는 { id, unsuspend: true }
+  const [suspending, setSuspending] = useState(null); // 정지 창을 연 회원
   const [msg, setMsg] = useState('');
+
+  /** 목록에서 한 회원 줄 바꾸기 */
+  const replaceRow = (row) => setData((d) => d && ({ ...d, content: d.content.map((x) => (x.id === row.id ? row : x)) }));
+
+  /** 정지 완료 */
+  const suspended = (row) => {
+    replaceRow(row);
+    setSuspending(null);
+    setMsg(`${row.nickname} 님을 ${row.suspendedForever ? '영구 정지' : `${row.suspendedUntil?.slice(0, 16).replace('T', ' ')} 까지 정지`}했어요. 바로 로그아웃돼요.`);
+    onChanged();
+  };
+
+  /** 정지 해제 */
+  const unsuspend = async (m) => {
+    setMsg('');
+    try {
+      const row = await api.adminUnsuspend(m.id);
+      replaceRow(row);
+      setMsg(`${row.nickname} 님의 이용 정지를 풀었어요.`);
+      onChanged();
+    } catch (e) { setMsg(e.message); }
+    setConfirm(null);
+  };
 
   /** 검색어 · 권한 필터 · 페이지를 주소에 반영 (빈 값은 뺌) */
   const setQuery = (next) => {
@@ -313,7 +344,7 @@ function MembersPanel({ params, go, me, onChanged }) {
     setMsg('');
     try {
       const row = await api.adminChangeRole(m.id, next);
-      setData((d) => d && ({ ...d, content: d.content.map((x) => (x.id === m.id ? row : x)) }));
+      replaceRow(row);
       setMsg(`${row.nickname} 님을 ${ROLE_LABEL[next]}(으)로 바꿨어요. 그 회원이 새로고침하면 바로 반영돼요.`);
       onChanged();
     } catch (e) { setMsg(e.message); }
@@ -354,13 +385,25 @@ function MembersPanel({ params, go, me, onChanged }) {
                       {m.email ?? <span className="muted">-</span>}
                       {!m.passwordLogin && m.role !== 'WITHDRAWN' && <span className="admin-badge">소셜</span>}
                     </td>
-                    <td><span className={'admin-role admin-role--' + m.role.toLowerCase()}>{ROLE_LABEL[m.role]}</span></td>
+                    <td>
+                      <span className={'admin-role admin-role--' + m.role.toLowerCase()}>{ROLE_LABEL[m.role]}</span>
+                      {m.suspendedUntil && (
+                        <span className="admin-badge admin-badge--alert" title={m.suspendReason ? `사유: ${m.suspendReason}` : undefined}>
+                          {m.suspendedForever ? '영구 정지' : `정지 ~${m.suspendedUntil.slice(5, 10).replace('-', '.')}`}
+                        </span>
+                      )}
+                    </td>
                     <td className="num">{num(m.point)}</td>
                     <td className="num">{num(m.postCount)}</td>
                     <td className="muted small">{m.createdAt?.slice(0, 10)}</td>
                     <td>
                       {m.role === 'WITHDRAWN' || m.id === me ? <span className="muted">-</span>
-                        : confirm?.id === m.id ? (
+                        : confirm?.id === m.id && confirm.unsuspend ? (
+                          <span className="row-gap admin-confirm-row">
+                            <button type="button" className="btn btn--sm btn--primary" onClick={() => unsuspend(m)}>해제 확인</button>
+                            <button type="button" className="btn btn--sm btn--ghost" onClick={() => setConfirm(null)}>취소</button>
+                          </span>
+                        ) : confirm?.id === m.id ? (
                           <span className="row-gap admin-confirm-row">
                             <button type="button" className="btn btn--sm btn--primary" onClick={() => changeRole(m, confirm.role)}>
                               {confirm.role === 'ADMIN' ? '관리자로' : '일반으로'} 확인
@@ -368,10 +411,21 @@ function MembersPanel({ params, go, me, onChanged }) {
                             <button type="button" className="btn btn--sm btn--ghost" onClick={() => setConfirm(null)}>취소</button>
                           </span>
                         ) : (
-                          <button type="button" className="btn btn--sm btn--ghost"
-                                  onClick={() => setConfirm({ id: m.id, role: m.role === 'ADMIN' ? 'USER' : 'ADMIN' })}>
-                            {m.role === 'ADMIN' ? '관리자 해제' : '관리자로'}
-                          </button>
+                          <span className="row-gap admin-confirm-row">
+                            <button type="button" className="btn btn--sm btn--ghost"
+                                    onClick={() => setConfirm({ id: m.id, role: m.role === 'ADMIN' ? 'USER' : 'ADMIN' })}>
+                              {m.role === 'ADMIN' ? '관리자 해제' : '관리자로'}
+                            </button>
+                            {m.suspendedUntil ? (
+                              <button type="button" className="btn btn--sm btn--ghost" onClick={() => setConfirm({ id: m.id, unsuspend: true })}>
+                                정지 해제
+                              </button>
+                            ) : m.role !== 'ADMIN' && (
+                              <button type="button" className="btn btn--sm btn--danger-ghost" onClick={() => setSuspending(m)}>
+                                이용 정지
+                              </button>
+                            )}
+                          </span>
                         )}
                     </td>
                   </tr>
@@ -381,6 +435,8 @@ function MembersPanel({ params, go, me, onChanged }) {
           </div>
         </StateBox>
       </section>
+
+      {suspending && <SuspendDialog member={suspending} onClose={() => setSuspending(null)} onDone={suspended} />}
 
       {data && data.totalPages > 1 && (
         <nav className="pager" aria-label="페이지">

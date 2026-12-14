@@ -15,6 +15,7 @@ import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberRepository;
 import Eojinn.FC1878.member.Role;
+import Eojinn.FC1878.member.SuspensionGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -47,6 +48,7 @@ class AdminServiceTest {
     @Mock MemberRepository memberRepository;
     @Mock PostRepository postRepository;
     @Mock PostReportRepository reportRepository;
+    @Mock SuspensionGuard suspensionGuard;
 
     AdminService service;
     Member admin;
@@ -55,7 +57,7 @@ class AdminServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AdminService(memberRepository, postRepository, reportRepository);
+        service = new AdminService(memberRepository, postRepository, reportRepository, suspensionGuard);
         admin = member(1, "admin");
         admin.changeRole(Role.ADMIN);
         user = member(2, "user");
@@ -205,6 +207,59 @@ class AdminServiceTest {
             when(memberRepository.findById(9L)).thenReturn(Optional.empty());
             assertThatThrownBy(() -> service.changeRole(1L, 9L, Role.ADMIN))
                     .extracting("errorCode").isEqualTo(ErrorCode.MEMBER_NOT_FOUND);
+        }
+    }
+
+    @Nested
+    @DisplayName("이용 정지")
+    class Suspend {
+
+        @Test
+        @DisplayName("기간 정지: 그 날짜까지 정지 + 바로 모든 기기 로그아웃, 기한이 지나면 저절로 풀림")
+        void days() {
+            MemberRow row = service.suspend(1L, 2L, 7, "  욕설 반복 ");
+
+            LocalDateTime now = LocalDateTime.now();
+            assertThat(user.isSuspended(now)).isTrue();
+            assertThat(user.isSuspended(now.plusDays(8))).isFalse();
+            assertThat(user.getSuspendReason()).isEqualTo("욕설 반복");
+            assertThat(row.suspendedUntil()).isNotNull();
+            assertThat(row.suspendedForever()).isFalse();
+            verify(suspensionGuard).kickOut(2L);
+        }
+
+        @Test
+        @DisplayName("기간을 비우면 영구 정지, 해제하면 바로 풀리고 표시도 지움")
+        void permanentAndRelease() {
+            MemberRow row = service.suspend(1L, 2L, null, "광고");
+            assertThat(row.suspendedForever()).isTrue();
+            assertThat(user.isSuspended(LocalDateTime.now().plusYears(100))).isTrue();
+
+            MemberRow released = service.unsuspend(1L, 2L);
+            assertThat(released.suspendedUntil()).isNull();
+            assertThat(user.isSuspended(LocalDateTime.now())).isFalse();
+            verify(suspensionGuard).release(2L);
+        }
+
+        @Test
+        @DisplayName("나 자신 · 관리자 · 탈퇴 회원은 정지 불가, 관리자가 아니면 거절")
+        void rejects() {
+            assertThatThrownBy(() -> service.suspend(1L, 1L, 1, "x"))
+                    .extracting("errorCode").isEqualTo(ErrorCode.CANNOT_SUSPEND);
+
+            Member other = member(3, "other");
+            other.changeRole(Role.ADMIN);
+            when(memberRepository.findById(3L)).thenReturn(Optional.of(other));
+            assertThatThrownBy(() -> service.suspend(1L, 3L, 1, "x"))
+                    .extracting("errorCode").isEqualTo(ErrorCode.CANNOT_SUSPEND);
+
+            assertThatThrownBy(() -> service.suspend(2L, 1L, 1, "x"))
+                    .extracting("errorCode").isEqualTo(ErrorCode.ADMIN_ONLY);
+
+            user.withdraw("x");
+            assertThatThrownBy(() -> service.suspend(1L, 2L, 1, "x"))
+                    .extracting("errorCode").isEqualTo(ErrorCode.WITHDRAWN_MEMBER);
+            verify(suspensionGuard, never()).kickOut(any());
         }
     }
 

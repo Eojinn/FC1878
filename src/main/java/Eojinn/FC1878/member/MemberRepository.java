@@ -37,8 +37,13 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     @org.springframework.data.jpa.repository.Query("""
             select m from Member m
              where (:q is null or m.nickname like concat('%', :q, '%') or m.email like concat('%', :q, '%'))
-               and (:role is null or m.role = :role)""")
+               and (:role is null or m.role = :role)
+               and (:suspendedAt is null or m.suspendedUntil > :suspendedAt)""")
     org.springframework.data.domain.Page<Member> search(@org.springframework.data.repository.query.Param("q") String q,
                                                        @org.springframework.data.repository.query.Param("role") Role role,
+                                                       @org.springframework.data.repository.query.Param("suspendedAt") java.time.LocalDateTime suspendedAt,
                                                        org.springframework.data.domain.Pageable pageable);
+
+    /** 지금 이용 정지 중인 회원 수 (now 보다 뒤까지 정지) */
+    long countBySuspendedUntilAfter(java.time.LocalDateTime now);
 }

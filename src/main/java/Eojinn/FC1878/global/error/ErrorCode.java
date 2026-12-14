@@ -24,6 +24,8 @@ public enum ErrorCode {
     CANNOT_CHANGE_OWN_ROLE(HttpStatus.BAD_REQUEST, "내 권한은 직접 바꿀 수 없어요."),
     INVALID_ROLE(HttpStatus.BAD_REQUEST, "일반 회원 · 관리자로만 바꿀 수 있어요."),
     WITHDRAWN_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴한 회원이에요."),
+    ACCOUNT_SUSPENDED(HttpStatus.FORBIDDEN, "이용이 정지된 계정이에요."),
+    CANNOT_SUSPEND(HttpStatus.BAD_REQUEST, "나 자신과 관리자는 정지할 수 없어요. 관리자는 먼저 일반 회원으로 바꿔 주세요."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
     WRONG_PASSWORD(HttpStatus.BAD_REQUEST, "현재 비밀번호가 올바르지 않습니다."),
     SOCIAL_ONLY_ACCOUNT(HttpStatus.BAD_REQUEST, "소셜 로그인으로 가입한 계정은 비밀번호가 없어요."),

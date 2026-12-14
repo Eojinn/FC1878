@@ -6,6 +6,7 @@ import MiniScoreboard from './components/MiniScoreboard';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import VerifyEmailBanner from './components/VerifyEmailBanner';
+import AccountNotice from './components/AccountNotice';
 import HomePage from './pages/HomePage';
 
 // 페이지는 들어갈 때 불러옴 (첫 화면 로딩을 가볍게: 세계 지도·전술판 코드 등은 그 페이지에서만)
@@ -46,6 +47,7 @@ export default function App() {
     <div className="app">
       <Header />
       <main className="container main">
+        <AccountNotice />
         <VerifyEmailBanner />
         <Suspense fallback={<div className="state">불러오는 중…</div>}>
           <Routes>

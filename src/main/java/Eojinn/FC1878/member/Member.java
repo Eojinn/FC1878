@@ -53,6 +53,16 @@ public class Member extends BaseTimeEntity {
     /** 이메일 인증을 마친 시각 (안 했으면 null). 소셜 가입 · 기능 도입 전 가입 회원은 인증된 것으로 봄 (V29) */
     private LocalDateTime emailVerifiedAt;
 
+    /** 이용 정지가 끝나는 시각 (null = 정지 아님, PERMANENT = 영구 정지). 시각이 지나면 저절로 풀림 */
+    private LocalDateTime suspendedUntil;
+
+    /** 이용 정지 사유 (본인이 로그인할 때 보여 줌) */
+    @Column(length = 200)
+    private String suspendReason;
+
+    /** 영구 정지로 저장하는 시각 (DB DATETIME 의 최댓값 근처) */
+    public static final LocalDateTime PERMANENT = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
+
     /** 새 회원 만들기 (일반 회원 권한, 포인트 0) */
     public static Member create(String email, String encodedPassword, String nickname) {
         Member m = new Member();
@@ -117,6 +127,28 @@ public class Member extends BaseTimeEntity {
         this.role = Role.WITHDRAWN;
         this.point = 0;
         this.favoriteTeam = null;
+    }
+
+    /** 지금 이용 정지 중인지 (기한이 지났으면 false) */
+    public boolean isSuspended(LocalDateTime now) {
+        return suspendedUntil != null && now.isBefore(suspendedUntil);
+    }
+
+    /** 영구 정지인지 */
+    public boolean isPermanentlySuspended() {
+        return PERMANENT.equals(suspendedUntil);
+    }
+
+    /** 이용 정지 (until 까지, 영구면 PERMANENT) */
+    public void suspend(LocalDateTime until, String reason) {
+        this.suspendedUntil = until;
+        this.suspendReason = reason;
+    }
+
+    /** 이용 정지 해제 */
+    public void unsuspend() {
+        this.suspendedUntil = null;
+        this.suspendReason = null;
     }
 
     /** 이메일 인증을 마쳤는지 */

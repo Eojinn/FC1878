@@ -11,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 /** 회원가입 · 로그인 · 로그아웃 처리 */
 @Service
 @RequiredArgsConstructor
@@ -22,6 +24,7 @@ public class AuthService {
     private final JwtProperties jwtProperties;
     private final RefreshTokenService refreshTokenService;
     private final LoginAttemptService loginAttemptService;
+    private final SuspensionGuard suspensionGuard;
 
     /** 로그인/갱신 결과: 본문으로 줄 액세스 토큰 + 쿠키로 줄 리프레시 토큰 */
     public record AuthResult(TokenResponse body, RefreshTokenService.Issued refresh) {
@@ -54,6 +57,8 @@ public class AuthService {
                 .filter(m -> passwordEncoder.matches(req.password(), m.getPassword()))
                 .orElseThrow(() -> loginAttemptService.recordFailure(req.email(), clientIp));
         loginAttemptService.reset(req.email());
+        // 비밀번호가 맞은 뒤에만 알려 줌 (남이 정지 여부를 알아낼 수 없게)
+        suspensionGuard.checkNotSuspended(member, LocalDateTime.now());
         return new AuthResult(accessToken(member), refreshTokenService.issue(member.getId(), req.remember()));
     }
 
@@ -67,6 +72,10 @@ public class AuthService {
                     refreshTokenService.revoke(issued.token());
                     return new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
                 });
+        if (member.isSuspended(LocalDateTime.now())) {
+            refreshTokenService.revoke(issued.token());
+            throw new BusinessException(ErrorCode.ACCOUNT_SUSPENDED, SuspensionGuard.message(member));
+        }
         return new AuthResult(accessToken(member), issued);
     }
 

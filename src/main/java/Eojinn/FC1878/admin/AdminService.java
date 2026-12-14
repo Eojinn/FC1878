@@ -12,6 +12,7 @@ import Eojinn.FC1878.global.error.ErrorCode;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberRepository;
 import Eojinn.FC1878.member.Role;
+import Eojinn.FC1878.member.SuspensionGuard;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,7 +27,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 관리자: 대시보드 숫자, 신고 처리(가리기 · 그대로 두기 · 삭제), 회원 목록 · 권한.
+ * 관리자: 대시보드 숫자, 신고 처리(가리기 · 그대로 두기 · 삭제), 회원 목록 · 권한 · 이용 정지.
  * 요청한 사람이 지금 DB 에서도 관리자인지 매번 확인 (권한을 뺏긴 사람의 토큰이 만료 전이어도 막힘)
  */
 @Service
@@ -42,6 +43,7 @@ public class AdminService {
     private final MemberRepository memberRepository;
     private final PostRepository postRepository;
     private final PostReportRepository reportRepository;
+    private final SuspensionGuard suspensionGuard;
 
     /** 대시보드 숫자 모으기 */
     public Stats stats(Long adminId) {
@@ -54,7 +56,8 @@ public class AdminService {
                 postRepository.countByDeletedFalse(),
                 postRepository.countByDeletedFalseAndCreatedAtGreaterThanEqual(today),
                 postRepository.countPendingReports(),
-                postRepository.countByDeletedFalseAndBlindedTrue());
+                postRepository.countByDeletedFalseAndBlindedTrue(),
+                memberRepository.countBySuspendedUntilAfter(LocalDateTime.now()));
     }
 
     // ===== 신고 =====
@@ -119,11 +122,11 @@ public class AdminService {
 
     // ===== 회원 =====
 
-    /** 회원 목록 (닉네임 · 이메일 검색, 권한 필터, 최근 가입 순) */
-    public PageResponse<MemberRow> members(Long adminId, String q, Role role, int page, int size) {
+    /** 회원 목록 (닉네임 · 이메일 검색, 권한 필터, 정지 중인 회원만, 최근 가입 순) */
+    public PageResponse<MemberRow> members(Long adminId, String q, Role role, boolean suspendedOnly, int page, int size) {
         requireAdmin(adminId);
         String keyword = q == null || q.isBlank() ? null : q.trim();
-        Page<Member> members = memberRepository.search(keyword, role,
+        Page<Member> members = memberRepository.search(keyword, role, suspendedOnly ? LocalDateTime.now() : null,
                 PageRequest.of(Math.max(page, 0), clampSize(size), Sort.by(Sort.Direction.DESC, "id")));
         Map<Long, Long> postCounts = members.isEmpty() ? Map.of()
                 : postRepository.countByAuthors(members.map(Member::getId).getContent()).stream()
@@ -141,12 +144,50 @@ public class AdminService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         if (member.isWithdrawn()) throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
         member.changeRole(role);
-        long posts = postRepository.countByAuthors(List.of(memberId)).stream()
-                .findFirst().map(PostRepository.AuthorCount::getCount).orElse(0L);
-        return MemberRow.of(member, posts);
+        return MemberRow.of(member, postCount(memberId));
+    }
+
+    /**
+     * 이용 정지: days 일 뒤까지 (비우면 영구). 나 자신 · 관리자 · 탈퇴 회원은 불가.
+     * 바로 모든 기기에서 로그아웃되고, 기한이 지나면 저절로 풀림. 이미 정지 중이면 새 기한 · 사유로 바꿈
+     */
+    @Transactional
+    public MemberRow suspend(Long adminId, Long memberId, Integer days, String reason) {
+        requireAdmin(adminId);
+        Member member = targetMember(adminId, memberId);
+        if (member.isAdmin()) throw new BusinessException(ErrorCode.CANNOT_SUSPEND);
+        LocalDateTime until = days == null ? Member.PERMANENT : LocalDateTime.now().plusDays(days);
+        member.suspend(until, reason == null ? null : reason.strip());
+        suspensionGuard.kickOut(memberId);
+        return MemberRow.of(member, postCount(memberId));
+    }
+
+    /** 이용 정지 해제 */
+    @Transactional
+    public MemberRow unsuspend(Long adminId, Long memberId) {
+        requireAdmin(adminId);
+        Member member = targetMember(adminId, memberId);
+        member.unsuspend();
+        suspensionGuard.release(memberId);
+        return MemberRow.of(member, postCount(memberId));
     }
 
     // ===== 공통 =====
+
+    /** 관리 대상 회원 (나 자신 · 탈퇴 회원은 불가) */
+    private Member targetMember(Long adminId, Long memberId) {
+        if (Objects.equals(adminId, memberId)) throw new BusinessException(ErrorCode.CANNOT_SUSPEND);
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (member.isWithdrawn()) throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
+        return member;
+    }
+
+    /** 이 회원이 쓴 글 수 */
+    private long postCount(Long memberId) {
+        return postRepository.countByAuthors(List.of(memberId)).stream()
+                .findFirst().map(PostRepository.AuthorCount::getCount).orElse(0L);
+    }
 
     /** 관리자가 아니면 오류 */
     private void requireAdmin(Long adminId) {

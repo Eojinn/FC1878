@@ -1,6 +1,7 @@
 package Eojinn.FC1878.oauth;
 
 import Eojinn.FC1878.member.Member;
+import Eojinn.FC1878.member.SuspensionGuard;
 import Eojinn.FC1878.member.RefreshCookie;
 import Eojinn.FC1878.member.RefreshTokenService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 
 /**
  * 소셜 로그인 성공 → 로그인 유지 쿠키(리프레시 토큰)를 주고 프론트의 /oauth/callback 으로 보냄.
@@ -38,6 +40,10 @@ public class OAuthLoginHandlers {
                 SocialUserInfo info = SocialUserInfo.of(token.getAuthorizedClientRegistrationId(),
                         token.getPrincipal().getAttributes());
                 Member member = socialLoginService.login(info);
+                if (member.isSuspended(LocalDateTime.now())) {
+                    redirectError(response, SuspensionGuard.message(member));
+                    return;
+                }
                 var issued = refreshTokenService.issue(member.getId(), true);
                 response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.create(issued).toString());
                 response.sendRedirect(props.frontendUrl() + "/oauth/callback");

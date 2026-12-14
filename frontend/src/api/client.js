@@ -39,7 +39,17 @@ export function refreshAccessToken() {
       headers: { Accept: 'application/json' },
     })
       .then(async (res) => {
-        if (!res.ok) { tokenStore.clear(); return false; }
+        if (!res.ok) {
+          tokenStore.clear();
+          // 이용 정지: 사유 · 기한을 화면에 알려 주고 로그아웃 상태로
+          if (res.status === 403) {
+            const body = await res.json().catch(() => null);
+            if (body?.code === 'ACCOUNT_SUSPENDED') {
+              window.dispatchEvent(new CustomEvent('fc1878:suspended', { detail: body.message }));
+            }
+          }
+          return false;
+        }
         const data = await res.json();
         tokenStore.set(data.accessToken);
         scheduleRefresh(data.expiresIn);

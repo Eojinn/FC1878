@@ -1854,3 +1854,11 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .settings-email__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 #account, #alerts { scroll-margin-top: calc(var(--header-h, 120px) + 16px); }
 .page-head .chips a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* 관리자: 이용 정지 */
+.suspend-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.suspend-periods legend { margin-bottom: 8px; }
+.suspend-periods .chip { display: inline-flex; align-items: center; cursor: pointer; }
+.suspend-periods .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.admin-members .admin-badge { margin-left: 6px; }
+.account-notice { border-color: rgba(215, 38, 61, .45); background: var(--card); }

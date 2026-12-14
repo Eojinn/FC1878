@@ -6,7 +6,11 @@ import Eojinn.FC1878.community.post.PostReport;
 import Eojinn.FC1878.community.post.ReportReason;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.Role;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,7 +21,7 @@ public class AdminDtos {
     /** 대시보드 숫자 (회원은 탈퇴 제외, 글은 삭제 제외. today = 오늘 0시부터) */
     public record Stats(long members, long membersToday, long admins,
                         long posts, long postsToday,
-                        long pendingReports, long blindedPosts) {
+                        long pendingReports, long blindedPosts, long suspendedMembers) {
     }
 
     /** 신고 사유별 건수 */
@@ -61,14 +65,31 @@ public class AdminDtos {
     }
 
     /** 회원 한 줄 (소셜 가입 임시 이메일은 빈 값) */
+    /**
+     * @param suspendedUntil 이용 정지가 끝나는 시각 (정지 중이 아니면 null)
+     * @param suspendedForever 영구 정지인지
+     */
     public record MemberRow(Long id, String email, String nickname, Role role, int point,
-                            long postCount, boolean passwordLogin, LocalDateTime createdAt) {
-        /** 회원 한 줄 만들기 (소셜 가입 임시 이메일은 숨김) */
+                            long postCount, boolean passwordLogin, LocalDateTime createdAt,
+                            LocalDateTime suspendedUntil, boolean suspendedForever, String suspendReason) {
+        /** 회원 한 줄 만들기 (소셜 가입 임시 이메일은 숨김, 기한이 지난 정지는 빈 값) */
         public static MemberRow of(Member m, long postCount) {
             String email = m.getEmail().endsWith("@social.fc1878") ? null : m.getEmail();
+            boolean suspended = m.isSuspended(LocalDateTime.now());
             return new MemberRow(m.getId(), email, m.getNickname(), m.getRole(), m.getPoint(),
-                    postCount, m.isPasswordLogin(), m.getCreatedAt());
+                    postCount, m.isPasswordLogin(), m.getCreatedAt(),
+                    suspended ? m.getSuspendedUntil() : null, suspended && m.isPermanentlySuspended(),
+                    suspended ? m.getSuspendReason() : null);
         }
+    }
+
+    /**
+     * 이용 정지
+     * @param days   정지 일수 (1~3650). 비우면 영구 정지
+     * @param reason 사유 (본인이 로그인할 때 보임)
+     */
+    public record SuspendRequest(@Min(1) @Max(3650) Integer days,
+                                 @NotBlank @Size(max = 200) String reason) {
     }
 
     /** 권한 바꾸기: USER 또는 ADMIN */

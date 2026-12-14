@@ -62,14 +62,28 @@ public class AdminController {
         return adminService.delete(adminId, postId);
     }
 
-    @Operation(summary = "회원 목록", description = "q: 닉네임 · 이메일 일부, role: USER | ADMIN | WITHDRAWN (비우면 전체), 최근 가입 순")
+    @Operation(summary = "회원 목록", description = "q: 닉네임 · 이메일 일부, role: USER | ADMIN | WITHDRAWN (비우면 전체), suspended=true 면 정지 중인 회원만, 최근 가입 순")
     @GetMapping("/members")
     public PageResponse<MemberRow> members(@AuthenticationPrincipal Long adminId,
                                            @RequestParam(required = false) String q,
                                            @RequestParam(required = false) Role role,
+                                           @RequestParam(defaultValue = "false") boolean suspended,
                                            @RequestParam(defaultValue = "0") int page,
                                            @RequestParam(defaultValue = "20") int size) {
-        return adminService.members(adminId, q, role, page, size);
+        return adminService.members(adminId, q, role, suspended, page, size);
+    }
+
+    @Operation(summary = "이용 정지", description = "days: 1~3650 (비우면 영구), reason: 사유(필수, 200자). 바로 모든 기기에서 로그아웃. 나 · 관리자 · 탈퇴 회원은 불가")
+    @PostMapping("/members/{memberId}/suspension")
+    public MemberRow suspend(@AuthenticationPrincipal Long adminId, @PathVariable Long memberId,
+                             @Valid @RequestBody SuspendRequest req) {
+        return adminService.suspend(adminId, memberId, req.days(), req.reason());
+    }
+
+    @Operation(summary = "이용 정지 해제")
+    @DeleteMapping("/members/{memberId}/suspension")
+    public MemberRow unsuspend(@AuthenticationPrincipal Long adminId, @PathVariable Long memberId) {
+        return adminService.unsuspend(adminId, memberId);
     }
 
     @Operation(summary = "권한 바꾸기", description = "USER ↔ ADMIN. 내 권한 · 탈퇴 회원은 불가. 그 회원이 다음에 토큰을 받을 때(최대 30분, 새로고침하면 바로) 반영")

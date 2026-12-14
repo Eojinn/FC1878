@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import Eojinn.FC1878.global.error.BusinessException;
+import Eojinn.FC1878.global.error.ErrorResponse;
 import Eojinn.FC1878.member.email.EmailAuthService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -44,15 +45,16 @@ public class AuthController {
 
     /** 액세스 토큰이 만료되면 프론트가 자동으로 호출 (리프레시 토큰은 HttpOnly 쿠키로 옴) */
     @PostMapping("/api/auth/refresh")
-    public ResponseEntity<TokenResponse> refresh(
+    public ResponseEntity<?> refresh(
             @CookieValue(name = RefreshCookie.NAME, required = false) String refreshToken) {
         try {
             return withCookie(authService.refresh(refreshToken));
         } catch (BusinessException e) {
             // 쓸 수 없는 쿠키는 지워서, 다음부터 헛된 갱신 요청을 안 보내게
+            // 오류 내용도 함께 (이용 정지면 프론트가 사유를 보여 줌)
             return ResponseEntity.status(e.getErrorCode().getStatus())
                     .header(HttpHeaders.SET_COOKIE, refreshCookie.clear().toString())
-                    .build();
+                    .body(new ErrorResponse(e.getErrorCode().name(), e.getMessage(), Map.of()));
         }
     }
 

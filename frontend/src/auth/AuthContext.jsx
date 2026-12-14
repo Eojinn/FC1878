@@ -8,6 +8,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');   // 이용 정지처럼 강제로 로그아웃된 이유
 
   /** 내 정보 다시 불러오기 (포인트 등이 바뀌었을 때) */
   const refresh = useCallback(async () => {
@@ -22,8 +23,13 @@ export function AuthProvider({ children }) {
       setLoading(false);
     })();
     const onLogout = () => { tokenStore.clear(); setUser(null); };
+    const onSuspended = (e) => { onLogout(); setNotice(e.detail || '이용이 정지된 계정이에요.'); };
     window.addEventListener('fc1878:logout', onLogout);
-    return () => window.removeEventListener('fc1878:logout', onLogout);
+    window.addEventListener('fc1878:suspended', onSuspended);
+    return () => {
+      window.removeEventListener('fc1878:logout', onLogout);
+      window.removeEventListener('fc1878:suspended', onSuspended);
+    };
   }, [refresh]);
 
   /** 이메일 로그인: 토큰을 저장하고, 만료 전에 자동으로 새 토큰을 받도록 예약한 뒤 내 정보를 불러옴 */
@@ -42,7 +48,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refresh, setUser }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, refresh, setUser, notice, setNotice }}>
       {children}
     </AuthContext.Provider>
   );
