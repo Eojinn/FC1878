@@ -15,6 +15,12 @@ export const api = {
   changePassword: (currentPassword, newPassword) =>
     request('/members/me/password', { method: 'PATCH', body: { currentPassword, newPassword } }),
   withdraw: (password) => request('/members/me/withdraw', { method: 'POST', body: { password } }),
+  // 비밀번호 재설정 · 이메일 인증 (메일 링크의 token)
+  forgotPassword: (email) => request('/auth/password/forgot', { method: 'POST', body: { email } }),
+  checkResetToken: (token) => request('/auth/password/reset/check', { method: 'POST', body: { token } }),
+  resetPassword: (token, newPassword) => request('/auth/password/reset', { method: 'POST', body: { token, newPassword } }),
+  verifyEmail: (token) => request('/auth/email/verify', { method: 'POST', body: { token } }),
+  resendVerification: () => request('/members/me/email-verification', { method: 'POST' }),
 
   // 축구 데이터
   leagues: () => request('/leagues'),

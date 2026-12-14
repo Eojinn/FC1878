@@ -87,7 +87,8 @@ public final class MemberDtos {
     public record MemberResponse(Long id, String email, String nickname, int point,
                                  Long favoriteTeamId, String favoriteTeamName, String favoriteTeamLogo,
                                  boolean passwordLogin, java.util.List<String> socialProviders,
-                                 int currentStreak, int bestStreak, String role) {
+                                 int currentStreak, int bestStreak, String role,
+                                 boolean emailVerified) {
         /** 회원 엔티티와 연결된 소셜 로그인 목록으로 내 정보 응답 만들기 */
         public static MemberResponse from(Member m, java.util.List<String> socialProviders) {
             var t = m.getFavoriteTeam();
@@ -96,7 +97,8 @@ public final class MemberDtos {
             return new MemberResponse(m.getId(), email, m.getNickname(), m.getPoint(),
                     t == null ? null : t.getId(), t == null ? null : t.getDisplayName(),
                     t == null ? null : t.getLogoUrl(), m.isPasswordLogin(), socialProviders,
-                    m.getCurrentStreak(), m.getBestStreak(), m.getRole().name());
+                    m.getCurrentStreak(), m.getBestStreak(), m.getRole().name(),
+                    m.isEmailVerified());
         }
     }
 }

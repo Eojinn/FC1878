@@ -91,8 +91,8 @@
 | **해외축구 뉴스** | **국내 기사**: 네이버 뉴스 검색으로 주제별(해외축구 · 5대 리그 · 챔피언스리그 · 해외파 · 이적시장) 최신 기사, 검색 · 더 보기, 10분 캐시 / **해외 매체**: BBC Sport · ESPN · 가디언 RSS 를 주제별(전체 · 프리미어리그 · 챔피언스리그 · 유럽 축구 · 이적설)로 모아 제목 · 요약을 **AI 한국어 번역**(번역 중엔 원문 → 끝나면 자동으로 한국어, 원제 함께 표시, "원문으로 보기") |
 | **축구 사전** | 축구 용어 49개(규칙 · 전술 · 포지션 · 기록 · 대회 · 이적 · 팬 문화)와 더비 · 라이벌 매치 16개(로즈 더비 · 노스런던 더비 · 엘 클라시코 …)의 유래. 검색 · 분류, 관련 용어 바로가기, 팀 페이지 연결. 더비 경기 상세에는 "🔥 ○○ 더비" 배지. 카드마다 "AI에게 더 묻기"로 챗봇에 바로 질문 |
 | **관리자** | `/admin` (관리자에게만 헤더에 "관리자" 버튼). **대시보드**(회원 · 오늘 가입 · 게시글 · 오늘 글 · 처리 대기 신고 · 가려진 글), **신고 처리**(처리 대기 / 가려진 글 / 전체 기록, 사유별 신고 수 · 신고 내역, 문제없음(가림 해제) · 가리기 · 삭제. 문제없음 처리한 글은 새 신고가 기준만큼 다시 쌓여야 가려짐), **회원**(닉네임 · 이메일 검색, 권한별 보기, 글 수, 관리자 지정 · 해제). 글 상세에도 관리자 도구(가리기 · 가림 해제 · 삭제), 욕설 · 광고 댓글은 관리자도 삭제 가능 |
-| **회원** | 이메일 가입 · 로그인, 구글 · 카카오 · 애플 소셜 로그인, 로그인 상태 유지, 닉네임 · 비밀번호 변경, 탈퇴 |
-| **보안** | JWT + 리프레시 토큰 회전(Redis), 로그인 시도 제한, 비밀번호 규칙(조합 · 연속 문자 · 흔한 단어 · 개인정보 금지) |
+| **회원** | 이메일 가입 · 로그인, 구글 · 카카오 · 애플 소셜 로그인, 로그인 상태 유지, 이메일 인증, 비밀번호 재설정(메일 링크), 닉네임 · 비밀번호 변경, 탈퇴 |
+| **보안** | JWT + 리프레시 토큰 회전(Redis), 로그인 시도 제한, 비밀번호 규칙(조합 · 연속 문자 · 흔한 단어 · 개인정보 금지), 메일 링크 토큰은 해시만 저장 · 한 번만 사용 · 가입 여부 숨김 |
 | **팀 · 선수 페이지** | 팀: 구단 정보(감독 · 홈구장 · 창단), 시즌 순위 · 최근 5경기, 최근 / 다음 경기, 선수단(나이 · 경기 · 골 · 도움 · 실제 등번호), 팀 내 득점 · 도움 순위 / 선수: 프로필(**선수 사진**(얼굴 중심 자르기) · 실제 등번호 · 키 · 포지션 · 국적), 대회별 기록, 커리어(소속팀 이력 · 팀별 경기 · 골 · 국가대표), 최근 이적 |
 | **AI 축구 챗봇** | 오른쪽 아래 "AI에게 묻기" 버튼. "오늘 경기", "손흥민 이번 시즌 기록"처럼 물으면 AI가 사이트 DB(일정 · 순위 · 팀 · 선수 · 이적 · 해외파 · 커리어)를 직접 조회해서 답하고, 관련 페이지 바로가기를 붙여 줌. 축구 용어 · 더비 유래는 사이트 축구 사전을 찾아 답하고, 답변 속 사전 용어는 사전 링크(점선 밑줄)로 표시 (Google Gemini, 붐비면 자동 재시도 · 예비 모델 전환) |
 | **검색** | 헤더 검색창에서 팀 · 선수 검색 (입력 중 미리보기, **선수 사진**), 결과 페이지 `/search`. 영문 팀도 한글 · 별명(맨유 · 토트넘 · 레알 · 바르사 …)으로, 외국 선수도 한글 이름으로 검색 |
@@ -147,6 +147,7 @@
 | **OAuth2 Client** | 구글 · 카카오 · 애플 소셜 로그인 |
 | **WebSocket** | 실시간 스코어 전송 (STOMP) |
 | **Validation** | 요청 데이터 유효성 검사 (비밀번호 규칙 포함) |
+| **Java Mail Sender** | 이메일 인증 · 비밀번호 재설정 메일 (SMTP 를 안 정하면 서버 로그에 링크) |
 | **jjwt** | JWT 발급 · 검증 |
 | **Lombok** | 보일러플레이트 코드 감소 |
 | **OpenCV (org.openpnp)** | 선수 사진의 얼굴 위치 찾기 (운영체제별 네이티브 라이브러리 포함, 설치 필요 없음) |
@@ -174,7 +175,7 @@ FC1878
 ├── src/main
 │   ├── java/Eojinn/FC1878
 │   │   ├── global                # 설정, 보안(JWT · Security), 공통 에러 처리
-│   │   ├── member                # 회원가입 · 로그인 · 계정 관리 · 비밀번호 규칙
+│   │   ├── member                # 회원가입 · 로그인 · 계정 관리 · 비밀번호 규칙 · 이메일 인증 / 비밀번호 재설정(email)
 │   │   ├── oauth                 # 소셜 로그인 (구글 · 카카오 · 애플)
 │   │   ├── football              # 리그 · 팀 · 경기 · 순위 조회, 실시간 순위표, 토너먼트, 팀 한글 이름 사전(검색용), 이름으로 팀 엠블럼 찾기, 경기 라인업(lineups)
 │   │   ├── external              # football-data.org 연동 · 자동 동기화
@@ -388,6 +389,7 @@ erDiagram
 ```mermaid
 erDiagram
     member ||--o{ social_account : "소셜 로그인 연결"
+    member ||--o{ email_token : "인증 · 재설정 메일 링크"
     member }o--o| team : "좋아하는 팀"
     member ||--o{ prediction : "승부예측"
     fixture ||--o{ prediction : ""
@@ -410,6 +412,15 @@ erDiagram
         int best_streak
         bigint favorite_team_id FK
         bit password_login "이메일 로그인 가능"
+        datetime email_verified_at "이메일 인증 시각 (null = 인증 전)"
+    }
+    email_token {
+        bigint id PK
+        bigint member_id FK
+        varchar purpose "VERIFY_EMAIL RESET_PASSWORD"
+        varchar token_hash UK "SHA-256 (원문은 메일에만)"
+        datetime expires_at
+        datetime used_at "쓰거나 새 링크로 대체되면 채움"
     }
     social_account {
         bigint id PK
@@ -552,6 +563,7 @@ erDiagram
 |---|---|---|
 | `auth:refresh:{토큰 해시}` · `auth:refresh:member:{회원 id}` | 리프레시 토큰 (원문 대신 해시) · 회원별 토큰 목록 | 로그인 유지 기간 |
 | `auth:login-fail:email:{이메일}` · `auth:login-fail:ip:{IP}` | 로그인 실패 횟수 | 잠금 시간 |
+| `auth:mail-cooldown:{용도}:{회원 id}` · `auth:mail-ip:{IP}` | 인증 · 재설정 메일 재발송 간격 · IP 별 요청 수 | 60초 · 1시간 |
 | `oauth2:auth-request:{state}` | 소셜 로그인 중인 요청 | 몇 분 |
 | `ranking:points` · `ranking:week:{월요일}` · `ranking:month:{YYYY-MM}` | 포인트 랭킹 (정렬 집합) | 누적 / 100일 |
 
@@ -636,6 +648,7 @@ npm run dev        # http://localhost:5173
 | `CompetitionNameTest` | 상대 전적 대회 이름: 아는 대회는 한글(UEFA Champions League → 챔피언스리그), 모르는 대회는 받은 이름 그대로 |
 | `TeamLogosTest` | 역대 우승 클럽 엠블럼: 영문 이름으로 DB 팀 찾기(FC · 악센트 차이 무시), 없는 팀 · 엠블럼 없는 팀은 빠짐 |
 | `MatchLineupServiceTest` | 경기 라인업: 설정이 꺼져 있으면 외부 요청 없이 "준비 중", 켜면 선발 · 교체 · 포메이션 · 줄(GK · DF · MF · FW), DB 선수는 한글 이름 · 선수 id, 두 번째 요청은 캐시, 빈 라인업 안내 |
+| `EmailAuthServiceTest` | 이메일 인증 · 비밀번호 재설정: 가입 안 된 이메일 · 소셜 계정은 조용히 넘김(가입 여부 숨김), DB 에는 토큰 해시만, 만료 · 사용한 · 다른 용도 링크 거절, 재설정하면 모든 기기 로그아웃 + 인증 완료, 재발송 60초 · IP 제한, 인증 전 글쓰기 금지 |
 | `GlobalNewsTest` | 해외 매체 뉴스: RSS 읽기(날짜 → 한국 시간, EST 같은 시간대 이름), DOCTYPE 이 든 XML 거절(XXE), 피드 합칠 때 같은 기사 한 번만 · 최신순, Gemini 번역 응답 읽기 |
 | `FootballDictionaryTest` | 챗봇 사전 검색(이름 · 약어 · 영문 · 두 팀 이름으로 더비 찾기), 사전 파일 복사 확인 |
 | `Fc1878ApplicationTests` | 실제 MySQL(Testcontainers)로 앱 전체가 뜨는지: Flyway 마이그레이션 + 엔티티 ↔ 테이블 검증 |
@@ -692,6 +705,8 @@ curl http://localhost:8080/actuator/health
 | `FOOTBALL_API_LINEUPS` | `true` 면 경기 라인업을 football-data.org 에서 받음 (Deep Data 유료 플랜 필요, 기본 `false` = "준비 중", 비밀 값 아님) |
 | `JWT_SECRET` | 로그인 토큰(JWT) 서명 키. 비우면 실행마다 임시 키, 운영은 64자 이상 무작위 값 필수 (아래 'JWT 비밀 값') |
 | `ADMIN_EMAILS` | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개, 비밀 값 아님) |
+| `SPRING_MAIL_HOST` · `SPRING_MAIL_USERNAME` · `SPRING_MAIL_PASSWORD` | 인증 · 재설정 메일 SMTP (Gmail 은 `smtp.gmail.com` + 앱 비밀번호). 없으면 메일 대신 서버 로그에 링크 · `MAIL_FROM` 으로 보내는 사람 변경 |
+| `REQUIRE_EMAIL_VERIFIED` | `false` 면 이메일 인증 없이도 글 · 댓글 가능 (기본 `true`, 비밀 값 아님) |
 | 애플 로그인 설정 | `docs/SOCIAL_LOGIN.md` 참고 |
 
 ```gitignore
@@ -737,6 +752,8 @@ frontend/dist/
 | 내 정보 / 좋아하는 팀 팔로우 · 해제 | GET / PUT / DELETE | `/api/members/me`, `/api/members/me/favorite-team` | ✅ |
 | 닉네임 · 비밀번호 변경 | PATCH | `/api/members/me/nickname`, `/api/members/me/password` | ✅ |
 | 회원 탈퇴 (비밀번호 확인) | POST | `/api/members/me/withdraw` | ✅ |
+| 비밀번호 재설정 메일 · 링크 확인 · 새 비밀번호 | POST | `/api/auth/password/forgot`, `/api/auth/password/reset/check`, `/api/auth/password/reset` | - |
+| 이메일 인증 (메일 링크) · 인증 메일 다시 보내기 | POST | `/api/auth/email/verify`, `/api/members/me/email-verification` | - / ✅ |
 | 리그 목록 | GET | `/api/leagues` | - |
 | 경기일정 (날짜·리그·팀 필터) | GET | `/api/fixtures?date=2026-11-22&leagueId=1&teamId=3` | - |
 | 경기 상세 | GET | `/api/fixtures/{id}` | - |
@@ -956,6 +973,14 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
   - **가리기**: 신고 수와 상관없이 바로 가림. **삭제**: 글쓴이가 지운 것과 같이 사라짐 (DB 에는 남음).
   - 신고 기록(누가 · 왜)은 지우지 않아서, 같은 회원이 같은 글을 다시 신고할 수는 없습니다.
 
+### 이메일 인증 · 비밀번호 재설정
+
+- 가입하면 인증 메일을 보내고, 링크(`/verify-email?token=…`, 24시간)를 누르면 인증 완료. 인증 전에는 화면 위에 안내 띠와 "다시 보내기" 버튼이 보이고 글 · 댓글을 쓸 수 없습니다 (`REQUIRE_EMAIL_VERIFIED=false` 로 끌 수 있음).
+- 소셜 가입 회원과 이 기능이 생기기 전에 가입한 회원(`V29`)은 인증된 것으로 봅니다.
+- 로그인 화면의 **비밀번호를 잊으셨나요?** → 이메일 입력 → 재설정 링크(`/reset-password?token=…`, 30분). 가입 여부와 상관없이 같은 안내가 나와서 이메일로 가입 여부를 알아낼 수 없고, 바꾸면 모든 기기에서 로그아웃됩니다.
+- 링크 토큰은 32바이트 무작위 값이고 DB 에는 SHA-256 해시만 저장, 한 번만 쓸 수 있고 새 링크를 보내면 예전 링크는 무효입니다. 같은 계정은 60초에 한 번, 같은 IP 는 한 시간에 20번까지 보냅니다.
+- 메일 서버: `config/application.yaml` 의 `spring.mail.host · username · password` (예시는 `config-example`). Gmail 은 2단계 인증을 켠 뒤 **앱 비밀번호**(16자)를 넣습니다. 설정이 없으면 메일 대신 서버 로그에 `link=http://localhost:5173/...` 가 찍혀서 로컬에서는 그 주소로 확인할 수 있습니다.
+
 ### 소셜 로그인
 
 - 키 발급 · 설정 방법은 `docs/SOCIAL_LOGIN.md` 에 있습니다. 로컬에서 등록할 돌아오는 주소는 `http://localhost:5173/login/oauth2/code/{google|kakao}` 입니다.
@@ -994,7 +1019,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] 승부예측 확장 (스코어 예측 · 보너스 · 연속 적중 · 내 예측 기록 · 주간 / 월간 랭킹)
 - [x] 경기 알림 (브라우저 알림: 내 팀 · 알림 받기 한 경기의 킥오프 전 · 시작 · 골 · 종료)
 - [ ] 경기 알림을 탭을 닫아도 받기 (Web Push, 배포 후)
-- [ ] 비밀번호 재설정 (이메일) · 이메일 인증
+- [x] 비밀번호 재설정 (이메일) · 이메일 인증
 - [x] 관리자 페이지 (대시보드 · 신고 처리 · 회원 권한)
 - [ ] 관리자: 해외파 · 이적 데이터 관리, 회원 이용 정지
 - [x] 팀빌더 (베스트 11 · 인기 선수 · 팀 불러오기 · 공유 링크 · 이미지 저장)

@@ -2,6 +2,7 @@ package Eojinn.FC1878.community.comment;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.community.comment.CommentService.CommentResponse;
+import Eojinn.FC1878.member.email.EmailAuthService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class CommentController {
 
     private final CommentService commentService;
+    private final EmailAuthService emailAuthService;
 
     /** 댓글 작성 요청 (빈 내용 금지, 최대 1000자) */
     public record CommentRequest(@NotBlank @Size(max = 1000) String content) {
@@ -36,6 +38,7 @@ public class CommentController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> create(@AuthenticationPrincipal Long memberId, @PathVariable Long postId,
                                     @Valid @RequestBody CommentRequest req) {
+        emailAuthService.requireVerified(memberId); // 이메일 인증을 해야 댓글 가능 (설정으로 끌 수 있음)
         return Map.of("id", commentService.create(memberId, postId, req.content()));
     }
 

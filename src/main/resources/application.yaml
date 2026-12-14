@@ -22,6 +22,17 @@ spring:
   docker:
     compose:
       lifecycle-management: start-only
+  # 인증 · 비밀번호 재설정 메일 서버. host · username · password 는 여기 말고
+  # config/application.yaml 이나 환경변수(SPRING_MAIL_HOST · SPRING_MAIL_USERNAME · SPRING_MAIL_PASSWORD)로만.
+  # host 가 없으면 메일 대신 서버 로그에 링크를 찍음 (로컬 개발용)
+  mail:
+    port: 587
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 jwt:
   # 운영에서는 반드시 환경변수 JWT_SECRET 으로 32바이트 이상 랜덤 값 주입
@@ -66,6 +77,15 @@ app:
     login-max-attempts: 5        # 같은 이메일로 5번 틀리면
     login-ip-max-attempts: 30    # 같은 IP 에서 30번 틀리면
     login-lock-minutes: 10       # 10분 동안 로그인 금지
+  # 이메일 인증 · 비밀번호 재설정
+  email-auth:
+    from: ${MAIL_FROM:}          # 보내는 사람 (비우면 spring.mail.username). 예: "FC1878 <no-reply@example.com>"
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}   # 메일 속 링크가 열 주소
+    verify-hours: 24             # 인증 링크 24시간 유효
+    reset-minutes: 30            # 재설정 링크 30분 유효
+    resend-seconds: 60           # 같은 계정에 메일은 60초에 한 번
+    ip-mails-per-hour: 20        # 같은 IP 의 재설정 요청은 한 시간에 20번까지
+    require-verified-to-write: ${REQUIRE_EMAIL_VERIFIED:true}   # 인증해야 글 · 댓글 쓰기 가능
   # 소셜 로그인. 키가 비어 있는 서비스는 버튼이 안 보임 (키는 config/application.yaml 이나 환경변수로만)
   oauth:
     frontend-url: ${FRONTEND_URL:http://localhost:5173}

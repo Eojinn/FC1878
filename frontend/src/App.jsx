@@ -5,11 +5,15 @@ import MatchNotifier from './components/MatchNotifier';
 import MiniScoreboard from './components/MiniScoreboard';
 import Footer from './components/Footer';
 import Header from './components/Header';
+import VerifyEmailBanner from './components/VerifyEmailBanner';
 import HomePage from './pages/HomePage';
 
 // 페이지는 들어갈 때 불러옴 (첫 화면 로딩을 가볍게: 세계 지도·전술판 코드 등은 그 페이지에서만)
 const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.VerifyEmailPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 const LeaguesPage = lazy(() => import('./pages/LeaguesPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
@@ -41,6 +45,7 @@ export default function App() {
     <div className="app">
       <Header />
       <main className="container main">
+        <VerifyEmailBanner />
         <Suspense fallback={<div className="state">불러오는 중…</div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -57,6 +62,9 @@ export default function App() {
             <Route path="/community/:id/edit" element={<PostWritePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
             <Route path="/me" element={<MyPage />} />
             <Route path="/news" element={<NewsPage />} />

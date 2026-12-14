@@ -7,6 +7,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 /** 회원 엔티티: 이메일 · 비밀번호(암호화) · 닉네임 · 권한 · 포인트 · 좋아하는 팀 · 예측 연속 적중 기록 */
 @Entity
 @Getter
@@ -48,6 +50,9 @@ public class Member extends BaseTimeEntity {
     @Column(nullable = false)
     private int bestStreak;
 
+    /** 이메일 인증을 마친 시각 (안 했으면 null). 소셜 가입 · 기능 도입 전 가입 회원은 인증된 것으로 봄 (V29) */
+    private LocalDateTime emailVerifiedAt;
+
     /** 새 회원 만들기 (일반 회원 권한, 포인트 0) */
     public static Member create(String email, String encodedPassword, String nickname) {
         Member m = new Member();
@@ -64,6 +69,8 @@ public class Member extends BaseTimeEntity {
     public static Member createSocial(String email, String randomEncodedPassword, String nickname) {
         Member m = create(email, randomEncodedPassword, nickname);
         m.passwordLogin = false;
+        // 소셜 서비스가 확인해 준 계정이라 따로 이메일 인증을 받지 않음
+        m.emailVerifiedAt = LocalDateTime.now();
         return m;
     }
 
@@ -110,6 +117,16 @@ public class Member extends BaseTimeEntity {
         this.role = Role.WITHDRAWN;
         this.point = 0;
         this.favoriteTeam = null;
+    }
+
+    /** 이메일 인증을 마쳤는지 */
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    /** 이메일 인증 완료 표시 (이미 인증했으면 처음 시각 유지) */
+    public void markEmailVerified(LocalDateTime when) {
+        if (this.emailVerifiedAt == null) this.emailVerifiedAt = when;
     }
 
     /** 관리자가 권한 바꾸기 (USER ↔ ADMIN) */

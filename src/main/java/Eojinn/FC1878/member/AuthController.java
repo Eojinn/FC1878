@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import Eojinn.FC1878.global.error.BusinessException;
+import Eojinn.FC1878.member.email.EmailAuthService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,12 +24,15 @@ public class AuthController {
     private final AuthService authService;
     private final MemberService memberService;
     private final RefreshCookie refreshCookie;
+    private final EmailAuthService emailAuthService;
 
-    /** 회원가입. 성공하면 새 회원 id 를 돌려줌 */
+    /** 회원가입. 성공하면 새 회원 id 를 돌려주고, 이메일 인증 메일을 보냄 */
     @PostMapping("/api/auth/signup")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> signup(@Valid @RequestBody SignupRequest req) {
-        return Map.of("id", authService.signup(req));
+        Long id = authService.signup(req);
+        emailAuthService.sendVerificationAfterSignup(id);
+        return Map.of("id", id);
     }
 
     /** 이메일 · 비밀번호 로그인. 액세스 토큰은 응답 본문으로, 리프레시 토큰은 쿠키로 줌 (IP 는 로그인 시도 제한에 사용) */

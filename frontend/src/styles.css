@@ -1833,3 +1833,10 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .header.is-scrolled { transform: translateY(calc(-1 * var(--header-collapse, 0px))); }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) { .header { transition: none; } }
+
+/* 이메일 인증 안내 띠 · 인증 상태 표시 */
+.verify-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 20px; padding: 12px 16px; border-radius: 12px; background: var(--warn-soft); border: 1px solid rgba(227, 163, 60, .35); font-size: 14px; line-height: 1.6; }
+.verify-banner b { font-weight: 700; word-break: break-all; }
+.verify-banner__actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge-ok { color: var(--ok); font-size: 13px; font-weight: 700; }
+.badge-warn { color: var(--warn); font-size: 13px; font-weight: 700; }

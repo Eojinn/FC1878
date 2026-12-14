@@ -8,6 +8,12 @@
 #   예) "secret:" 을 빈칸으로 두면 JWT 키가 빈 값이 되어 서버가 켜지지 않아요.
 # ⚠ 아래의 한글 설명을 지우지 않고 # 만 지우면 그 글자가 키로 쓰여서 동작하지 않아요.
 
+# spring:
+#   mail:                                         # 이메일 인증 · 비밀번호 재설정 메일 (안 쓰면 링크가 서버 로그에 찍힘)
+#     host: smtp.gmail.com
+#     username: 내_Gmail_주소
+#     password: Gmail_앱_비밀번호_16자              # 구글 계정 > 보안 > 2단계 인증 > 앱 비밀번호
+
 # football:
 #   api:
 #     key: football-data.org_토큰_32자            # 영문·숫자로 된 토큰으로 바꾸기

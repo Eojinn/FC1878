@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import Eojinn.FC1878.community.post.PostDtos.*;
 import Eojinn.FC1878.global.common.PageResponse;
+import Eojinn.FC1878.member.email.EmailAuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class PostController {
 
     private final PostService postService;
+    private final EmailAuthService emailAuthService;
 
     @Operation(summary = "게시글 목록", description = """
             sort=latest(최신순) | popular(인기순: 최근 days 일 동안 쓴 글을 좋아요 x3 + 댓글 x2 + 조회수 x0.1 점수 순, days=0 이면 전체 기간).
@@ -72,6 +74,7 @@ public class PostController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> create(@AuthenticationPrincipal Long memberId, @Valid @RequestBody PostRequest req) {
+        emailAuthService.requireVerified(memberId); // 이메일 인증을 해야 글쓰기 가능 (설정으로 끌 수 있음)
         return Map.of("id", postService.create(memberId, req));
     }
 
