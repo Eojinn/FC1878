@@ -6,7 +6,7 @@ import ResendVerificationButton from './ResendVerificationButton';
 export default function VerifyEmailBanner() {
   const { user } = useAuth();
   const location = useLocation();
-  if (!user || user.emailVerified !== false || location.pathname === '/verify-email') return null;
+  if (!user || user.emailVerified !== false || location.pathname === '/verify-email' || location.pathname === '/me/settings') return null;
   const justSignedUp = location.state?.justSignedUp;
   return (
     <div className="verify-banner" role="status">

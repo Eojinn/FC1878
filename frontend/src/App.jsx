@@ -20,6 +20,7 @@ const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
 const FixtureDetailPage = lazy(() => import('./pages/FixtureDetailPage'));
 const FixturesPage = lazy(() => import('./pages/FixturesPage'));
 const MyPage = lazy(() => import('./pages/MyPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const TeamPage = lazy(() => import('./pages/TeamPage'));
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
             <Route path="/me" element={<MyPage />} />
+            <Route path="/me/settings" element={<SettingsPage />} />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/teams/:id" element={<TeamPage />} />

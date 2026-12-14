@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import Emblem from './Emblem';
+import GearIcon from './GearIcon';
 import HeaderSearch from './HeaderSearch';
 import { LogoMark, LogoText } from './Logo';
 
@@ -75,6 +76,7 @@ export default function Header() {
                   <span>{user.nickname}</span>
                   <span className="user-chip__point">{user.point.toLocaleString()}P</span>
                 </Link>
+                <Link to="/me/settings" className="icon-btn" aria-label="설정" title="설정"><GearIcon /></Link>
                 <button type="button" className="btn btn--ghost" onClick={logout}>로그아웃</button>
               </>
             ) : (

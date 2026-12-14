@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
-import AccountSettings from '../components/AccountSettings';
-import AlertSettings from '../components/AlertSettings';
 import Emblem from '../components/Emblem';
+import GearIcon from '../components/GearIcon';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { num } from '../utils/format';
 
-/** 마이페이지 (내 정보, 좋아하는 팀, 경기 알림, 계정 설정) */
+/** 마이페이지 (내 정보 · 좋아하는 팀). 닉네임 · 비밀번호 · 탈퇴 · 알림은 설정 화면(/me/settings)에서 */
 export default function MyPage() {
   const { user, loading, setUser } = useAuth();
   const { data: teams, loading: tLoading, error } = useAsync(() => api.teams(), []);
@@ -24,7 +23,10 @@ export default function MyPage() {
 
   return (
     <div className="stack page-narrow">
-      <h1 className="h1">내 정보</h1>
+      <div className="page-head">
+        <h1 className="h1">내 정보</h1>
+        <Link to="/me/settings" className="btn btn--ghost settings-btn"><GearIcon />설정</Link>
+      </div>
       <section className="card my-info">
         <div><span className="muted small">닉네임</span><strong>{user.nickname}</strong></div>
         <div><span className="muted small">이메일</span>
@@ -45,10 +47,6 @@ export default function MyPage() {
             : '아직 선택하지 않았어요'}</span>
         </div>
       </section>
-
-      <AlertSettings />
-
-      <AccountSettings />
 
       <section className="card side-card">
         <div className="side-card__head">

@@ -42,7 +42,7 @@ export default function AlertButton({ fixture }) {
       )}
       {msg && (
         <p className="muted small" role="status">
-          {msg} {msg !== DENIED && <Link to="/me#alerts" className="more">알림 설정</Link>}
+          {msg} {msg !== DENIED && <Link to="/me/settings#alerts" className="more">알림 설정</Link>}
         </p>
       )}
     </div>
