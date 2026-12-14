@@ -32,6 +32,9 @@ public class RssClient {
     /** "Wed, 10 Dec 2026 05:12:33 EST" 처럼 RFC 1123 에 없는 시간대 이름도 읽기 */
     private static final DateTimeFormatter ZONE_NAME = DateTimeFormatter.ofPattern("EEE, d MMM yyyy HH:mm:ss zzz", Locale.ENGLISH);
 
+    /** 피드 하나 최대 크기 (보통 수십 KB, 이상하게 큰 응답으로 메모리를 쓰지 않게) */
+    static final int MAX_BYTES = 2 * 1024 * 1024;
+
     private final RestClient restClient;
 
     /** 피드 서버가 느리면 오래 기다리지 않도록 시간 제한 */
@@ -49,8 +52,15 @@ public class RssClient {
     /** 피드 하나 읽기 (실패하면 빈 목록) */
     public List<RssItem> fetch(String url) {
         try {
-            byte[] body = restClient.get().uri(url).retrieve().body(byte[].class);
-            return body == null ? List.of() : parse(body);
+            byte[] body = restClient.get().uri(url).exchange((req, res) -> {
+                if (!res.getStatusCode().is2xxSuccessful()) throw new IllegalStateException("HTTP " + res.getStatusCode().value());
+                try (var in = res.getBody()) {
+                    byte[] bytes = in.readNBytes(MAX_BYTES + 1);
+                    if (bytes.length > MAX_BYTES) throw new IllegalStateException("피드가 너무 커요 (" + MAX_BYTES / 1024 + "KB 넘음)");
+                    return bytes;
+                }
+            });
+            return body == null || body.length == 0 ? List.of() : parse(body);
         } catch (Exception e) {
             log.warn("RSS 읽기 실패 {}: {}", url, e.toString());
             return List.of();

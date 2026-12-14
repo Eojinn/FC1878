@@ -42,6 +42,8 @@ public class MatchLineupService {
     static final Duration PENDING_TTL = Duration.ofMinutes(15);
     /** 요청 실패 */
     static final Duration FAIL_TTL = Duration.ofMinutes(10);
+    /** 이 개수가 넘으면 만료된 캐시 정리 */
+    static final int MAX_CACHE = 500;
 
     private final FixtureRepository fixtureRepository;
     private final PlayerRepository playerRepository;
@@ -91,6 +93,8 @@ public class MatchLineupService {
             value = LineupsResponse.unavailable("라인업을 불러오지 못했어요.");
             ttl = FAIL_TTL;
         }
+        // 오래 켜 둔 서버에서 캐시가 계속 쌓이지 않게: 많아지면 만료된 것부터 정리
+        if (cache.size() >= MAX_CACHE) cache.values().removeIf(e -> e.expiresAt().isBefore(Instant.now()));
         cache.put(fixtureId, new Entry(value, Instant.now().plus(ttl)));
         return value;
     }

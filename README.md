@@ -110,7 +110,7 @@
 | Database | MySQL, Flyway(DB 마이그레이션) |
 | Cache · Token | Redis |
 | Auth | JWT (jjwt), HttpOnly 쿠키 리프레시 토큰 |
-| External API | football-data.org v4, Wikidata(SPARQL) · 위키미디어 공용(선수 사진), 네이버 API 허브(뉴스 검색), Google Gemini API |
+| External API | football-data.org v4, Wikidata(SPARQL) · 위키미디어 공용(선수 사진), 네이버 API 허브(뉴스 검색), 해외 매체 RSS(BBC Sport · ESPN · 가디언), Google Gemini API(챗봇 · AI 리뷰 · 기사 번역), flagcdn(국기 이미지) |
 | Image | OpenCV(openpnp, 선수 사진 얼굴 인식) |
 | Build | Gradle (Groovy DSL), npm |
 | Test | JUnit 5, Mockito, AssertJ, Testcontainers |
@@ -581,7 +581,8 @@ npm install        # 처음 받았을 때, 또는 package.json이 바뀌었을 �
 npm run dev        # http://localhost:5173
 ```
 
-> 윈도우에서 서버 로그의 한글이 깨지면 실행 전에 `chcp 65001` 을 한 번 입력하세요.
+> 윈도우 cmd 에서는 `gradlew.bat bootRun`, PowerShell 에서는 `.\gradlew bootRun` 으로 실행합니다. 서버 로그의 한글이 깨지면 실행 전에 `chcp 65001` 을 한 번 입력하세요.
+> `gradlew`(맥 · 리눅스 · CI 용 스크립트)는 실행 권한이 있어야 해서, 새로 만들거나 덮어썼다면 `git update-index --chmod=+x gradlew` 로 권한을 저장합니다(`git ls-files -s gradlew` 가 `100755` 로 시작하면 정상).
 
 ### API 문서 (Swagger)
 
@@ -601,7 +602,7 @@ npm run dev        # http://localhost:5173
 ./gradlew test --tests "*LiveTableTest"   # 하나만
 ```
 
-> 윈도우 cmd 에서 테스트 이름(한글)이 깨져 보이면 먼저 `chcp 65001` 을 입력하세요. 결과는 `build/reports/tests/test/index.html` 에서도 볼 수 있습니다.
+> 윈도우 cmd · PowerShell 에서는 `./gradlew` 대신 `gradlew.bat`(PowerShell 은 `.\gradlew`)을 씁니다. 테스트 이름(한글)이 깨져 보이면 먼저 `chcp 65001` 을 입력하세요. 결과는 `build/reports/tests/test/index.html` 에서도 볼 수 있습니다.
 
 > push · PR 마다 GitHub Actions(`.github/workflows/ci.yml`)가 `./gradlew test` 와 프론트엔드 `npm run build` 를 자동으로 돌립니다. 결과는 맨 위 ci 배지와 Actions 탭에서 확인하고, 실패하면 실행 화면의 Artifacts 에서 `test-report` 를 받아 원인을 볼 수 있습니다. (키 · 비밀 값 없이 동작, 테스트 중 외부 API 는 꺼 둠)
 
@@ -631,7 +632,11 @@ npm run dev        # http://localhost:5173
 | `FaceLocatorTest` | 얼굴 인식: OpenCV 불러오기, 얼굴 없는 사진은 비율만, 사진이 바뀌면 다시 분석, 이미지 아닌 파일 · 기능 꺼짐 처리 |
 | `CareerServiceTest` | 선수 커리어: 성공 · 못 찾음은 저장, Wikidata 시간 초과(검색 · 후보 고르기 · 소속팀 이력)는 `unavailable` 로 알리고 저장하지 않음 |
 | `TournamentTest` | 대회 경기 나누기: 조별리그 · 리그 페이즈 / 토너먼트, 라운드 순서(32강 → 16강 → … → 3·4위전 → 결승) |
-| `CompetitionSetupTest` | 대회 추가: 조 이름 정리(GROUP_A → A), 월드컵 · 유로는 스쿼드 동기화 대상(클럽 대회)에서 제외 |
+| `CompetitionSetupTest` | 대회 추가: 조 이름 정리(GROUP_A → A, "Matchday" 같은 조 아닌 값은 버림), 월드컵 · 유로는 스쿼드 동기화 대상(클럽 대회)에서 제외 |
+| `CompetitionNameTest` | 상대 전적 대회 이름: 아는 대회는 한글(UEFA Champions League → 챔피언스리그), 모르는 대회는 받은 이름 그대로 |
+| `TeamLogosTest` | 역대 우승 클럽 엠블럼: 영문 이름으로 DB 팀 찾기(FC · 악센트 차이 무시), 없는 팀 · 엠블럼 없는 팀은 빠짐 |
+| `MatchLineupServiceTest` | 경기 라인업: 설정이 꺼져 있으면 외부 요청 없이 "준비 중", 켜면 선발 · 교체 · 포메이션 · 줄(GK · DF · MF · FW), DB 선수는 한글 이름 · 선수 id, 두 번째 요청은 캐시, 빈 라인업 안내 |
+| `GlobalNewsTest` | 해외 매체 뉴스: RSS 읽기(날짜 → 한국 시간, EST 같은 시간대 이름), DOCTYPE 이 든 XML 거절(XXE), 피드 합칠 때 같은 기사 한 번만 · 최신순, Gemini 번역 응답 읽기 |
 | `FootballDictionaryTest` | 챗봇 사전 검색(이름 · 약어 · 영문 · 두 팀 이름으로 더비 찾기), 사전 파일 복사 확인 |
 | `Fc1878ApplicationTests` | 실제 MySQL(Testcontainers)로 앱 전체가 뜨는지: Flyway 마이그레이션 + 엔티티 ↔ 테이블 검증 |
 
@@ -802,7 +807,7 @@ frontend/dist/
 - **최근 5경기 승무패**: 무료 플랜 순위표의 `form` 이 비어 있어서, 3시간마다 받는 대회별 시즌 경기(대회당 요청 1회) 중 끝난 경기로 직접 계산합니다.
   순위표는 그 리그 경기만(`standing.form`), 경기일정 · 경기 상세는 모든 대회를 합친 최근 5경기(`team.recent_form`, `V12`)를 보여 줍니다. 왼쪽이 오래된 경기, 오른쪽이 가장 최근 경기이고 승부차기는 이긴 팀을 승으로 셉니다.
 - **득점 · 도움 순위**: 3시간마다 받아 두는 대회별 득점 순위(football-data.org `GET /competitions/{code}/scorers`, 무료 플랜 최대 100명, `player_stat` 테이블)로 계산합니다. 득점은 골 → 도움 → 경기 수 적은 순, 도움은 도움 → 골 → 경기 수 적은 순으로 정렬합니다. 도움 순위는 이 100명 안에서만 매겨져서 골 없이 도움만 많은 선수는 빠질 수 있습니다.
-- **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
+- **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 대회 이름은 아는 대회면 한글로 바꿔 보여 줍니다(`FootballSyncService.koreanLeagueName`). 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
   플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
 - 토큰이 없으면 경기 · 순위 · 선수 데이터가 비어 있습니다. (예전의 샘플 데이터 기능은 운영에 가짜 데이터 · 공개 비밀번호 계정이 들어갈 수 있어서 없앴고, `V23` 이 남아 있던 샘플 계정을 탈퇴 처리합니다)
 
@@ -897,13 +902,13 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 ### 경기 라인업
 
 - football-data.org 경기 상세(`GET /matches/{id}`)의 `lineup` · `bench` · `formation` 은 **Deep Data 플랜(유료)** 부터 채워집니다. 그래서 `football.api.lineups`(환경변수 `FOOTBALL_API_LINEUPS`, 기본 `false`)가 꺼져 있으면 외부 요청 없이 "준비 중" 만 보여 줍니다.
-- 켜면 경기마다 서버 메모리에 저장해 두고 씁니다: 끝난 경기 7일, 진행 중 5분, 경기 전 · 아직 발표 전 15분, 실패 10분. 403(플랜에서 막힘) · 429(요청 초과)는 이유를 화면에 보여 줍니다.
+- 켜면 경기마다 서버 메모리에 저장해 두고 씁니다: 끝난 경기 7일, 진행 중 5분, 경기 전 · 아직 발표 전 15분, 실패 10분(500개가 넘으면 만료된 것부터 정리). 403(플랜에서 막힘) · 429(요청 초과)는 이유를 화면에 보여 줍니다.
 - 세부 포지션(`Centre-Back`, `Left Winger` …)으로 골키퍼 · 수비 · 미드필더 · 공격 줄을 정하고, 포메이션 숫자(예: `4-2-3-1`)대로 그라운드에 놓습니다(`utils/matchLineup.js`). 숫자 합이 선수 수와 안 맞으면 포지션별로 묶습니다.
 
 ### 해외 매체 뉴스 (AI 번역)
 
 - 주제별 RSS(`news/GlobalNewsTopic.java`: BBC Sport 축구 · 프리미어리그 · 챔피언스리그 · 유럽 축구 · 가십, ESPN, 가디언)를 동시에 읽어 같은 기사(추적용 주소 뒷부분 · 같은 제목)를 합치고 최신순 40개를 10분 동안 저장해 둡니다. 피드 하나가 실패해도 나머지는 보여 줍니다.
-- 외부 XML 은 DOCTYPE · 외부 엔티티를 막고 읽습니다(XXE 방지, `RssClient`).
+- 외부 XML 은 DOCTYPE · 외부 엔티티를 막고, 피드 하나에 2MB 까지만 읽습니다(XXE · 너무 큰 응답 방지, `RssClient`).
 - **번역**(`NewsTranslator`): 챗봇과 같은 Gemini 키로 제목 · 요약을 20개씩 묶어 백그라운드에서 번역합니다. 화면은 먼저 원문을 보여 주고 `translating: true` 인 동안 4초마다 다시 물어 한국어로 바꿉니다.
   번역은 기사 주소별로 최대 2,000개 저장해서 같은 기사는 다시 번역하지 않고, 실패하면(사용량 초과 · 모델 이름 오류 등) 5분 동안 원문으로 보여 줍니다. 서버 로그의 `해외 기사 번역 실패` 줄에 이유가 남습니다.
 - RSS 는 매체가 공개한 제목 · 요약 · 링크만 쓰고, 매체 이름 · 원문 링크 · "AI 번역" 표시를 함께 보여 줍니다(본문은 가져오지 않음).

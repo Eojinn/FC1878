@@ -100,7 +100,7 @@ public class HeadToHeadService {
                 if (homeTeamWon) homeWins++; else awayWins++;
             }
             LocalDateTime when = m.utcDate() == null ? null : m.utcDate().atZoneSameInstant(TimeUtil.KST).toLocalDateTime();
-            list.add(new H2HMatch(when, m.competition() == null ? null : m.competition().name(),
+            list.add(new H2HMatch(when, competitionName(m.competition()),
                     m.homeTeam().displayName(), m.awayTeam().displayName(), g.home(), g.away(),
                     m.score().penalties() == null ? null : m.score().penalties().home(),
                     m.score().penalties() == null ? null : m.score().penalties().away(), result));
@@ -124,6 +124,13 @@ public class HeadToHeadService {
         static H2HResponse unavailable(String message) {
             return new H2HResponse(false, message, 0, 0, 0, 0, 0, 0, List.of());
         }
+    }
+
+    /** 대회 이름: 아는 대회는 한글(예: UEFA Champions League → 챔피언스리그), 모르면 받은 이름 그대로 */
+    static String competitionName(Eojinn.FC1878.external.FootballDataDtos.Competition c) {
+        if (c == null) return null;
+        String ko = Eojinn.FC1878.external.FootballSyncService.koreanLeagueName(c.code());
+        return ko != null ? ko : c.name();
     }
 
     /**

@@ -30,6 +30,11 @@ public class FootballSyncService {
             Map.entry("ELC", "챔피언십"), Map.entry("DED", "에레디비시"), Map.entry("PPL", "프리메이라리가"),
             Map.entry("BSA", "브라질 세리에A"), Map.entry("WC", "월드컵"), Map.entry("EC", "유로"));
 
+    /** 대회 코드 → 한글 이름 (모르는 대회는 null). 상대 전적처럼 외부 응답의 대회 이름을 한글로 보여 줄 때 */
+    public static String koreanLeagueName(String code) {
+        return code == null ? null : LEAGUE_KO.get(code);
+    }
+
     private final FootballDataClient client;
     private final LeagueRepository leagueRepository;
     private final TeamRepository teamRepository;
