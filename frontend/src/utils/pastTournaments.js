@@ -28,6 +28,24 @@ const g = (name, order, advanced, matches) => ({ name, order, advanced, matches 
 // ===== 유로 2024 (독일): 각 조 1 · 2위 + 3위 중 상위 4팀이 16강 =====
 const EURO_2024 = {
   year: 2024, title: '유로 2024 (독일)',
+  leaders: {
+    source: 'ESPN',
+    goals: { min: 2, rows: [
+      ['Harry Kane', '해리 케인', 'gb-eng', 7, 3], ['Cody Gakpo', '코디 학포', 'nl', 6, 3], ['Dani Olmo', '다니 올모', 'es', 6, 3],
+      ['Jamal Musiala', '자말 무시알라', 'de', 5, 3], ['Georges Mikautadze', '게오르게스 미카우타제', 'ge', 4, 3],
+      ['Ivan Schranz', '이반 슈란츠', 'sk', 4, 3],
+      ['Jude Bellingham', '주드 벨링엄', 'gb-eng', 7, 2], ['Fabián Ruiz', '파비안 루이스', 'es', 6, 2], ['Nico Williams', '니코 윌리엄스', 'es', 6, 2],
+      ['Kai Havertz', '카이 하베르츠', 'de', 5, 2], ['Breel Embolo', '브릴 엠볼로', 'ch', 5, 2], ['Florian Wirtz', '플로리안 비르츠', 'de', 5, 2],
+      ['Niclas Füllkrug', '니클라스 퓔크루크', 'de', 5, 2], ['Răzvan Marin', '러즈반 마린', 'ro', 4, 2], ['Merih Demiral', '메리흐 데미랄', 'tr', 4, 2],
+      ['Donyell Malen', '도녤 말런', 'nl', 4, 2],
+    ] },
+    assists: { min: 2, rows: [
+      ['Lamine Yamal', '라민 야말', 'es', 7, 4], ['Xavi Simons', '사비 시몬스', 'nl', 6, 3],
+      ['Fabián Ruiz', '파비안 루이스', 'es', 6, 2], ['Dani Olmo', '다니 올모', 'es', 6, 2], ['Joshua Kimmich', '요주아 키미히', 'de', 5, 2],
+      ['Michel Aebischer', '미셸 에비셔', 'ch', 5, 2], ['Remo Freuler', '레모 프로일러', 'ch', 5, 2], ['Arda Güler', '아르다 귈레르', 'tr', 5, 2],
+      ['Dennis Man', '데니스 만', 'ro', 4, 2], ['Orkun Kökçü', '오르쿤 쾨크취', 'tr', 4, 2],
+    ] },
+  },
   advanceNote: '각 조 1 · 2위와 3위 6팀 중 성적이 좋은 4팀이 16강에 올랐어요.',
   groups: [
     g('A', ['de', 'ch', 'hu', 'gb-sct'], ['de', 'ch'], [
@@ -64,6 +82,31 @@ const EURO_2024 = {
 // ===== 유로 2020 (2021년 유럽 11개 도시): 각 조 1 · 2위 + 3위 중 상위 4팀이 16강 =====
 const EURO_2020 = {
   year: 2020, title: '유로 2020 (유럽 11개 도시 · 2021년 개최)',
+  leaders: {
+    source: 'ESPN',
+    goals: { min: 3, rows: [
+      ['Patrik Schick', '파트리크 시크', 'cz', 5, 5], ['Cristiano Ronaldo', '크리스티아누 호날두', 'pt', 4, 5],
+      ['Harry Kane', '해리 케인', 'gb-eng', 7, 4], ['Romelu Lukaku', '로멜루 루카쿠', 'be', 5, 4],
+      ['Emil Forsberg', '에밀 포르스베리', 'se', 4, 4], ['Karim Benzema', '카림 벤제마', 'fr', 4, 4],
+      ['Raheem Sterling', '라힘 스털링', 'gb-eng', 7, 3], ['Álvaro Morata', '알바로 모라타', 'es', 6, 3],
+      ['Haris Seferović', '하리스 세페로비치', 'ch', 5, 3], ['Xherdan Shaqiri', '제르단 샤키리', 'ch', 5, 3],
+      ['Georginio Wijnaldum', '조르지니오 베이날뒴', 'nl', 4, 3], ['Kasper Dolberg', '카스페르 돌베르', 'dk', 4, 3],
+      ['Robert Lewandowski', '로베르트 레반도프스키', 'pl', 3, 3],
+    ] },
+    assists: { min: 2, rows: [
+      ['Steven Zuber', '스티븐 추버', 'ch', 4, 4],
+      ['Luke Shaw', '루크 쇼', 'gb-eng', 6, 3], ['Pierre-Emile Højbjerg', '피에르에밀 호이비에르', 'dk', 6, 3],
+      ['Dani Olmo', '다니 올모', 'es', 5, 3], ['David Alaba', '다비드 알라바', 'at', 4, 3],
+      ['Nicolò Barella', '니콜로 바렐라', 'it', 6, 2], ['Ciro Immobile', '치로 임모빌레', 'it', 6, 2],
+      ['Vladimír Coufal', '블라디미르 초우팔', 'cz', 5, 2], ['Andriy Yarmolenko', '안드리 야르몰렌코', 'ua', 5, 2],
+      ['Marco Verratti', '마르코 베라티', 'it', 5, 2], ['Thomas Meunier', '토마 뫼니에', 'be', 5, 2],
+      ['Gerard Moreno', '제라르드 모레노', 'es', 5, 2], ['Jack Grealish', '잭 그릴리시', 'gb-eng', 5, 2],
+      ['Gareth Bale', '개러스 베일', 'gb-wls', 4, 2], ['Alexander Isak', '알렉산데르 이사크', 'se', 4, 2],
+      ['Robin Gosens', '로빈 고젠스', 'de', 4, 2], ['Kevin De Bruyne', '케빈 더브라위너', 'be', 4, 2],
+      ['Donyell Malen', '도녤 말런', 'nl', 4, 2], ['Roland Sallai', '롤란드 살라이', 'hu', 3, 2],
+      ['Dejan Kulusevski', '데얀 쿨루세브스키', 'se', 2, 2],
+    ] },
+  },
   advanceNote: '각 조 1 · 2위와 3위 6팀 중 성적이 좋은 4팀이 16강에 올랐어요. 코로나19로 1년 미뤄져 2021년에 열렸어요.',
   groups: [
     g('A', ['it', 'gb-wls', 'ch', 'tr'], ['it', 'gb-wls', 'ch'], [
@@ -100,6 +143,20 @@ const EURO_2020 = {
 // ===== 유로 2016 (프랑스): 각 조 1 · 2위 + 3위 중 상위 4팀이 16강 =====
 const EURO_2016 = {
   year: 2016, title: '유로 2016 (프랑스)',
+  // 2016 은 UEFA 공식 기록 (경기 수는 발표되지 않아 비움)
+  leaders: {
+    source: 'UEFA',
+    goals: { min: 3, rows: [
+      ['Antoine Griezmann', '앙투안 그리즈만', 'fr', null, 6],
+      ['Cristiano Ronaldo', '크리스티아누 호날두', 'pt', null, 3], ['Álvaro Morata', '알바로 모라타', 'es', null, 3],
+      ['Olivier Giroud', '올리비에 지루', 'fr', null, 3], ['Dimitri Payet', '디미트리 파예', 'fr', null, 3],
+      ['Gareth Bale', '개러스 베일', 'gb-wls', null, 3], ['Nani', '나니', 'pt', null, 3],
+    ] },
+    assists: { min: 3, rows: [
+      ['Eden Hazard', '에덴 아자르', 'be', null, 4], ['Aaron Ramsey', '에런 램지', 'gb-wls', null, 4],
+      ['Cristiano Ronaldo', '크리스티아누 호날두', 'pt', null, 3],
+    ] },
+  },
   advanceNote: '각 조 1 · 2위와 3위 6팀 중 성적이 좋은 4팀이 16강에 올랐어요.',
   groups: [
     g('A', ['fr', 'ch', 'al', 'ro'], ['fr', 'ch'], [
