@@ -41,7 +41,9 @@ export default function StandingsPage() {
   const stage = ['knockout', 'history'].includes(params.get('stage')) ? params.get('stage') : 'group';
   // 지난 대회 연도 (월드컵 2022 · 2018, 유로 2024). 없으면 이번 대회
   const yearParam = Number(params.get('year'));
-  const year = isTournament && pastYears(league?.externalId).some((y) => y.year === yearParam) ? yearParam : null;
+  // 득점 · 도움 순위는 기록을 넣어 둔 대회만 (월드컵 2022 · 2018)
+  const yearOptions = pastYears(league?.externalId, { leaders: type !== 'teams' });
+  const year = isTournament && yearOptions.some((y) => y.year === yearParam) ? yearParam : null;
   /** 탭 · 리그 · 단계를 주소에 반영 (기본값은 주소에서 빼고, 리그를 바꾸면 단계는 처음으로) */
   const go = (next) => {
     const merged = { league: leagueId, type, stage: 'league' in next ? null : stage, year: 'league' in next ? null : year, ...next };
@@ -80,10 +82,11 @@ export default function StandingsPage() {
       {type === 'teams' && isTournament && (
         <StageTabs externalId={league.externalId} stage={stage} onChange={(s) => go({ stage: s })} />
       )}
-      {type === 'teams' && isTournament && stage !== 'history' && (
-        <YearPicker leagueId={leagueId} externalId={league.externalId} year={year} onChange={(y) => go({ year: y })} />
+      {isTournament && (type !== 'teams' || stage !== 'history') && (
+        <YearPicker leagueId={leagueId} externalId={league.externalId} year={year} leaders={type !== 'teams'}
+                    onChange={(y) => go({ year: y })} />
       )}
-      {type !== 'teams' && <LeadersTable league={league} type={type} />}
+      {type !== 'teams' && <LeadersTable league={league} type={type} year={year} />}
       {type === 'teams' && !isTournament && <TeamTable league={league} leagueId={leagueId} />}
       {type === 'teams' && isTournament && stage === 'group' && (
         // 이번 대회 조별리그가 아직 없으면 지난 대회(유로 2024) 조별리그를 대신 보여 줌

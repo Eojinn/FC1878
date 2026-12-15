@@ -265,10 +265,11 @@ export function PastGroupGate({ leagueId, externalId, year = null, children }) {
 
 /**
  * 대회 연도 고르기: 이번 대회(서버 실시간) + 지난 대회들(기록). 지난 대회 기록이 있는 대회(월드컵 · 유로)만.
+ * leaders: 득점 · 도움 순위 화면이면 그 기록이 있는 연도만
  * 이번 대회가 지난 기록과 같은 해면(예: 서버가 아직 유로 2024 시즌) 그 연도는 한 번만
  */
-export function YearPicker({ leagueId, externalId, year, onChange }) {
-  const years = pastYears(externalId);
+export function YearPicker({ leagueId, externalId, year, leaders = false, onChange }) {
+  const years = pastYears(externalId, { leaders });
   const { data } = useAsync(() => (years.length ? api.tournament(leagueId).catch(() => null) : Promise.resolve(null)),
     [leagueId, externalId]);
   if (!years.length) return null;

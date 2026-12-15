@@ -4,6 +4,7 @@ import { useAsync } from '../hooks/useAsync';
 import Emblem from './Emblem';
 import PlayerAvatar from './PlayerAvatar';
 import StateBox from './StateBox';
+import { pastLeaders } from '../utils/pastTournaments';
 
 /* 순위 페이지의 득점 · 도움 순위 (리그별, 상위 50명) */
 
@@ -12,9 +13,13 @@ const META = {
   assists: { label: '도움', unit: '도움', key: 'assists' },
 };
 
-/** 시즌 표시 (2026 → "2026-27 시즌") */
-function seasonLabel(season) {
+/** 한 해에 끝나는 국가대표 대회 (월드컵 · 유로): 시즌을 "2026 대회"로 */
+const ONE_YEAR_CUPS = [2000, 2018];
+
+/** 시즌 표시 (2026 → "2026-27 시즌", 월드컵 · 유로는 "2026 대회") */
+function seasonLabel(season, externalId) {
   if (!season) return '';
+  if (ONE_YEAR_CUPS.includes(externalId)) return `${season} 대회`;
   return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
 }
 
@@ -90,26 +95,38 @@ function KoreanStrip({ koreans, meta, shown }) {
     <div className="kor-strip">
       <span className="kor-strip__label"><KorBadge /> 한국 선수</span>
       <div className="kor-strip__list">
-        {koreans.map((r) => (
-          <Link key={r.playerId ?? r.name} to={r.playerId ? `/players/${r.playerId}` : '#'} className="kor-strip__item">
-            <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
-            <span className="kor-strip__name">{r.koreanName || r.name}</span>
-            <strong className="num">{r.rank}위</strong>
-            <span className="muted small">{r[meta.key] ?? 0}{meta.unit}</span>
-            {r.rank > shown && <span className="muted small">(표 밖)</span>}
-          </Link>
-        ))}
+        {koreans.map((r) => {
+          const body = (
+            <>
+              <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
+              <span className="kor-strip__name">{r.koreanName || r.name}</span>
+              <strong className="num">{r.rank}위</strong>
+              <span className="muted small">{r[meta.key] ?? 0}{meta.unit}</span>
+              {r.rank > shown && <span className="muted small">(표 밖)</span>}
+            </>
+          );
+          // 지난 대회 기록은 선수 페이지가 없어서 링크 없이
+          return r.playerId
+            ? <Link key={r.playerId} to={`/players/${r.playerId}`} className="kor-strip__item">{body}</Link>
+            : <span key={r.name} className="kor-strip__item">{body}</span>;
+        })}
       </div>
     </div>
   );
 }
 
-/** 득점 · 도움 순위표 (1~3위 카드, 표, 한국 선수 모음) */
-export default function LeadersTable({ league, type }) {
+/**
+ * 득점 · 도움 순위표 (1~3위 카드, 표, 한국 선수 모음).
+ * year 를 주면 지난 대회 기록(utils/pastTournaments.js, 월드컵 2022 · 2018) — 이때는 골 또는 도움 한 가지 기록만 있어서 다른 열은 숨김
+ */
+export default function LeadersTable({ league, type, year = null }) {
   const meta = META[type] ?? META.goals;
-  const { data, loading, error } = useAsync(
-    () => (league ? api.leaders(league.id, type, 50) : Promise.resolve(null)), [league?.id, type]);
-  const rows = data?.rows ?? [];
+  const past = year != null && league ? pastLeaders(league.externalId, year, type === 'assists' ? 'assists' : 'goals') : null;
+  const { data, loading: fetching, error } = useAsync(
+    () => (league && !past ? api.leaders(league.id, type, 50) : Promise.resolve(null)), [league?.id, type, year]);
+  const loading = !past && fetching;
+  const rows = past ? past.rows : data?.rows ?? [];
+  const koreans = past ? past.koreans : data?.koreans;
   const goals = type !== 'assists';
 
   return (
@@ -117,19 +134,19 @@ export default function LeadersTable({ league, type }) {
       <StateBox loading={loading} error={error} empty={!rows.length}
                 emptyText={`${meta.label} 기록이 아직 없어요. 서버를 켜고 몇 분 뒤(선수 기록은 3시간마다 갱신)에 다시 확인해 주세요.`}>
         <div className="leaders__head">
-          <h2 className="h3">{league?.name} {meta.label} 순위</h2>
-          <span className="muted small">{seasonLabel(data?.season)}</span>
+          <h2 className="h3">{past ? past.title : league?.name} {meta.label} 순위</h2>
+          <span className="muted small">{past ? `${past.min}${meta.unit} 이상` : seasonLabel(data?.season, league?.externalId)}</span>
         </div>
-        <KoreanStrip koreans={data?.koreans} meta={meta} shown={rows.length ? rows[rows.length - 1].rank : 0} />
+        <KoreanStrip koreans={koreans} meta={meta} shown={rows.length ? rows[rows.length - 1].rank : 0} />
         <Podium rows={rows} meta={meta} />
         <div className="table-wrap">
           <table className="table leaders-table">
             <thead>
               <tr>
                 <th>#</th><th className="left">선수</th><th className="left col-team">팀</th><th>경기</th>
-                <th className={goals ? 'is-main' : ''}>골</th>
-                <th className={goals ? '' : 'is-main'}>도움</th>
-                {goals && <th className="col-pk" title="골 중 페널티킥 골">PK</th>}
+                {(!past || goals) && <th className={goals ? 'is-main' : ''}>골</th>}
+                {(!past || !goals) && <th className={goals ? '' : 'is-main'}>도움</th>}
+                {goals && !past && <th className="col-pk" title="골 중 페널티킥 골">PK</th>}
                 <th className="col-pg" title={`경기당 ${meta.label}`}>경기당</th>
               </tr>
             </thead>
@@ -141,20 +158,26 @@ export default function LeadersTable({ league, type }) {
                   <td className="left"><PlayerName row={r} /></td>
                   <td className="left col-team"><TeamLink team={r.team} /></td>
                   <td>{r.played ?? '-'}</td>
-                  <td className={goals ? 'is-main' : ''}>{r.goals}</td>
-                  <td className={goals ? '' : 'is-main'}>{r.assists ?? '-'}</td>
-                  {goals && <td className="muted col-pk">{r.penalties ?? 0}</td>}
+                  {(!past || goals) && <td className={goals ? 'is-main' : ''}>{r.goals}</td>}
+                  {(!past || !goals) && <td className={goals ? '' : 'is-main'}>{r.assists ?? '-'}</td>}
+                  {goals && !past && <td className="muted col-pk">{r.penalties ?? 0}</td>}
                   <td className="muted col-pg">{perGame(r[meta.key], r.played)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {past ? (
+          <p className="muted small leaders__note">
+            {past.title}에서 {meta.label} {past.min}개 이상 기록한 선수예요. 같은 기록이면 같은 순위로 보여요. 출처: ESPN 대회 기록.
+          </p>
+        ) : (
         <p className="muted small leaders__note">
           같은 기록이면 {goals ? '도움' : '골'}이 많은 선수, 그다음 경기 수가 적은 선수가 위에 있어요.
           {!goals && ' 도움 순위는 데이터 제공처(football-data.org 무료 플랜)의 득점 순위 100명 안에서 매겨서, 골 없이 도움만 많은 선수는 빠질 수 있어요.'}
           {' '}기록은 3시간마다 갱신돼요.
         </p>
+        )}
       </StateBox>
     </section>
   );

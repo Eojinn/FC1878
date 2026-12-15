@@ -6,6 +6,8 @@ import { flagUrl } from './championsHistory';
  *
  * groups:   조마다 order(공식 최종 순위, 동점 규칙 반영) · advanced(다음 라운드 진출) · matches [날짜, 홈, 원정, 홈 골, 원정 골]
  * knockout: [라운드, 날짜, 홈, 원정, 홈 골, 원정 골, { aet: 연장, pen: [홈, 원정] 승부차기 }]
+ * leaders:  득점 · 도움 순위 (출처: ESPN 대회 기록) { goals: { min, rows }, assists: { min, rows }, koreans }
+ *           rows: [영문 이름, 한글 이름, 국기 코드, 경기 수, 골 또는 도움] — min 개 이상인 선수 전부 (같은 기록은 ESPN 순서)
  * 팀은 국기 코드(flagcdn.com)로 적고, 이름은 TEAM_NAMES 에서
  */
 
@@ -61,6 +63,32 @@ const EURO_2024 = {
 // ===== 2022 카타르 월드컵: 각 조 1 · 2위가 16강 =====
 const WORLD_CUP_2022 = {
   year: 2022, title: '2022 카타르 월드컵',
+  leaders: {
+    goals: { min: 3, rows: [
+      ['Kylian Mbappé', '킬리안 음바페', 'fr', 7, 8], ['Lionel Messi', '리오넬 메시', 'ar', 7, 7],
+      ['Julián Álvarez', '훌리안 알바레스', 'ar', 7, 4], ['Olivier Giroud', '올리비에 지루', 'fr', 6, 4],
+      ['Cody Gakpo', '코디 학포', 'nl', 5, 3], ['Marcus Rashford', '마커스 래시포드', 'gb-eng', 5, 3],
+      ['Richarlison', '히샤를리송', 'br', 4, 3], ['Bukayo Saka', '부카요 사카', 'gb-eng', 4, 3],
+      ['Álvaro Morata', '알바로 모라타', 'es', 4, 3], ['Gonçalo Ramos', '곤살루 하무스', 'pt', 4, 3],
+      ['Enner Valencia', '에네르 발렌시아', 'ec', 3, 3],
+    ] },
+    assists: { min: 2, rows: [
+      ['Lionel Messi', '리오넬 메시', 'ar', 7, 3], ['Ivan Perišić', '이반 페리시치', 'hr', 7, 3],
+      ['Antoine Griezmann', '앙투안 그리즈만', 'fr', 7, 3], ['Harry Kane', '해리 케인', 'gb-eng', 5, 3],
+      ['Bruno Fernandes', '브루노 페르난데스', 'pt', 4, 3],
+      ['Kylian Mbappé', '킬리안 음바페', 'fr', 7, 2], ['Ousmane Dembélé', '우스만 뎀벨레', 'fr', 7, 2],
+      ['Theo Hernández', '테오 에르난데스', 'fr', 6, 2], ['Mislav Oršić', '미슬라브 오르시치', 'hr', 6, 2],
+      ['Denzel Dumfries', '덴젤 둠프리스', 'nl', 5, 2], ['Marcus Thuram', '마르퀴스 튀랑', 'fr', 5, 2],
+      ['João Félix', '주앙 펠릭스', 'pt', 4, 2], ['Christian Pulisic', '크리스천 풀리식', 'us', 4, 2],
+      ['Vinícius Júnior', '비니시우스 주니오르', 'br', 4, 2], ['Raphaël Guerreiro', '하파엘 게헤이루', 'pt', 4, 2],
+      ['Jordi Alba', '조르디 알바', 'es', 4, 2], ['Phil Foden', '필 포든', 'gb-eng', 4, 2],
+      ['Davy Klaassen', '데이비 클라선', 'nl', 4, 2], ['Félix Torres', '펠릭스 토레스', 'ec', 3, 2],
+      ['Serge Gnabry', '세르주 그나브리', 'de', 3, 2], ['Diogo Dalot', '디오구 달로', 'pt', 3, 2],
+      ['Dušan Tadić', '두샨 타디치', 'rs', 3, 2], ['Andrija Živković', '안드리야 지브코비치', 'rs', 3, 2],
+    ] },
+    // 표 밖 한국 선수 (득점): 조규성 가나전 2골
+    koreans: { goals: [['Cho Gue-sung', '조규성', 'kr', 4, 2]] },
+  },
   advanceNote: '각 조 1 · 2위가 16강에 올랐어요.',
   groups: [
     g('A', ['nl', 'sn', 'ec', 'qa'], ['nl', 'sn'], [
@@ -104,6 +132,30 @@ const WORLD_CUP_2022 = {
 // ===== 2018 러시아 월드컵: 각 조 1 · 2위가 16강 =====
 const WORLD_CUP_2018 = {
   year: 2018, title: '2018 러시아 월드컵',
+  leaders: {
+    goals: { min: 3, rows: [
+      ['Harry Kane', '해리 케인', 'gb-eng', 6, 6],
+      ['Antoine Griezmann', '앙투안 그리즈만', 'fr', 7, 4], ['Kylian Mbappé', '킬리안 음바페', 'fr', 7, 4],
+      ['Romelu Lukaku', '로멜루 루카쿠', 'be', 6, 4], ['Denis Cheryshev', '데니스 체리셰프', 'ru', 5, 4],
+      ['Cristiano Ronaldo', '크리스티아누 호날두', 'pt', 4, 4],
+      ['Ivan Perišić', '이반 페리시치', 'hr', 7, 3], ['Mario Mandžukić', '마리오 만주키치', 'hr', 6, 3],
+      ['Eden Hazard', '에덴 아자르', 'be', 6, 3], ['Artem Dzyuba', '아르툠 주바', 'ru', 5, 3],
+      ['Edinson Cavani', '에딘손 카바니', 'uy', 4, 3], ['Diego Costa', '디에구 코스타', 'es', 4, 3],
+      ['Yerry Mina', '예리 미나', 'co', 3, 3],
+    ] },
+    assists: { min: 2, rows: [
+      ['Lucas Hernández', '뤼카 에르난데스', 'fr', 7, 2], ['Antoine Griezmann', '앙투안 그리즈만', 'fr', 7, 2],
+      ['Kevin De Bruyne', '케빈 더브라위너', 'be', 6, 2], ['Eden Hazard', '에덴 아자르', 'be', 6, 2],
+      ['Thomas Meunier', '토마 뫼니에', 'be', 5, 2], ['Philippe Coutinho', '필리피 쿠티뉴', 'br', 5, 2],
+      ['Viktor Claesson', '빅토르 클라에손', 'se', 5, 2], ['Artem Dzyuba', '아르툠 주바', 'ru', 5, 2],
+      ['Aleksandr Golovin', '알렉산드르 골로빈', 'ru', 4, 2], ['Lionel Messi', '리오넬 메시', 'ar', 4, 2],
+      ['Juan Fernando Quintero', '후안 페르난도 킨테로', 'co', 4, 2], ['Youri Tielemans', '유리 틸레만스', 'be', 4, 2],
+      ['Wahbi Khazri', '와흐비 카즈리', 'tn', 3, 2], ['Éver Banega', '에베르 바네가', 'ar', 3, 2],
+      ['James Rodríguez', '하메스 로드리게스', 'co', 3, 2], ['Carlos Sánchez', '카를로스 산체스', 'uy', 3, 2],
+    ] },
+    // 표 밖 한국 선수 (득점): 손흥민 멕시코전 · 독일전 1골씩
+    koreans: { goals: [['Son Heung-min', '손흥민', 'kr', 3, 2]] },
+  },
   advanceNote: '각 조 1 · 2위가 16강에 올랐어요. H조 일본은 세네갈과 승점 · 득실 · 다득점이 같아 페어플레이 점수로 2위를 했어요.',
   groups: [
     g('A', ['uy', 'ru', 'sa', 'eg'], ['uy', 'ru'], [
@@ -150,8 +202,32 @@ const PAST = {
   2018: [EURO_2024],                      // 유로
 };
 
-/** 이 대회의 지난 대회 연도들 [{ year, title }] (최근부터, 없으면 빈 배열) */
-export const pastYears = (externalId) => (PAST[externalId] || []).map(({ year, title }) => ({ year, title }));
+/** 이 대회의 지난 대회 연도들 [{ year, title }] (최근부터, 없으면 빈 배열). leaders: true 면 득점 · 도움 기록이 있는 대회만 */
+export const pastYears = (externalId, { leaders = false } = {}) => (PAST[externalId] || [])
+  .filter((e) => !leaders || e.leaders)
+  .map(({ year, title }) => ({ year, title }));
+
+/**
+ * 지난 대회 득점 · 도움 순위 (type: 'goals' | 'assists'). 없으면 null.
+ * @return { title, min, rows: [{ rank, name, koreanName, team, played, goals | assists, korean }], koreans: [...같은 모양] }
+ *         rank 는 같은 기록이면 같은 순위 (1, 2, 3, 3, 5 …)
+ */
+export function pastLeaders(externalId, year, type) {
+  const e = (PAST[externalId] || []).find((x) => x.year === year);
+  const board = e?.leaders?.[type];
+  if (!board) return null;
+  const row = ([name, koreanName, code, played, value], rank) => ({
+    rank, name, koreanName, team: { id: null, name: TEAM_NAMES[code] || code, logoUrl: flagUrl(code) },
+    played, [type]: value, korean: code === 'kr', playerId: null,
+  });
+  const rows = board.rows.map((r, i) => {
+    const rank = 1 + board.rows.filter((x) => x[4] > r[4]).length;
+    return row(r, rank);
+  });
+  // 표 밖 한국 선수: 순위 = 기록이 더 좋은 선수 수 + 1 (표에 없는 같은 기록 선수는 몰라서 "N위권"으로 봄)
+  const koreans = (e.leaders.koreans?.[type] || []).map((r) => row(r, 1 + rows.filter((x) => x[type] > r[4]).length));
+  return { title: e.title, min: board.min, rows, koreans };
+}
 
 /** 국기 코드 → 대진표용 팀 (숫자 id 는 음수: DB 팀과 안 겹치게, 코드 목록 순서로 고정) */
 const CODES = Object.keys(TEAM_NAMES);
