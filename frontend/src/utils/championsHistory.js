@@ -192,6 +192,9 @@ const EURO = {
   ],
 };
 
+/** 챔피언스리그 클럽 (키 → { name, en }) — 지난 시즌 경기 기록(pastTournaments)에서도 씀 */
+export const CLUB_TEAMS = CHAMPIONS_LEAGUE.teams;
+
 /** 역대 우승 기록이 있는 대회 (football-data 외부 ID → 기록) */
 export const CHAMPIONS_HISTORY = { 2000: WORLD_CUP, 2018: EURO, 2001: CHAMPIONS_LEAGUE };
 

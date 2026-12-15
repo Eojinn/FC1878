@@ -1,4 +1,4 @@
-import { flagUrl } from './championsHistory';
+import { CLUB_TEAMS, flagUrl } from './championsHistory';
 
 /*
  * 지난 대회 기록 (조별리그 · 결선 토너먼트). football-data.org 무료 플랜은 이번 시즌만 주므로 직접 적어 둠 (출처: FBref).
@@ -196,16 +196,119 @@ const WORLD_CUP_2018 = {
   ],
 };
 
+// ===== 챔피언스리그 (클럽): 리그 페이즈 최종 순위 + 플레이오프 ~ 결승 (출처: Wikipedia · UEFA · worldfootball.net) =====
+
+/** 역대 우승 기록에 없는 클럽 (키 → { name, en: 엠블럼을 찾을 영문 이름들 }) */
+const MORE_CLUBS = {
+  lil: { name: '릴', en: ['Lille', 'Lille OSC'] }, bre: { name: '브레스트', en: ['Brest', 'Stade Brestois 29'] },
+  spo: { name: '스포르팅', en: ['Sporting CP', 'Sporting Clube de Portugal'] }, din: { name: '디나모 자그레브', en: ['Dinamo Zagreb', 'GNK Dinamo Zagreb'] },
+  stu: { name: '슈투트가르트', en: ['Stuttgart', 'VfB Stuttgart'] }, sha: { name: '샤흐타르 도네츠크', en: ['Shakhtar Donetsk', 'FC Shakhtar Donetsk'] },
+  bol: { name: '볼로냐', en: ['Bologna', 'Bologna FC 1909'] }, stg: { name: '슈투름 그라츠', en: ['Sturm Graz', 'SK Sturm Graz'] },
+  spa: { name: '스파르타 프라하', en: ['Sparta Prague', 'AC Sparta Praha'] }, rbl: { name: 'RB 라이프치히', en: ['RB Leipzig', 'RasenBallsport Leipzig'] },
+  gir: { name: '지로나', en: ['Girona', 'Girona FC'] }, rbs: { name: '잘츠부르크', en: ['Salzburg', 'FC Red Bull Salzburg'] },
+  slo: { name: '슬로반 브라티슬라바', en: ['Slovan Bratislava', 'ŠK Slovan Bratislava'] }, yb: { name: '영 보이스', en: ['Young Boys', 'BSC Young Boys'] },
+  new: { name: '뉴캐슬', en: ['Newcastle', 'Newcastle United FC'] }, oly: { name: '올림피아코스', en: ['Olympiacos', 'PAE Olympiakos SFP'] },
+  gal: { name: '갈라타사라이', en: ['Galatasaray', 'Galatasaray SK'] }, qar: { name: '카라바흐', en: ['Qarabağ', 'Qarabağ Ağdam FK'] },
+  bod: { name: '보되/글림트', en: ['Bodø/Glimt', 'FK Bodø/Glimt'] }, paf: { name: '파포스', en: ['Pafos', 'Pafos FC'] },
+  usg: { name: '위니옹 생질루아즈', en: ['Union SG', 'Royale Union Saint-Gilloise'] }, ath: { name: '아틀레틱 클루브', en: ['Athletic Club', 'Athletic Bilbao'] },
+  nap: { name: '나폴리', en: ['Napoli', 'SSC Napoli'] }, cop: { name: '코펜하겐', en: ['Copenhagen', 'FC København'] },
+  sla: { name: '슬라비아 프라하', en: ['Slavia Prague', 'SK Slavia Praha'] }, vil: { name: '비야레알', en: ['Villarreal', 'Villarreal CF'] },
+  kai: { name: '카이라트', en: ['Kairat', 'FC Kairat'] }, ata: { name: '아탈란타', en: ['Atalanta', 'Atalanta BC'] },
+};
+const CLUBS = { ...CLUB_TEAMS, ...MORE_CLUBS };
+
+// 리그 페이즈 줄: [클럽, 경기, 승, 무, 패, 득점, 실점, 승점] (공식 순위 순서)
+const CL_2024_25 = {
+  year: 2025, season: 2024, label: '2024-25', title: '2024-25 챔피언스리그', clubs: true,
+  leaguePhase: [
+    ['liv', 8, 7, 0, 1, 17, 5, 21], ['bar', 8, 6, 1, 1, 28, 13, 19], ['ars', 8, 6, 1, 1, 16, 3, 19], ['int', 8, 6, 1, 1, 11, 1, 19],
+    ['atm', 8, 6, 0, 2, 20, 12, 18], ['lev', 8, 5, 1, 2, 15, 7, 16], ['lil', 8, 5, 1, 2, 17, 10, 16], ['avl', 8, 5, 1, 2, 13, 6, 16],
+    ['ata', 8, 4, 3, 1, 20, 6, 15], ['bvb', 8, 5, 0, 3, 22, 12, 15], ['rma', 8, 5, 0, 3, 20, 12, 15], ['bay', 8, 5, 0, 3, 20, 12, 15],
+    ['mil', 8, 5, 0, 3, 14, 11, 15], ['psv', 8, 4, 2, 2, 16, 12, 14], ['psg', 8, 4, 1, 3, 14, 9, 13], ['ben', 8, 4, 1, 3, 16, 12, 13],
+    ['mon', 8, 4, 1, 3, 13, 13, 13], ['bre', 8, 4, 1, 3, 10, 11, 13], ['fey', 8, 4, 1, 3, 18, 21, 13], ['juv', 8, 3, 3, 2, 9, 7, 12],
+    ['cel', 8, 3, 3, 2, 13, 14, 12], ['mci', 8, 3, 2, 3, 18, 14, 11], ['spo', 8, 3, 2, 3, 13, 12, 11], ['bru', 8, 3, 2, 3, 7, 11, 11],
+    ['din', 8, 3, 2, 3, 12, 19, 11], ['stu', 8, 3, 1, 4, 13, 17, 10], ['sha', 8, 2, 1, 5, 8, 16, 7], ['bol', 8, 1, 3, 4, 4, 9, 6],
+    ['rsb', 8, 2, 0, 6, 13, 22, 6], ['stg', 8, 2, 0, 6, 5, 14, 6], ['spa', 8, 1, 1, 6, 7, 21, 4], ['rbl', 8, 1, 0, 7, 8, 15, 3],
+    ['gir', 8, 1, 0, 7, 5, 13, 3], ['rbs', 8, 1, 0, 7, 5, 27, 3], ['slo', 8, 0, 0, 8, 7, 27, 0], ['yb', 8, 0, 0, 8, 3, 24, 0],
+  ],
+  knockout: [
+    ['플레이오프', '2025-02-11', 'bre', 'psg', 0, 3], ['플레이오프', '2025-02-11', 'mci', 'rma', 2, 3],
+    ['플레이오프', '2025-02-11', 'juv', 'psv', 2, 1], ['플레이오프', '2025-02-11', 'spo', 'bvb', 0, 3],
+    ['플레이오프', '2025-02-12', 'bru', 'ata', 2, 1], ['플레이오프', '2025-02-12', 'mon', 'ben', 0, 1],
+    ['플레이오프', '2025-02-12', 'cel', 'bay', 1, 2], ['플레이오프', '2025-02-12', 'fey', 'mil', 1, 0],
+    ['플레이오프', '2025-02-18', 'mil', 'fey', 1, 1], ['플레이오프', '2025-02-18', 'ata', 'bru', 1, 3],
+    ['플레이오프', '2025-02-18', 'ben', 'mon', 3, 3], ['플레이오프', '2025-02-18', 'bay', 'cel', 1, 1],
+    ['플레이오프', '2025-02-19', 'bvb', 'spo', 0, 0], ['플레이오프', '2025-02-19', 'psv', 'juv', 3, 1, { aet: true }],
+    ['플레이오프', '2025-02-19', 'psg', 'bre', 7, 0], ['플레이오프', '2025-02-19', 'rma', 'mci', 3, 1],
+    ['16강', '2025-03-04', 'bru', 'avl', 1, 3], ['16강', '2025-03-04', 'rma', 'atm', 2, 1],
+    ['16강', '2025-03-04', 'psv', 'ars', 1, 7], ['16강', '2025-03-04', 'bvb', 'lil', 1, 1],
+    ['16강', '2025-03-05', 'fey', 'int', 0, 2], ['16강', '2025-03-05', 'psg', 'liv', 0, 1],
+    ['16강', '2025-03-05', 'bay', 'lev', 3, 0], ['16강', '2025-03-05', 'ben', 'bar', 0, 1],
+    ['16강', '2025-03-11', 'bar', 'ben', 3, 1], ['16강', '2025-03-11', 'int', 'fey', 2, 1],
+    ['16강', '2025-03-11', 'lev', 'bay', 0, 2], ['16강', '2025-03-11', 'liv', 'psg', 0, 1, { aet: true, pen: [1, 4] }],
+    ['16강', '2025-03-12', 'lil', 'bvb', 1, 2], ['16강', '2025-03-12', 'avl', 'bru', 3, 0],
+    ['16강', '2025-03-12', 'atm', 'rma', 1, 0, { aet: true, pen: [2, 4] }], ['16강', '2025-03-12', 'ars', 'psv', 2, 2],
+    ['8강', '2025-04-08', 'ars', 'rma', 3, 0], ['8강', '2025-04-08', 'bay', 'int', 1, 2],
+    ['8강', '2025-04-09', 'psg', 'avl', 3, 1], ['8강', '2025-04-09', 'bar', 'bvb', 4, 0],
+    ['8강', '2025-04-15', 'bvb', 'bar', 3, 1], ['8강', '2025-04-15', 'avl', 'psg', 3, 2],
+    ['8강', '2025-04-16', 'int', 'bay', 2, 2], ['8강', '2025-04-16', 'rma', 'ars', 1, 2],
+    ['4강', '2025-04-29', 'ars', 'psg', 0, 1], ['4강', '2025-04-30', 'bar', 'int', 3, 3],
+    ['4강', '2025-05-06', 'int', 'bar', 4, 3, { aet: true }], ['4강', '2025-05-07', 'psg', 'ars', 2, 1],
+    ['결승', '2025-05-31', 'psg', 'int', 5, 0],
+  ],
+};
+
+const CL_2025_26 = {
+  year: 2026, season: 2025, label: '2025-26', title: '2025-26 챔피언스리그', clubs: true,
+  leaguePhase: [
+    ['ars', 8, 8, 0, 0, 23, 4, 24], ['bay', 8, 7, 0, 1, 22, 8, 21], ['liv', 8, 6, 0, 2, 20, 8, 18], ['tot', 8, 5, 2, 1, 17, 7, 17],
+    ['bar', 8, 5, 1, 2, 22, 14, 16], ['che', 8, 5, 1, 2, 17, 10, 16], ['spo', 8, 5, 1, 2, 17, 11, 16], ['mci', 8, 5, 1, 2, 15, 9, 16],
+    ['rma', 8, 5, 0, 3, 21, 12, 15], ['int', 8, 5, 0, 3, 15, 7, 15], ['psg', 8, 4, 2, 2, 21, 11, 14], ['new', 8, 4, 2, 2, 17, 7, 14],
+    ['juv', 8, 3, 4, 1, 14, 10, 13], ['atm', 8, 4, 1, 3, 17, 15, 13], ['ata', 8, 4, 1, 3, 10, 10, 13], ['lev', 8, 3, 3, 2, 13, 14, 12],
+    ['bvb', 8, 3, 2, 3, 19, 17, 11], ['oly', 8, 3, 2, 3, 10, 14, 11], ['bru', 8, 3, 1, 4, 15, 17, 10], ['gal', 8, 3, 1, 4, 9, 11, 10],
+    ['mon', 8, 2, 4, 2, 8, 14, 10], ['qar', 8, 3, 1, 4, 13, 21, 10], ['bod', 8, 2, 3, 3, 14, 15, 9], ['ben', 8, 3, 0, 5, 10, 12, 9],
+    ['mar', 8, 3, 0, 5, 11, 14, 9], ['paf', 8, 2, 3, 3, 8, 11, 9], ['usg', 8, 3, 0, 5, 8, 17, 9], ['psv', 8, 2, 2, 4, 16, 16, 8],
+    ['ath', 8, 2, 2, 4, 9, 14, 8], ['nap', 8, 2, 2, 4, 9, 15, 8], ['cop', 8, 2, 2, 4, 12, 21, 8], ['aja', 8, 2, 0, 6, 8, 21, 6],
+    ['ein', 8, 1, 1, 6, 10, 21, 4], ['sla', 8, 0, 3, 5, 5, 19, 3], ['vil', 8, 0, 1, 7, 5, 18, 1], ['kai', 8, 0, 1, 7, 7, 22, 1],
+  ],
+  knockout: [
+    ['플레이오프', '2026-02-17', 'gal', 'juv', 5, 2], ['플레이오프', '2026-02-17', 'mon', 'psg', 2, 3],
+    ['플레이오프', '2026-02-17', 'bvb', 'ata', 2, 0], ['플레이오프', '2026-02-17', 'ben', 'rma', 0, 1],
+    ['플레이오프', '2026-02-18', 'qar', 'new', 1, 6], ['플레이오프', '2026-02-18', 'bru', 'atm', 3, 3],
+    ['플레이오프', '2026-02-18', 'bod', 'int', 3, 1], ['플레이오프', '2026-02-18', 'oly', 'lev', 0, 2],
+    ['플레이오프', '2026-02-24', 'atm', 'bru', 4, 1], ['플레이오프', '2026-02-24', 'lev', 'oly', 0, 0],
+    ['플레이오프', '2026-02-24', 'int', 'bod', 1, 2], ['플레이오프', '2026-02-24', 'new', 'qar', 3, 2],
+    ['플레이오프', '2026-02-25', 'ata', 'bvb', 4, 1], ['플레이오프', '2026-02-25', 'juv', 'gal', 3, 2, { aet: true }],
+    ['플레이오프', '2026-02-25', 'psg', 'mon', 2, 2], ['플레이오프', '2026-02-25', 'rma', 'ben', 2, 1],
+    ['16강', '2026-03-10', 'gal', 'liv', 1, 0], ['16강', '2026-03-10', 'ata', 'bay', 1, 6],
+    ['16강', '2026-03-10', 'atm', 'tot', 5, 2], ['16강', '2026-03-10', 'new', 'bar', 1, 1],
+    ['16강', '2026-03-11', 'lev', 'ars', 1, 1], ['16강', '2026-03-11', 'bod', 'spo', 3, 0],
+    ['16강', '2026-03-11', 'psg', 'che', 5, 2], ['16강', '2026-03-11', 'rma', 'mci', 3, 0],
+    ['16강', '2026-03-17', 'spo', 'bod', 5, 0, { aet: true }], ['16강', '2026-03-17', 'ars', 'lev', 2, 0],
+    ['16강', '2026-03-17', 'che', 'psg', 0, 3], ['16강', '2026-03-17', 'mci', 'rma', 1, 2],
+    ['16강', '2026-03-18', 'bar', 'new', 7, 2], ['16강', '2026-03-18', 'bay', 'ata', 4, 1],
+    ['16강', '2026-03-18', 'liv', 'gal', 4, 0], ['16강', '2026-03-18', 'tot', 'atm', 3, 2],
+    ['8강', '2026-04-07', 'spo', 'ars', 0, 1], ['8강', '2026-04-07', 'rma', 'bay', 1, 2],
+    ['8강', '2026-04-08', 'bar', 'atm', 0, 2], ['8강', '2026-04-08', 'psg', 'liv', 2, 0],
+    ['8강', '2026-04-14', 'atm', 'bar', 1, 2], ['8강', '2026-04-14', 'liv', 'psg', 0, 2],
+    ['8강', '2026-04-15', 'ars', 'spo', 0, 0], ['8강', '2026-04-15', 'bay', 'rma', 4, 3],
+    ['4강', '2026-04-28', 'psg', 'bay', 5, 4], ['4강', '2026-04-29', 'atm', 'ars', 1, 1],
+    ['4강', '2026-05-05', 'ars', 'atm', 1, 0], ['4강', '2026-05-06', 'bay', 'psg', 1, 1],
+    ['결승', '2026-05-30', 'psg', 'ars', 1, 1, { aet: true, pen: [4, 3] }],
+  ],
+};
+
 /** 대회(외부 ID) → 지난 대회들 (최근 대회부터) */
 const PAST = {
   2000: [WORLD_CUP_2022, WORLD_CUP_2018], // 월드컵
   2018: [EURO_2024],                      // 유로
+  2001: [CL_2025_26, CL_2024_25],         // 챔피언스리그 (year = 결승이 열린 해, season = football-data 시즌 번호)
 };
 
 /** 이 대회의 지난 대회 연도들 [{ year, title }] (최근부터, 없으면 빈 배열). leaders: true 면 득점 · 도움 기록이 있는 대회만 */
 export const pastYears = (externalId, { leaders = false } = {}) => (PAST[externalId] || [])
   .filter((e) => !leaders || e.leaders)
-  .map(({ year, title }) => ({ year, title }));
+  .map(({ year, title, season, label }) => ({ year, title, season: season ?? year, label: label ?? String(year) }));
 
 /**
  * 지난 대회 득점 · 도움 순위 (type: 'goals' | 'assists'). 없으면 null.
@@ -233,10 +336,14 @@ export function pastLeaders(externalId, year, type) {
 const CODES = Object.keys(TEAM_NAMES);
 const team = (code) => ({ id: -(CODES.indexOf(code) + 1), name: TEAM_NAMES[code] || code, logoUrl: flagUrl(code) });
 
+/** 클럽 키 → 대진표용 팀 (엠블럼은 나중에 서버에서 영문 이름으로 찾아 채움: withCrests) */
+const CLUB_CODES = Object.keys(CLUBS);
+const club = (code) => ({ id: -(1000 + CLUB_CODES.indexOf(code)), name: CLUBS[code]?.name || code, logoUrl: null, en: CLUBS[code]?.en || [] });
+
 /** 경기 한 줄 → 서버 경기 응답과 같은 모양 (경기 상세가 없어서 id: null) */
-const fixture = ({ round, matchday, date, home, away, hs, as, extra = {} }) => ({
+const fixture = ({ round, matchday, date, home, away, hs, as, extra = {} }, make = team) => ({
   id: null, round, matchday, status: 'FINISHED', kickoffAt: `${date}T21:00:00`,
-  home: team(home), away: team(away), homeScore: hs, awayScore: as, aet: !!extra.aet,
+  home: make(home), away: make(away), homeScore: hs, awayScore: as, aet: !!extra.aet,
   homePenalty: extra.pen?.[0] ?? null, awayPenalty: extra.pen?.[1] ?? null,
 });
 
@@ -250,7 +357,8 @@ export function pastEdition(externalId, year) {
   const list = PAST[externalId] || [];
   const e = year == null ? list[0] : list.find((x) => x.year === year);
   if (!e) return null;
-  const groups = e.groups.map((grp) => {
+  const make = e.clubs ? club : team;
+  const groups = (e.groups || []).map((grp) => {
     const rows = Object.fromEntries(grp.order.map((code) => [code, {
       team: team(code), played: 0, won: 0, draw: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0,
       advanced: grp.advanced.includes(code),
@@ -270,10 +378,35 @@ export function pastEdition(externalId, year) {
   const rounds = new Map();
   for (const [round, date, home, away, hs, as, extra] of e.knockout) {
     if (!rounds.has(round)) rounds.set(round, []);
-    rounds.get(round).push(fixture({ round, date, home, away, hs, as, extra }));
+    rounds.get(round).push(fixture({ round, date, home, away, hs, as, extra }, make));
   }
+  // 챔스 리그 페이즈 순위표 (조 대신 36팀 한 표)
+  const leaguePhase = e.leaguePhase?.map(([code, played, won, draw, lost, goalsFor, goalsAgainst, points], i) => ({
+    rank: i + 1, team: make(code), played, won, draw, lost, goalsFor, goalsAgainst, points,
+  })) ?? null;
   return {
-    year: e.year, title: e.title, advanceNote: e.advanceNote, groups,
+    year: e.year, title: e.title, advanceNote: e.advanceNote, groups, leaguePhase, clubs: !!e.clubs,
     knockout: [...rounds].map(([round, fixtures]) => ({ round, fixtures })),
+  };
+}
+
+/** 클럽 기록에 나오는 영문 이름 전부 (엠블럼 찾기용) */
+export function crestNamesOf(edition) {
+  if (!edition?.clubs) return [];
+  const names = new Set();
+  const add = (t) => t?.en?.forEach((n) => names.add(n));
+  edition.leaguePhase?.forEach((r) => add(r.team));
+  edition.knockout.forEach((r) => r.fixtures.forEach((f) => { add(f.home); add(f.away); }));
+  return [...names];
+}
+
+/** 서버에서 찾은 엠블럼(영문 이름 → 주소)을 팀에 채운 새 기록 (못 찾은 팀은 이름 약자 원) */
+export function withCrests(edition, logos) {
+  if (!edition?.clubs || !logos) return edition;
+  const fill = (t) => (t?.en ? { ...t, logoUrl: t.en.map((n) => logos[n]).find(Boolean) || null } : t);
+  return {
+    ...edition,
+    leaguePhase: edition.leaguePhase?.map((r) => ({ ...r, team: fill(r.team) })) ?? null,
+    knockout: edition.knockout.map((r) => ({ ...r, fixtures: r.fixtures.map((f) => ({ ...f, home: fill(f.home), away: fill(f.away) })) })),
   };
 }

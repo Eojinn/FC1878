@@ -3,7 +3,8 @@ import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/bracket';
 import { CHAMPIONS_HISTORY } from '../utils/championsHistory';
-import { pastEdition, pastYears } from '../utils/pastTournaments';
+import { crestNamesOf, pastEdition, pastYears, withCrests } from '../utils/pastTournaments';
+import { zoneOf, zonesOf } from '../utils/zones';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -13,6 +14,14 @@ export const TOURNAMENT_LEAGUES = [2000, 2018, 2001];
 
 /** 조별리그 탭 이름 (챔스는 리그 페이즈) */
 export const groupStageLabel = (externalId) => (externalId === 2001 ? '리그 페이즈' : '조별리그');
+
+/** 지난 시즌 클럽 기록(챔스)에 서버 DB 의 엠블럼 채우기 (영문 이름으로 찾음, 나라 기록은 국기라 그대로) */
+function useCrests(edition) {
+  const names = crestNamesOf(edition);
+  const { data } = useAsync(() => (names.length ? api.teamLogos(names).catch(() => ({})) : Promise.resolve(null)),
+    [edition?.title ?? '']);
+  return withCrests(edition, data);
+}
 
 /** 지난 대회 경기 날짜 "2024년 7월 14일" */
 const staticDate = (iso) => {
@@ -185,7 +194,7 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
   const loading = !picked && fetching;
   // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 가장 최근 지난 대회 대진표를 대신 보여 줌
   const fallback = !picked && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
-  const past = picked || fallback;
+  const past = useCrests(picked || fallback);
   const { columns, third } = buildBracket(past ? past.knockout : data?.knockout);
   const { left, center, right } = splitBracket(columns);
   const champion = championOf(columns);
@@ -257,10 +266,66 @@ export function PastGroupGate({ leagueId, externalId, year = null, children }) {
   const latest = pastEdition(externalId);
   const { data, loading, error } = useAsync(
     () => (!picked && latest ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId, year]);
-  if (picked) return <PastGroupStage past={picked} />;
-  if (!latest || error || (data && data.groupStage?.length)) return children;
-  if (loading) return <section className="card"><StateBox loading /></section>;
-  return <PastGroupStage past={latest} fallback />;
+  const shown = picked || latest;
+  if (!picked && (!latest || error || (data && data.groupStage?.length))) return children;
+  if (!picked && loading) return <section className="card"><StateBox loading /></section>;
+  // 챔스는 조 대신 36팀 리그 페이즈 한 표
+  return shown.leaguePhase
+    ? <PastLeaguePhase past={shown} fallback={!picked} />
+    : <PastGroupStage past={shown} fallback={!picked} />;
+}
+
+/** 지난 시즌 챔스 리그 페이즈: 36팀 최종 순위 (1~8위 16강 직행 · 9~24위 플레이오프 · 25위부터 탈락) */
+function PastLeaguePhase({ past: raw, fallback = false }) {
+  const past = useCrests(raw);
+  const zones = zonesOf(2001);
+  return (
+    <div className="stack">
+      <p className="ko-past muted small">
+        {fallback
+          ? <><strong>지난 시즌 · {past.title}</strong> 리그 페이즈예요. 이번 시즌 경기가 시작되면 여기에 실시간 순위가 보여요.</>
+          : <><strong>{past.title}</strong> 리그 페이즈 최종 순위예요. 플레이오프부터 결승까지는 토너먼트 탭에서 볼 수 있어요.</>}
+      </p>
+      <section className="card table-wrap" aria-label={`${past.title} 리그 페이즈 순위`}>
+        <table className="table">
+          <thead>
+            <tr><th>#</th><th className="left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실</th><th>승점</th></tr>
+          </thead>
+          <tbody>
+            {past.leaguePhase.map((r, i) => {
+              const zone = zoneOf(2001, r.rank);
+              const prev = i > 0 ? zoneOf(2001, r.rank - 1) : null;
+              const gd = r.goalsFor - r.goalsAgainst;
+              return (
+                <tr key={r.team.id} className={i > 0 && zone?.key !== prev?.key ? 'zone-break' : undefined}>
+                  <td className="rank-num zone-cell" title={zone?.label}>
+                    {zone && <span className="zone-bar" style={{ background: zone.color }} aria-hidden="true" />}
+                    {r.rank}
+                  </td>
+                  <td className="left"><span className="team-cell"><Emblem src={r.team.logoUrl} name={r.team.name} size={24} />{r.team.name}</span></td>
+                  <td className="num">{r.played}</td>
+                  <td className="num">{r.won}</td>
+                  <td className="num">{r.draw}</td>
+                  <td className="num">{r.lost}</td>
+                  <td className="num" title={`${r.goalsFor}득점 ${r.goalsAgainst}실점`}>{gd > 0 ? '+' : ''}{gd}</td>
+                  <td><strong className="num">{r.points}</strong></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className="zone-legend">
+          {zones.map((z) => (
+            <span key={z.key} className="zone-legend__item">
+              <span className="zone-legend__dot" style={{ background: z.color }} />
+              {z.label} <span className="muted">{`${z.from}~${z.to}위`}</span>
+            </span>
+          ))}
+        </div>
+        <p className="muted small past-note">리그 페이즈 144경기의 개별 결과는 넣지 않았어요 (최종 순위만). 출처: Wikipedia · UEFA.</p>
+      </section>
+    </div>
+  );
 }
 
 /**
@@ -274,7 +339,10 @@ export function YearPicker({ leagueId, externalId, year, leaders = false, onChan
     [leagueId, externalId]);
   if (!years.length) return null;
   const current = data?.season;
-  const past = years.filter((y) => y.year !== current);
+  // 챔스처럼 두 해에 걸친 시즌은 "2026-27"
+  const club = externalId === 2001;
+  const seasonLabel = (s) => (club ? `${s}-${String((s + 1) % 100).padStart(2, '0')}` : `${s}`);
+  const past = years.filter((y) => y.season !== current);
   if (!past.length) return null; // 고를 게 이번 대회뿐이면 숨김
   const chip = (key, label, active) => (
     <button key={key} type="button" className={'chip chip--sm' + (active ? ' is-active' : '')} aria-pressed={active}
@@ -286,8 +354,8 @@ export function YearPicker({ leagueId, externalId, year, leaders = false, onChan
     <div className="year-picker" role="group" aria-label="대회 연도">
       <span className="year-picker__label">연도</span>
       <div className="chips">
-        {chip(null, current ? `${current} · 이번 대회` : '이번 대회', year == null)}
-        {past.map((y) => chip(y.year, `${y.year}`, year === y.year))}
+        {chip(null, current ? `${seasonLabel(current)} · ${club ? '이번 시즌' : '이번 대회'}` : (club ? '이번 시즌' : '이번 대회'), year == null)}
+        {past.map((y) => chip(y.year, y.label, year === y.year))}
       </div>
     </div>
   );
