@@ -1873,3 +1873,16 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .ko-match.is-static:hover { background: inherit; border-color: var(--line); }
 .past-adv { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgba(29, 185, 84, .16); color: #1DB954; font-size: 12px; font-weight: 700; }
 .past-note { margin: 0; padding: 10px 14px 12px; }
+
+/* 순위: 리그 / 대회 고르기 (두 줄) */
+.league-picker { display: flex; flex-direction: column; gap: 10px; }
+.league-picker__row { display: flex; align-items: flex-start; gap: 12px; }
+.league-picker__label { flex: none; display: inline-grid; place-items: center; min-width: 48px; height: 36px; padding: 0 10px; border-radius: 10px;
+  font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.league-picker__label.is-league { background: rgba(139, 92, 246, .16); color: #B79BFF; }
+.league-picker__label.is-cup { background: rgba(62, 123, 250, .16); color: #7FA6FF; }
+.league-picker__row .chips { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .league-picker__row { flex-direction: column; gap: 6px; }
+  .league-picker__label { height: 26px; min-width: 0; font-size: 12px; }
+}

@@ -12,6 +12,7 @@ import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
 import { applyLive, countLive, mergeLiveFixture } from '../utils/liveTable';
 import { GROUP_TOURNAMENTS, zoneNote, zoneOf, zonesOf } from '../utils/zones';
+import { groupLeagues } from '../utils/leagues';
 
 const TABS = [
   { key: 'teams', label: '팀 순위' },
@@ -24,6 +25,14 @@ export default function StandingsPage() {
   const { leagues } = useLeagues();
   const [params, setParams] = useSearchParams();
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
+  // 리그 / 대회 두 줄 (홈 왼쪽 메뉴와 같은 분류: 주요 대회 = 대회, 나머지 = 리그)
+  const pickerRows = useMemo(() => {
+    const groups = groupLeagues(leagues);
+    return [
+      { key: 'league', label: '리그', leagues: groups.filter((g) => g.key !== 'cup').flatMap((g) => g.leagues) },
+      { key: 'cup', label: '대회', leagues: groups.find((g) => g.key === 'cup')?.leagues || [] },
+    ].filter((r) => r.leagues.length > 0);
+  }, [leagues]);
   const league = leagues.find((l) => l.id === leagueId);
   const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
   // 월드컵 · 유로 · 챔스: 조별리그(리그 페이즈) / 토너먼트
@@ -48,12 +57,20 @@ export default function StandingsPage() {
           </button>
         ))}
       </div>
-      <div className="chips">
-        {leagues.map((l) => (
-          <button key={l.id} type="button" className={'chip chip--emblem' + (l.id === leagueId ? ' is-active' : '')}
-                  onClick={() => go({ league: l.id })}>
-            <Emblem src={l.logoUrl} name={l.name} size={20} light />{l.name}
-          </button>
+      {/* 리그(정규 시즌)와 대회(챔스 · 월드컵 · 유로)를 줄로 나눠 고르기 */}
+      <div className="league-picker">
+        {pickerRows.map((row) => (
+          <div key={row.key} className="league-picker__row" role="group" aria-label={row.label}>
+            <span className={`league-picker__label is-${row.key}`}>{row.label}</span>
+            <div className="chips">
+              {row.leagues.map((l) => (
+                <button key={l.id} type="button" className={'chip chip--emblem' + (l.id === leagueId ? ' is-active' : '')}
+                        aria-pressed={l.id === leagueId} onClick={() => go({ league: l.id })}>
+                  <Emblem src={l.logoUrl} name={l.name} size={20} light />{l.name}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
       {type === 'teams' && isTournament && (
