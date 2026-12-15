@@ -15,10 +15,18 @@ import { applyLive, countLive, mergeLiveFixture } from '../utils/liveTable';
 import { GROUP_TOURNAMENTS, zoneNote, zoneOf, zonesOf } from '../utils/zones';
 import { groupLeagues } from '../utils/leagues';
 
+/* 탭 아이콘 (선 아이콘, 글자색을 따라감) */
+const svg = (children) => (
+  <svg className="standings-tab__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
 const TABS = [
-  { key: 'teams', label: '팀 순위' },
-  { key: 'goals', label: '득점 순위' },
-  { key: 'assists', label: '도움 순위' },
+  // 순위표: 줄 세 개 + 막대
+  { key: 'teams', label: '팀 순위', icon: svg(<><path d="M8 6h12M8 12h12M8 18h12" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></>) },
+  // 공
+  { key: 'goals', label: '득점 순위', icon: svg(<><circle cx="12" cy="12" r="9" /><path d="m12 7 4 3-1.5 4.5h-5L8 10z" /></>) },
+  // 패스: 화살표
+  { key: 'assists', label: '도움 순위', icon: svg(<><path d="M4 17c4-8 10-10 16-10" /><path d="m16 3 4 4-4 4" /></>) },
 ];
 
 /** 순위 화면 (팀 순위 · 득점 순위 · 도움 순위 탭, 리그 고르기) */
@@ -55,11 +63,12 @@ export default function StandingsPage() {
     // 대진표는 열이 많아서 넓게
     <div className={'stack page-narrow' + (type === 'teams' && isTournament && stage === 'knockout' ? ' is-wide' : '')}>
       <h1 className="h1">순위</h1>
-      <div className="tb-tabs standings-tabs" role="tablist" aria-label="순위 종류">
+      {/* 순위 종류: 팀 · 득점 · 도움 (화면에서 가장 먼저 눈에 띄게 카드 모양 + 빨간 선택 표시) */}
+      <div className="standings-tabs" role="tablist" aria-label="순위 종류">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={type === t.key}
-                  className={'tb-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
-            {t.label}
+                  className={'standings-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
+            {t.icon}<span>{t.label}</span>
           </button>
         ))}
       </div>

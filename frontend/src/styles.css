@@ -814,7 +814,21 @@ a.player-hero__team:hover { border-color: var(--accent); }
 @media (max-width: 560px) { .myteam { padding: 16px; } .myteam__news li { flex-direction: column; gap: 0; } }
 
 /* ===== 순위: 득점 · 도움 ===== */
-.standings-tabs { grid-template-columns: repeat(3, 1fr); max-width: 420px; }
+.standings-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 520px;
+  padding: 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+}
+.standings-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--sub);
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s;
+}
+.standings-tab:hover:not(.is-active) { background: var(--card-hover); color: var(--text); }
+.standings-tab.is-active { background: var(--accent); color: var(--accent-text); box-shadow: 0 2px 10px rgba(215, 38, 61, .35); }
+.standings-tab:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.standings-tab__icon { flex: none; }
+/* 조별리그 · 토너먼트 같은 하위 단계 탭은 한 단계 낮게: 테두리만 둘러 보이게 */
+.stage-tabs { border: 1px solid var(--line); }
 .leaders { padding: 0; overflow: hidden; }
 .leaders__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
 .leaders__head .h3 { margin: 0; }
@@ -854,8 +868,10 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .leaders-player .pos-badge { grid-row: span 3; }
   .leaders-player__team { display: block !important; }
   .leaders-player > :not(.pos-badge) { line-height: 1.35; }
-  .standings-tabs { max-width: none; }
+  .standings-tabs { max-width: none; gap: 4px; padding: 4px; }
+  .standings-tab { height: 42px; gap: 6px; font-size: 14px; }
 }
+@media (max-width: 360px) { .standings-tab__icon { display: none; } }
 
 /* ===== 승부예측 확장 ===== */
 .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
