@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import Emblem from './Emblem';
 import PlayerAvatar from './PlayerAvatar';
+import KorBadge from './KorBadge';
 import StateBox from './StateBox';
 import { pastLeaders } from '../utils/pastTournaments';
 import { tournamentYear } from '../utils/leagues';
@@ -37,11 +38,6 @@ function TeamLink({ team, size = 20 }) {
   return team.id
     ? <Link to={`/teams/${team.id}`} className="team-cell team-cell--link">{inner}</Link>
     : <span className="team-cell">{inner}</span>;
-}
-
-/** 한국 선수 표시 (윈도우는 국기 이모지가 글자로 보여서 글자 배지로) */
-export function KorBadge() {
-  return <span className="kor-badge" title="한국 선수">KOR</span>;
 }
 
 /** 선수 사진 + 이름 (한글 이름이 있으면 함께, 한국 선수면 KOR 배지) */
@@ -187,39 +183,6 @@ export default function LeadersTable({ league, type, year = null }) {
           {' '}기록은 3시간마다 갱신돼요.
         </p>
         )}
-      </StateBox>
-    </section>
-  );
-}
-
-/** 홈 사이드바: 득점 순위 TOP 5 */
-export function ScorersMini({ league }) {
-  const { data, error, loading } = useAsync(
-    () => (league ? api.leaders(league.id, 'goals', 5) : Promise.resolve(null)), [league?.id]);
-  const rows = data?.rows ?? [];
-  return (
-    <section className="card side-card" aria-label="득점 순위">
-      <div className="side-card__head">
-        <h2 className="h3 titled titled--orange">{league ? `${league.name} 득점` : '득점 순위'}</h2>
-        {league && <Link to={`/standings?league=${league.id}&type=goals`} className="more">전체</Link>}
-      </div>
-      <StateBox loading={loading} error={error} empty={!rows.length} emptyText="득점 기록이 아직 없어요.">
-        <ol className="scorers-mini">
-          {rows.map((r) => (
-            <li key={r.playerId ?? r.name} className={r.korean ? 'is-korean' : undefined}>
-              <span className="rank-num">{r.rank}</span>
-              <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={22} />
-              <span className="scorers-mini__name">
-                <span className="scorers-mini__line">
-                  {r.playerId ? <Link to={`/players/${r.playerId}`}>{r.name}</Link> : r.name}
-                  {r.korean && <KorBadge />}
-                </span>
-                {r.koreanName && <span className="muted small">{r.koreanName}</span>}
-              </span>
-              <strong className="num">{r.goals}</strong>
-            </li>
-          ))}
-        </ol>
       </StateBox>
     </section>
   );

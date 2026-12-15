@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import FixtureBoard from '../components/FixtureBoard';
 import HomeHero from '../components/HomeHero';
 import HomeNews from '../components/HomeNews';
-import { ScorersMini } from '../components/LeadersTable';
+import ScorersMini from '../components/ScorersMini';
 import MyTeamHome, { FavoriteTeamPicker } from '../components/MyTeamHome';
 import PredictionCard from '../components/PredictionCard';
 import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar';
