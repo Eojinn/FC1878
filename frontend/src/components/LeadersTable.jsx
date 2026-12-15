@@ -117,7 +117,7 @@ function KoreanStrip({ koreans, meta, shown }) {
 
 /**
  * 득점 · 도움 순위표 (1~3위 카드, 표, 한국 선수 모음).
- * year 를 주면 지난 대회 기록(utils/pastTournaments.js, 월드컵 2022 · 2018) — 이때는 골 또는 도움 한 가지 기록만 있어서 다른 열은 숨김
+ * year 를 주면 지난 대회 기록(utils/pastTournaments.js, 월드컵 2022 · 2018, 챔스 2025-26 · 2024-25) — 이때는 골 또는 도움 한 가지 기록만 있어서 다른 열은 숨김
  */
 export default function LeadersTable({ league, type, year = null }) {
   const meta = META[type] ?? META.goals;
@@ -125,7 +125,14 @@ export default function LeadersTable({ league, type, year = null }) {
   const { data, loading: fetching, error } = useAsync(
     () => (league && !past ? api.leaders(league.id, type, 50) : Promise.resolve(null)), [league?.id, type, year]);
   const loading = !past && fetching;
-  const rows = past ? past.rows : data?.rows ?? [];
+  // 지난 챔스 기록: 클럽 엠블럼을 영문 이름으로 서버에서 찾아 채움
+  const crestNames = past?.clubs ? [...new Set(past.rows.flatMap((r) => r.team.en || []))] : [];
+  const { data: logos } = useAsync(
+    () => (crestNames.length ? api.teamLogos(crestNames).catch(() => ({})) : Promise.resolve(null)),
+    [past ? `${past.title}-${type}` : '']);
+  const withLogo = (r) => (logos && r.team?.en
+    ? { ...r, team: { ...r.team, logoUrl: r.team.en.map((n) => logos[n]).find(Boolean) || null } } : r);
+  const rows = past ? past.rows.map(withLogo) : data?.rows ?? [];
   const koreans = past ? past.koreans : data?.koreans;
   const goals = type !== 'assists';
 
@@ -169,7 +176,8 @@ export default function LeadersTable({ league, type, year = null }) {
         </div>
         {past ? (
           <p className="muted small leaders__note">
-            {past.title}에서 {meta.label} {past.min}개 이상 기록한 선수예요. 같은 기록이면 같은 순위로 보여요. 출처: ESPN 대회 기록.
+            {past.title}에서 {meta.label} {past.min}개 이상 기록한 선수예요. 같은 기록이면 같은 순위로 보여요. 출처: {past.source} 대회 기록
+            {past.rows.some((r) => r.played == null) && ' (경기 수는 발표된 선수만)'}.
           </p>
         ) : (
         <p className="muted small leaders__note">

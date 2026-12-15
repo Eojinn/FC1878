@@ -6,8 +6,8 @@ import { CLUB_TEAMS, flagUrl } from './championsHistory';
  *
  * groups:   조마다 order(공식 최종 순위, 동점 규칙 반영) · advanced(다음 라운드 진출) · matches [날짜, 홈, 원정, 홈 골, 원정 골]
  * knockout: [라운드, 날짜, 홈, 원정, 홈 골, 원정 골, { aet: 연장, pen: [홈, 원정] 승부차기 }]
- * leaders:  득점 · 도움 순위 (출처: ESPN 대회 기록) { goals: { min, rows }, assists: { min, rows }, koreans }
- *           rows: [영문 이름, 한글 이름, 국기 코드, 경기 수, 골 또는 도움] — min 개 이상인 선수 전부 (같은 기록은 ESPN 순서)
+ * leaders:  득점 · 도움 순위 { source, goals: { min, rows }, assists: { min, rows }, koreans }
+ *           rows: [영문 이름, 한글 이름, 국기 코드(챔스는 클럽 키), 경기 수(모르면 null), 골 또는 도움] — min 개 이상인 선수 전부 (같은 기록은 출처 순서)
  * 팀은 국기 코드(flagcdn.com)로 적고, 이름은 TEAM_NAMES 에서
  */
 
@@ -64,6 +64,7 @@ const EURO_2024 = {
 const WORLD_CUP_2022 = {
   year: 2022, title: '2022 카타르 월드컵',
   leaders: {
+    source: 'ESPN',
     goals: { min: 3, rows: [
       ['Kylian Mbappé', '킬리안 음바페', 'fr', 7, 8], ['Lionel Messi', '리오넬 메시', 'ar', 7, 7],
       ['Julián Álvarez', '훌리안 알바레스', 'ar', 7, 4], ['Olivier Giroud', '올리비에 지루', 'fr', 6, 4],
@@ -133,6 +134,7 @@ const WORLD_CUP_2022 = {
 const WORLD_CUP_2018 = {
   year: 2018, title: '2018 러시아 월드컵',
   leaders: {
+    source: 'ESPN',
     goals: { min: 3, rows: [
       ['Harry Kane', '해리 케인', 'gb-eng', 6, 6],
       ['Antoine Griezmann', '앙투안 그리즈만', 'fr', 7, 4], ['Kylian Mbappé', '킬리안 음바페', 'fr', 7, 4],
@@ -220,6 +222,30 @@ const CLUBS = { ...CLUB_TEAMS, ...MORE_CLUBS };
 // 리그 페이즈 줄: [클럽, 경기, 승, 무, 패, 득점, 실점, 승점] (공식 순위 순서)
 const CL_2024_25 = {
   year: 2025, season: 2024, label: '2024-25', title: '2024-25 챔피언스리그', clubs: true,
+  leaders: {
+    source: 'ESPN',
+    goals: { min: 6, rows: [
+      ['Raphinha', '하피냐', 'bar', 14, 13], ['Serhou Guirassy', '세루 기라시', 'bvb', 14, 13],
+      ['Harry Kane', '해리 케인', 'bay', 13, 11], ['Robert Lewandowski', '로베르트 레반도프스키', 'bar', 13, 11],
+      ['Lautaro Martínez', '라우타로 마르티네스', 'int', 14, 9],
+      ['Ousmane Dembélé', '우스만 뎀벨레', 'psg', 15, 8], ['Vinícius Júnior', '비니시우스 주니오르', 'rma', 12, 8],
+      ['Erling Haaland', '엘링 홀란', 'mci', 9, 8],
+      ['Kylian Mbappé', '킬리안 음바페', 'rma', 14, 7], ['Vangelis Pavlidis', '반겔리스 파블리디스', 'ben', 12, 7],
+      ['Julián Álvarez', '훌리안 알바레스', 'atm', 10, 7], ['Jonathan David', '조너선 데이비드', 'lil', 10, 7],
+      ['Antoine Griezmann', '앙투안 그리즈만', 'atm', 10, 6], ['Florian Wirtz', '플로리안 비르츠', 'lev', 9, 6],
+      ['Bukayo Saka', '부카요 사카', 'ars', 9, 6], ['Viktor Gyökeres', '빅토르 요케레스', 'spo', 8, 6],
+      ['Santiago Giménez', '산티아고 히메네스', 'mil', 7, 6],
+    ] },
+    assists: { min: 4, rows: [
+      ['Raphinha', '하피냐', 'bar', 14, 8], ['Ousmane Dembélé', '우스만 뎀벨레', 'psg', 15, 6],
+      ['Achraf Hakimi', '아슈라프 하키미', 'psg', 17, 5], ['Julian Brandt', '율리안 브란트', 'bvb', 13, 5],
+      ['Charles De Ketelaere', '샤를 더케텔라러', 'ata', 10, 5], ['Davide Zappacosta', '다비데 차파코스타', 'ata', 9, 5],
+      ['Fabián Ruiz', '파비안 루이스', 'psg', 17, 4], ['Bradley Barcola', '브래들리 바르콜라', 'psg', 17, 4],
+      ['Joshua Kimmich', '요주아 키미히', 'bay', 14, 4], ['Serhou Guirassy', '세루 기라시', 'bvb', 14, 4],
+      ['Ollie Watkins', '올리 왓킨스', 'avl', 12, 4], ['Igor Paixão', '이고르 파이상', 'fey', 11, 4],
+      ['Mohamed Salah', '모하메드 살라', 'liv', 9, 4], ['Marcos Llorente', '마르코스 요렌테', 'atm', 8, 4],
+    ] },
+  },
   leaguePhase: [
     ['liv', 8, 7, 0, 1, 17, 5, 21], ['bar', 8, 6, 1, 1, 28, 13, 19], ['ars', 8, 6, 1, 1, 16, 3, 19], ['int', 8, 6, 1, 1, 11, 1, 19],
     ['atm', 8, 6, 0, 2, 20, 12, 18], ['lev', 8, 5, 1, 2, 15, 7, 16], ['lil', 8, 5, 1, 2, 17, 10, 16], ['avl', 8, 5, 1, 2, 13, 6, 16],
@@ -260,6 +286,22 @@ const CL_2024_25 = {
 
 const CL_2025_26 = {
   year: 2026, season: 2025, label: '2025-26', title: '2025-26 챔피언스리그', clubs: true,
+  // 2025-26 은 UEFA 공식 기록 (경기 수는 발표된 음바페만)
+  leaders: {
+    source: 'UEFA',
+    goals: { min: 8, rows: [
+      ['Kylian Mbappé', '킬리안 음바페', 'rma', 11, 15], ['Harry Kane', '해리 케인', 'bay', null, 14],
+      ['Julián Álvarez', '훌리안 알바레스', 'atm', null, 10], ['Anthony Gordon', '앤서니 고든', 'new', null, 10],
+      ['Khvicha Kvaratskhelia', '흐비차 크바라츠헬리아', 'psg', null, 10],
+      ['Ousmane Dembélé', '우스만 뎀벨레', 'psg', null, 8], ['Erling Haaland', '엘링 홀란', 'mci', null, 8],
+    ] },
+    assists: { min: 5, rows: [
+      ['Michael Olise', '마이클 올리세', 'bay', null, 8], ['Vinícius Júnior', '비니시우스 주니오르', 'rma', null, 8],
+      ['Achraf Hakimi', '아슈라프 하키미', 'psg', null, 6], ['Khvicha Kvaratskhelia', '흐비차 크바라츠헬리아', 'psg', null, 6],
+      ['Pierre-Emerick Aubameyang', '피에르에메릭 오바메양', 'mar', null, 5], ['Antoine Griezmann', '앙투안 그리즈만', 'atm', null, 5],
+      ['Leandro Trossard', '레안드로 트로사르', 'ars', null, 5],
+    ] },
+  },
   leaguePhase: [
     ['ars', 8, 8, 0, 0, 23, 4, 24], ['bay', 8, 7, 0, 1, 22, 8, 21], ['liv', 8, 6, 0, 2, 20, 8, 18], ['tot', 8, 5, 2, 1, 17, 7, 17],
     ['bar', 8, 5, 1, 2, 22, 14, 16], ['che', 8, 5, 1, 2, 17, 10, 16], ['spo', 8, 5, 1, 2, 17, 11, 16], ['mci', 8, 5, 1, 2, 15, 9, 16],
@@ -319,8 +361,10 @@ export function pastLeaders(externalId, year, type) {
   const e = (PAST[externalId] || []).find((x) => x.year === year);
   const board = e?.leaders?.[type];
   if (!board) return null;
+  // 팀: 나라는 국기, 클럽은 엠블럼을 나중에 영문 이름으로 찾음 (id 는 링크가 안 생기게 null)
+  const teamOf = (code) => (e.clubs ? { ...club(code), id: null } : { id: null, name: TEAM_NAMES[code] || code, logoUrl: flagUrl(code) });
   const row = ([name, koreanName, code, played, value], rank) => ({
-    rank, name, koreanName, team: { id: null, name: TEAM_NAMES[code] || code, logoUrl: flagUrl(code) },
+    rank, name, koreanName, team: teamOf(code),
     played, [type]: value, korean: code === 'kr', playerId: null,
   });
   const rows = board.rows.map((r, i) => {
@@ -329,7 +373,7 @@ export function pastLeaders(externalId, year, type) {
   });
   // 표 밖 한국 선수: 순위 = 기록이 더 좋은 선수 수 + 1 (표에 없는 같은 기록 선수는 몰라서 "N위권"으로 봄)
   const koreans = (e.leaders.koreans?.[type] || []).map((r) => row(r, 1 + rows.filter((x) => x[type] > r[4]).length));
-  return { title: e.title, min: board.min, rows, koreans };
+  return { title: e.title, min: board.min, source: e.leaders.source, clubs: !!e.clubs, rows, koreans };
 }
 
 /** 국기 코드 → 대진표용 팀 (숫자 id 는 음수: DB 팀과 안 겹치게, 코드 목록 순서로 고정) */
