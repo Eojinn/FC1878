@@ -63,15 +63,6 @@ export default function StandingsPage() {
     // 대진표는 열이 많아서 넓게
     <div className={'stack page-narrow' + (type === 'teams' && isTournament && stage === 'knockout' ? ' is-wide' : '')}>
       <h1 className="h1">순위</h1>
-      {/* 순위 종류: 팀 · 득점 · 도움 (화면에서 가장 먼저 눈에 띄게 카드 모양 + 빨간 선택 표시) */}
-      <div className="standings-tabs" role="tablist" aria-label="순위 종류">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={type === t.key}
-                  className={'standings-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
-            {t.icon}<span>{t.label}</span>
-          </button>
-        ))}
-      </div>
       {/* 리그(정규 시즌)와 대회(챔스 · 월드컵 · 유로)를 줄로 나눠 고르기 */}
       <div className="league-picker">
         {pickerRows.map((row) => (
@@ -86,6 +77,16 @@ export default function StandingsPage() {
               ))}
             </div>
           </div>
+        ))}
+      </div>
+      {/* 순위 종류: 팀 · 득점 · 도움 — 리그를 고른 다음 순위표 바로 위에 (카드 모양 + 빨간 선택 표시).
+          대회는 그 아래에 조별리그 · 토너먼트 단계와 연도 고르기가 이어짐 */}
+      <div className="standings-tabs" role="tablist" aria-label="순위 종류">
+        {TABS.map((t) => (
+          <button key={t.key} type="button" role="tab" aria-selected={type === t.key}
+                  className={'standings-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
+            {t.icon}<span>{t.label}</span>
+          </button>
         ))}
       </div>
       {type === 'teams' && isTournament && (
