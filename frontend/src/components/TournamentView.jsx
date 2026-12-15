@@ -193,7 +193,9 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
     () => (picked ? Promise.resolve(null) : api.tournament(leagueId)), [leagueId, externalId, year]);
   const loading = !picked && fetching;
   // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 가장 최근 지난 대회 대진표를 대신 보여 줌
-  const fallback = !picked && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
+  // 단, 챔스처럼 매 시즌 열리는 클럽 대회는 지난 시즌 대신 "아직 진행 전"이라고 안내 (지난 시즌은 시즌 버튼으로)
+  const club = externalId === 2001;
+  const fallback = !picked && !club && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
   const past = useCrests(picked || fallback);
   const { columns, third } = buildBracket(past ? past.knockout : data?.knockout);
   const { left, center, right } = splitBracket(columns);
@@ -201,7 +203,8 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
   const thirdBox = third.length > 0 && <ThirdPlace ties={third} />;
   return (
     <section className="card ko" aria-label="토너먼트">
-      <StateBox loading={loading} error={error} empty={!columns.length && !third.length} emptyText="아직 토너먼트 경기가 없어요.">
+      <StateBox loading={loading} error={error} empty={!columns.length && !third.length}
+                emptyText={club ? <NotStarted season={data?.season} /> : '아직 토너먼트 경기가 없어요.'}>
         {fallback && (
           <p className="ko-past muted small">
             <strong>지난 대회 · {fallback.title}</strong> 결선 토너먼트예요. 다음 대회 토너먼트가 시작되면 여기에 실시간으로 보여요.
@@ -221,6 +224,19 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
         {!center && thirdBox}
       </StateBox>
     </section>
+  );
+}
+
+/** 챔스 이번 시즌 토너먼트가 아직 시작 전일 때 안내 */
+function NotStarted({ season }) {
+  const label = season ? `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌 ` : '이번 시즌 ';
+  return (
+    <div className="ko-pending">
+      <strong>{label}토너먼트는 아직 진행되기 전이에요.</strong>
+      <span className="muted small">
+        리그 페이즈가 끝나면 플레이오프부터 대진표가 채워져요. 지난 시즌 대진표는 위의 시즌 버튼에서 볼 수 있어요.
+      </span>
+    </div>
   );
 }
 
@@ -263,7 +279,8 @@ export function GroupMatches({ leagueId }) {
  */
 export function PastGroupGate({ leagueId, externalId, year = null, children }) {
   const picked = year != null ? pastEdition(externalId, year) : null;
-  const latest = pastEdition(externalId);
+  // 챔스(클럽 대회)는 이번 시즌이 비어 있어도 지난 시즌으로 바꿔 보여 주지 않음
+  const latest = externalId === 2001 ? null : pastEdition(externalId);
   const { data, loading, error } = useAsync(
     () => (!picked && latest ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId, year]);
   const shown = picked || latest;
@@ -352,7 +369,7 @@ export function YearPicker({ leagueId, externalId, year, leaders = false, onChan
   );
   return (
     <div className="year-picker" role="group" aria-label="대회 연도">
-      <span className="year-picker__label">연도</span>
+      <span className="year-picker__label">{club ? '시즌' : '연도'}</span>
       <div className="chips">
         {chip(null, current ? `${seasonLabel(current)} · ${club ? '이번 시즌' : '이번 대회'}` : (club ? '이번 시즌' : '이번 대회'), year == null)}
         {past.map((y) => chip(y.year, y.label, year === y.year))}
