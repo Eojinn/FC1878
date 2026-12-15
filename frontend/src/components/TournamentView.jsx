@@ -9,6 +9,12 @@ import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
 
+/**
+ * 이번 대회 경기가 아직 없어도 지난 대회로 바꿔 보여 주지 않고 "아직 진행 전"이라고 안내하는 대회 (챔스 · 월드컵).
+ * 지난 대회는 연도(시즌) 버튼으로 봄. 유로는 다음 대회 전까지 가장 최근 대회를 대신 보여 줌
+ */
+const NO_FALLBACK = [2001, 2000];
+
 /** 조별리그 / 토너먼트를 나눠 보여 주는 대회 (월드컵 · 유로 · 챔피언스리그, football-data.org 대회 ID) */
 export const TOURNAMENT_LEAGUES = [2000, 2018, 2001];
 
@@ -193,9 +199,9 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
     () => (picked ? Promise.resolve(null) : api.tournament(leagueId)), [leagueId, externalId, year]);
   const loading = !picked && fetching;
   // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 가장 최근 지난 대회 대진표를 대신 보여 줌
-  // 단, 챔스처럼 매 시즌 열리는 클럽 대회는 지난 시즌 대신 "아직 진행 전"이라고 안내 (지난 시즌은 시즌 버튼으로)
-  const club = externalId === 2001;
-  const fallback = !picked && !club && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
+  // 단, 챔스 · 월드컵은 지난 대회 대신 "아직 진행 전"이라고 안내 (지난 대회는 연도 · 시즌 버튼으로)
+  const pending = NO_FALLBACK.includes(externalId);
+  const fallback = !picked && !pending && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
   const past = useCrests(picked || fallback);
   const { columns, third } = buildBracket(past ? past.knockout : data?.knockout);
   const { left, center, right } = splitBracket(columns);
@@ -204,7 +210,7 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
   return (
     <section className="card ko" aria-label="토너먼트">
       <StateBox loading={loading} error={error} empty={!columns.length && !third.length}
-                emptyText={club ? <NotStarted season={data?.season} /> : '아직 토너먼트 경기가 없어요.'}>
+                emptyText={pending ? <NotStarted externalId={externalId} season={data?.season} /> : '아직 토너먼트 경기가 없어요.'}>
         {fallback && (
           <p className="ko-past muted small">
             <strong>지난 대회 · {fallback.title}</strong> 결선 토너먼트예요. 다음 대회 토너먼트가 시작되면 여기에 실시간으로 보여요.
@@ -227,14 +233,19 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
   );
 }
 
-/** 챔스 이번 시즌 토너먼트가 아직 시작 전일 때 안내 */
-function NotStarted({ season }) {
-  const label = season ? `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌 ` : '이번 시즌 ';
+/** 챔스 · 월드컵 이번 대회 토너먼트가 아직 시작 전일 때 안내 */
+function NotStarted({ externalId, season }) {
+  const club = externalId === 2001;
+  const label = club
+    ? (season ? `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌 ` : '이번 시즌 ')
+    : (season ? `${season} 월드컵 ` : '이번 월드컵 ');
   return (
     <div className="ko-pending">
       <strong>{label}토너먼트는 아직 진행되기 전이에요.</strong>
       <span className="muted small">
-        리그 페이즈가 끝나면 플레이오프부터 대진표가 채워져요. 지난 시즌 대진표는 위의 시즌 버튼에서 볼 수 있어요.
+        {club
+          ? '리그 페이즈가 끝나면 플레이오프부터 대진표가 채워져요. 지난 시즌 대진표는 위의 시즌 버튼에서 볼 수 있어요.'
+          : '조별리그가 끝나면 토너먼트 대진표가 채워져요. 지난 대회 대진표는 위의 연도 버튼에서 볼 수 있어요.'}
       </span>
     </div>
   );
@@ -279,8 +290,8 @@ export function GroupMatches({ leagueId }) {
  */
 export function PastGroupGate({ leagueId, externalId, year = null, children }) {
   const picked = year != null ? pastEdition(externalId, year) : null;
-  // 챔스(클럽 대회)는 이번 시즌이 비어 있어도 지난 시즌으로 바꿔 보여 주지 않음
-  const latest = externalId === 2001 ? null : pastEdition(externalId);
+  // 챔스 · 월드컵은 이번 대회가 비어 있어도 지난 대회로 바꿔 보여 주지 않음
+  const latest = NO_FALLBACK.includes(externalId) ? null : pastEdition(externalId);
   const { data, loading, error } = useAsync(
     () => (!picked && latest ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId, year]);
   const shown = picked || latest;
