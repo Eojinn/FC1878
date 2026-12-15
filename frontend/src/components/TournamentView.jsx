@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/bracket';
-import { CHAMPIONS_HISTORY, pastBracket } from '../utils/championsHistory';
+import { CHAMPIONS_HISTORY, pastBracket, pastGroupStage } from '../utils/championsHistory';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -12,6 +12,12 @@ export const TOURNAMENT_LEAGUES = [2000, 2018, 2001];
 
 /** 조별리그 탭 이름 (챔스는 리그 페이즈) */
 export const groupStageLabel = (externalId) => (externalId === 2001 ? '리그 페이즈' : '조별리그');
+
+/** 지난 대회 경기 날짜 "2024년 7월 14일" */
+const staticDate = (iso) => {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일`;
+};
 
 /** 이긴 쪽: 'home' | 'away' | null (끝난 경기만, 승부차기까지 봄) */
 function winnerOf(f) {
@@ -34,16 +40,20 @@ function MatchCard({ f }) {
       <strong className="num">{played ? score : ''}</strong>
     </div>
   );
-  return (
-    <Link to={`/fixtures/${f.id}`} className={'ko-match' + (f.status === 'LIVE' ? ' is-live' : '')}>
+  const body = (
+    <>
       <span className="ko-match__time">
-        {f.status === 'LIVE' ? <><span className="tag tag--live">LIVE</span> {f.elapsed ?? ''}′</> : kickoffLabel(f.kickoffAt)}
+        {f.status === 'LIVE' ? <><span className="tag tag--live">LIVE</span> {f.elapsed ?? ''}′</>
+          : f.id == null ? `${f.matchday ? `${f.matchday}차전 · ` : ''}${staticDate(f.kickoffAt)}` : kickoffLabel(f.kickoffAt)}
       </span>
       {side(f.home, f.homeScore, 'home')}
       {side(f.away, f.awayScore, 'away')}
       {f.homePenalty != null && <span className="ko-match__pen muted small">승부차기 {f.homePenalty}-{f.awayPenalty}</span>}
-    </Link>
+    </>
   );
+  // 지난 대회 기록(경기 상세가 없음)은 링크 없이
+  if (f.id == null) return <div className="ko-match is-static">{body}</div>;
+  return <Link to={`/fixtures/${f.id}`} className={'ko-match' + (f.status === 'LIVE' ? ' is-live' : '')}>{body}</Link>;
 }
 
 /** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 · 유로 · 챔피언스리그 */
@@ -112,11 +122,6 @@ function TieCard({ tie }) {
   return <Link to={`/fixtures/${f.id}`} title={kickoffLabel(tie.kickoffAt)} className={className}>{body}</Link>;
 }
 
-/** 지난 대회 경기 날짜 "2024년 7월 14일" */
-const staticDate = (iso) => {
-  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
-  return `${y}년 ${m}월 ${d}일`;
-};
 
 /** 3·4위전 (대진표 선과는 따로) */
 function ThirdPlace({ ties }) {
@@ -235,3 +240,69 @@ export function GroupMatches({ leagueId }) {
   );
 }
 
+
+/**
+ * 이번 대회 조별리그 경기가 아직 없으면 (예: 유로 2028 전) 지난 대회 조별리그를 보여 주고,
+ * 있으면 원래 화면(children: 순위표 · 조별 경기)을 그대로
+ */
+export function PastGroupGate({ leagueId, externalId, children }) {
+  const past = pastGroupStage(externalId);
+  const { data, loading, error } = useAsync(
+    () => (past ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId]);
+  if (!past || error || (data && data.groupStage?.length)) return children;
+  if (loading) return <section className="card"><StateBox loading /></section>;
+  return <PastGroupStage past={past} />;
+}
+
+/** 지난 대회 조별리그: 조마다 순위표(16강 진출 표시) + 경기 결과 (경기 상세 링크 없음) */
+function PastGroupStage({ past }) {
+  return (
+    <div className="stack">
+      <p className="ko-past muted small">
+        <strong>{past.title}</strong> 조별리그예요. 다음 대회 조별리그가 시작되면 여기에 실시간 순위와 경기가 보여요.
+      </p>
+      <section className="card table-wrap" aria-label="지난 대회 조별 순위">
+        <table className="table">
+          <thead>
+            <tr><th>#</th><th className="left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실</th><th>승점</th><th>결과</th></tr>
+          </thead>
+          <tbody>
+            {past.groups.map((g) => [
+              <tr key={`${g.name}-head`} className="group-row"><th colSpan={9} scope="colgroup" className="left">{g.name}조</th></tr>,
+              ...g.table.map((r) => (
+                <tr key={r.team.id}>
+                  <td className="rank-num zone-cell">
+                    {r.advanced && <span className="zone-bar" style={{ background: '#1DB954' }} aria-hidden="true" />}
+                    {r.rank}
+                  </td>
+                  <td className="left"><span className="team-cell"><Emblem src={r.team.logoUrl} name={r.team.name} size={24} />{r.team.name}</span></td>
+                  <td className="num">{r.played}</td>
+                  <td className="num">{r.won}</td>
+                  <td className="num">{r.draw}</td>
+                  <td className="num">{r.lost}</td>
+                  <td className="num">{r.goalsFor - r.goalsAgainst > 0 ? '+' : ''}{r.goalsFor - r.goalsAgainst}</td>
+                  <td><strong className="num">{r.points}</strong></td>
+                  <td>{r.advanced ? <span className="past-adv">16강</span> : <span className="muted small">탈락</span>}</td>
+                </tr>
+              )),
+            ])}
+          </tbody>
+        </table>
+        <p className="muted small past-note">각 조 1 · 2위와 3위 6팀 중 성적이 좋은 4팀이 16강에 올랐어요.</p>
+      </section>
+      <section className="card ko" aria-label="지난 대회 조별리그 경기">
+        <h2 className="h3 titled titled--blue">조별리그 경기</h2>
+        <div className="group-matches">
+          {past.groups.map((g) => (
+            <div key={g.name} className="group-matches__group">
+              <h3 className="ko__title">{g.name}조</h3>
+              <div className="ko__list">
+                {g.fixtures.map((f) => <MatchCard key={`${f.kickoffAt}-${f.home.id}`} f={f} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

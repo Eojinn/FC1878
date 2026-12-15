@@ -1869,3 +1869,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .ko-past { margin: 0 0 12px; }
 /* 16강부터인 대회(유로 · 챔스)는 대진표가 낮아서 우승 표시가 결승 칸을 가리지 않도록 결승 열 높이를 확보 */
 .bracket__col.is-final:has(.champion) { min-height: 430px; }
+.ko-match.is-static { cursor: default; }
+.ko-match.is-static:hover { background: inherit; border-color: var(--line); }
+.past-adv { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgba(29, 185, 84, .16); color: #1DB954; font-size: 12px; font-weight: 700; }
+.past-note { margin: 0; padding: 10px 14px 12px; }

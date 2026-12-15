@@ -6,7 +6,7 @@ import FormDots from '../components/FormDots';
 import LeadersTable from '../components/LeadersTable';
 import StateBox from '../components/StateBox';
 import ChampionsHistory from '../components/ChampionsHistory';
-import { GroupMatches, HISTORY_LEAGUES, KnockoutBracket, StageTabs, TOURNAMENT_LEAGUES } from '../components/TournamentView';
+import { GroupMatches, HISTORY_LEAGUES, KnockoutBracket, PastGroupGate, StageTabs, TOURNAMENT_LEAGUES } from '../components/TournamentView';
 import { useAsync } from '../hooks/useAsync';
 import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
@@ -60,9 +60,13 @@ export default function StandingsPage() {
         <StageTabs externalId={league.externalId} stage={stage} onChange={(s) => go({ stage: s })} />
       )}
       {type !== 'teams' && <LeadersTable league={league} type={type} />}
-      {type === 'teams' && (!isTournament || stage === 'group') && <TeamTable league={league} leagueId={leagueId} />}
-      {type === 'teams' && isTournament && stage === 'group' && GROUP_TOURNAMENTS.includes(league.externalId) && (
-        <GroupMatches leagueId={leagueId} />
+      {type === 'teams' && !isTournament && <TeamTable league={league} leagueId={leagueId} />}
+      {type === 'teams' && isTournament && stage === 'group' && (
+        // 이번 대회 조별리그가 아직 없으면 지난 대회(유로 2024) 조별리그를 대신 보여 줌
+        <PastGroupGate leagueId={leagueId} externalId={league.externalId}>
+          <TeamTable league={league} leagueId={leagueId} />
+          {GROUP_TOURNAMENTS.includes(league.externalId) && <GroupMatches leagueId={leagueId} />}
+        </PastGroupGate>
       )}
       {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} externalId={league.externalId} />}
       {type === 'teams' && isTournament && stage === 'history' && HISTORY_LEAGUES.includes(league.externalId) && (
