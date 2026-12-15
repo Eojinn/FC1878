@@ -1,5 +1,5 @@
 /*
- * 대회별 역대 결승 기록 (월드컵 1930~2026, 챔피언스리그 1956~2026).
+ * 대회별 역대 결승 기록 (월드컵 1930~2026, 유로 1960~2024, 챔피언스리그 1956~2026).
  * 지난 결과는 바뀌지 않으므로 직접 적어 둠. 기록에 없는 시즌의 결승이 끝나면
  * 대진표 결과로 한 줄이 자동으로 더해짐 (ChampionsHistory 참고)
  *
@@ -156,8 +156,90 @@ const CHAMPIONS_LEAGUE = {
   ],
 };
 
+const EURO = {
+  unit: '나라',
+  listTitle: '연도별 우승 팀',
+  placeLabel: '개최국',
+  yearLabel: (y) => String(y),
+  seasonToYear: (season) => season,
+  note: '서독(1960 ~ 1988)의 우승은 독일 횟수에 포함했어요. 1968년은 1-1로 비긴 뒤 다시 치른 재경기 결과이고, '
+    + '1996 · 2000년은 연장 골든골로 끝났어요. 유로 2020은 코로나19로 1년 미뤄져 2021년에 열렸어요.',
+  teams: {
+    su: { name: '소련', flag: null }, yu: { name: '유고슬라비아', flag: null }, es: { name: '스페인', flag: 'es' },
+    it: { name: '이탈리아', flag: 'it' }, de: { name: '독일', flag: 'de' }, cs: { name: '체코슬로바키아', flag: 'cz' },
+    be: { name: '벨기에', flag: 'be' }, fr: { name: '프랑스', flag: 'fr' }, nl: { name: '네덜란드', flag: 'nl' },
+    dk: { name: '덴마크', flag: 'dk' }, cz: { name: '체코', flag: 'cz' }, gr: { name: '그리스', flag: 'gr' },
+    pt: { name: '포르투갈', flag: 'pt' }, 'gb-eng': { name: '잉글랜드', flag: 'gb-eng' },
+  },
+  finals: [
+    { year: 2024, place: '독일', winner: 'es', runnerUp: 'gb-eng', score: '2-1' },
+    { year: 2020, place: '유럽 11개 도시', winner: 'it', runnerUp: 'gb-eng', score: '1-1', aet: true, pen: '3-2' },
+    { year: 2016, place: '프랑스', winner: 'pt', runnerUp: 'fr', score: '1-0', aet: true },
+    { year: 2012, place: '폴란드 · 우크라이나', winner: 'es', runnerUp: 'it', score: '4-0' },
+    { year: 2008, place: '오스트리아 · 스위스', winner: 'es', runnerUp: 'de', score: '1-0' },
+    { year: 2004, place: '포르투갈', winner: 'gr', runnerUp: 'pt', score: '1-0' },
+    { year: 2000, place: '벨기에 · 네덜란드', winner: 'fr', runnerUp: 'it', score: '2-1', aet: true, note: '골든골' },
+    { year: 1996, place: '잉글랜드', winner: 'de', runnerUp: 'cz', score: '2-1', aet: true, note: '골든골' },
+    { year: 1992, place: '스웨덴', winner: 'dk', runnerUp: 'de', score: '2-0' },
+    { year: 1988, place: '서독', winner: 'nl', runnerUp: 'su', score: '2-0' },
+    { year: 1984, place: '프랑스', winner: 'fr', runnerUp: 'es', score: '2-0' },
+    { year: 1980, place: '이탈리아', winner: 'de', winnerName: WEST_GERMANY, runnerUp: 'be', score: '2-1' },
+    { year: 1976, place: '유고슬라비아', winner: 'cs', runnerUp: 'de', runnerUpName: WEST_GERMANY, score: '2-2', aet: true, pen: '5-3' },
+    { year: 1972, place: '벨기에', winner: 'de', winnerName: WEST_GERMANY, runnerUp: 'su', score: '3-0' },
+    { year: 1968, place: '이탈리아', winner: 'it', runnerUp: 'yu', score: '2-0', note: '재경기' },
+    { year: 1964, place: '스페인', winner: 'es', runnerUp: 'su', score: '2-1' },
+    { year: 1960, place: '프랑스', winner: 'su', runnerUp: 'yu', score: '2-1', aet: true },
+  ],
+};
+
 /** 역대 우승 기록이 있는 대회 (football-data 외부 ID → 기록) */
-export const CHAMPIONS_HISTORY = { 2000: WORLD_CUP, 2001: CHAMPIONS_LEAGUE };
+export const CHAMPIONS_HISTORY = { 2000: WORLD_CUP, 2018: EURO, 2001: CHAMPIONS_LEAGUE };
+
+/*
+ * 지난 대회 결선 토너먼트 (서버에 이번 대회 토너먼트 경기가 아직 없을 때 대신 보여 줌).
+ * 경기: [라운드, 날짜, 홈, 원정, 홈 골, 원정 골, { aet: 연장, pen: [홈, 원정] 승부차기 }]
+ */
+const EURO_2024_KNOCKOUT = [
+  ['16강', '2024-06-29', 'ch', 'it', 2, 0], ['16강', '2024-06-29', 'de', 'dk', 2, 0],
+  ['16강', '2024-06-30', 'gb-eng', 'sk', 2, 1, { aet: true }], ['16강', '2024-06-30', 'es', 'ge', 4, 1],
+  ['16강', '2024-07-01', 'fr', 'be', 1, 0], ['16강', '2024-07-01', 'pt', 'si', 0, 0, { aet: true, pen: [3, 0] }],
+  ['16강', '2024-07-02', 'ro', 'nl', 0, 3], ['16강', '2024-07-02', 'at', 'tr', 1, 2],
+  ['8강', '2024-07-05', 'es', 'de', 2, 1, { aet: true }], ['8강', '2024-07-05', 'pt', 'fr', 0, 0, { aet: true, pen: [3, 5] }],
+  ['8강', '2024-07-06', 'gb-eng', 'ch', 1, 1, { aet: true, pen: [5, 3] }], ['8강', '2024-07-06', 'nl', 'tr', 2, 1],
+  ['4강', '2024-07-09', 'es', 'fr', 2, 1], ['4강', '2024-07-10', 'nl', 'gb-eng', 1, 2],
+  ['결승', '2024-07-14', 'es', 'gb-eng', 2, 1],
+];
+
+const EURO_2024_TEAMS = {
+  ch: '스위스', it: '이탈리아', de: '독일', dk: '덴마크', 'gb-eng': '잉글랜드', sk: '슬로바키아', es: '스페인', ge: '조지아',
+  fr: '프랑스', be: '벨기에', pt: '포르투갈', si: '슬로베니아', ro: '루마니아', nl: '네덜란드', at: '오스트리아', tr: '튀르키예',
+};
+
+const PAST_BRACKETS = {
+  2018: { title: '지난 대회 · 유로 2024 (독일)', rows: EURO_2024_KNOCKOUT, names: EURO_2024_TEAMS },
+};
+
+/** 지난 대회 대진표 { title, knockout } (없으면 null) */
+export function pastBracket(externalId) {
+  const b = PAST_BRACKETS[externalId];
+  return b ? { title: b.title, knockout: toKnockout(b.rows, b.names) } : null;
+}
+
+/** 적어 둔 경기 목록을 서버 토너먼트 응답(knockout: [{ round, fixtures }])과 같은 모양으로 (경기 상세 링크는 없음, id: null) */
+function toKnockout(rows, names) {
+  const ids = Object.fromEntries(Object.keys(names).map((code, i) => [code, -(i + 1)]));
+  const team = (code) => ({ id: ids[code], name: names[code], logoUrl: flagUrl(code) });
+  const rounds = new Map();
+  rows.forEach(([round, date, home, away, hs, as, extra = {}]) => {
+    if (!rounds.has(round)) rounds.set(round, []);
+    rounds.get(round).push({
+      id: null, round, status: 'FINISHED', kickoffAt: `${date}T21:00:00`,
+      home: team(home), away: team(away), homeScore: hs, awayScore: as, aet: !!extra.aet,
+      homePenalty: extra.pen?.[0] ?? null, awayPenalty: extra.pen?.[1] ?? null,
+    });
+  });
+  return [...rounds].map(([round, fixtures]) => ({ round, fixtures }));
+}
 
 /** 국기 이미지 주소 */
 export const flagUrl = (code) => (code ? `https://flagcdn.com/w80/${code}.png` : null);

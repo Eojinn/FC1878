@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/bracket';
-import { CHAMPIONS_HISTORY } from '../utils/championsHistory';
+import { CHAMPIONS_HISTORY, pastBracket } from '../utils/championsHistory';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -46,7 +46,7 @@ function MatchCard({ f }) {
   );
 }
 
-/** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 · 챔피언스리그 */
+/** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 · 유로 · 챔피언스리그 */
 export const HISTORY_LEAGUES = Object.keys(CHAMPIONS_HISTORY).map(Number);
 
 /** 조별리그 · 토너먼트 (· 역대 우승) 탭 */
@@ -90,12 +90,13 @@ function TieTeam({ tie, team, index }) {
 function TieCard({ tie }) {
   const f = tie.legs[tie.legs.length - 1];
   const live = tie.status === 'live';
-  const labels = [tie.legs.length > 1 && (tie.status === 'upcoming' ? '1 · 2차전' : '합계'), tie.pens && '승부차기'].filter(Boolean);
+  const labels = [tie.legs.length > 1 && (tie.status === 'upcoming' ? '1 · 2차전' : '합계'), f.aet && '연장', tie.pens && '승부차기']
+    .filter(Boolean);
   // 끝난 경기는 날짜를 툴팁으로만 (칸을 낮게 해서 대진표가 한 화면에 들어오도록)
   const showMeta = live || tie.status === 'upcoming' || labels.length > 0;
-  return (
-    <Link to={`/fixtures/${f.id}`} title={kickoffLabel(tie.kickoffAt)}
-          className={'tie' + (live ? ' is-live' : '') + (tie.status === 'upcoming' ? ' is-upcoming' : '')}>
+  const className = 'tie' + (live ? ' is-live' : '') + (tie.status === 'upcoming' ? ' is-upcoming' : '') + (f.id == null ? ' is-static' : '');
+  const body = (
+    <>
       {showMeta && (
         <span className="tie__meta">
           {live && <><span className="tie__live">LIVE</span>{f.elapsed != null && `${f.elapsed}′`}</>}
@@ -104,9 +105,18 @@ function TieCard({ tie }) {
         </span>
       )}
       {tie.teams.map((t, i) => <TieTeam key={t.id} tie={tie} team={t} index={i} />)}
-    </Link>
+    </>
   );
+  // 지난 대회 기록(경기 상세가 없음)은 링크 없이
+  if (f.id == null) return <div className={className} title={staticDate(tie.kickoffAt)}>{body}</div>;
+  return <Link to={`/fixtures/${f.id}`} title={kickoffLabel(tie.kickoffAt)} className={className}>{body}</Link>;
 }
+
+/** 지난 대회 경기 날짜 "2024년 7월 14일" */
+const staticDate = (iso) => {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일`;
+};
 
 /** 3·4위전 (대진표 선과는 따로) */
 function ThirdPlace({ ties }) {
@@ -161,15 +171,22 @@ function BracketColumn({ col, side, children }) {
  * 다음 라운드에서 만나는 맞대결끼리 선으로 이어 줌. 1 · 2차전은 한 칸으로 묶어 합계, 승부차기는 괄호.
  * 우승 팀과 3·4위전은 가운데 결승 열 위아래에
  */
-export function KnockoutBracket({ leagueId }) {
+export function KnockoutBracket({ leagueId, externalId }) {
   const { data, loading, error } = useAsync(() => api.tournament(leagueId), [leagueId]);
-  const { columns, third } = buildBracket(data?.knockout);
+  // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 지난 대회 대진표를 대신 보여 줌
+  const past = !loading && !error && !data?.knockout?.length ? pastBracket(externalId) : null;
+  const { columns, third } = buildBracket(past ? past.knockout : data?.knockout);
   const { left, center, right } = splitBracket(columns);
   const champion = championOf(columns);
   const thirdBox = third.length > 0 && <ThirdPlace ties={third} />;
   return (
     <section className="card ko" aria-label="토너먼트">
       <StateBox loading={loading} error={error} empty={!columns.length && !third.length} emptyText="아직 토너먼트 경기가 없어요.">
+        {past && (
+          <p className="ko-past muted small">
+            <strong>{past.title}</strong> 결선 토너먼트예요. 다음 대회 토너먼트가 시작되면 여기에 실시간으로 보여요.
+          </p>
+        )}
         <div className="bracket">
           {left.map((c) => <BracketColumn key={c.round} col={c} side="left" />)}
           {center && (

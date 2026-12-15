@@ -64,7 +64,7 @@ export default function StandingsPage() {
       {type === 'teams' && isTournament && stage === 'group' && GROUP_TOURNAMENTS.includes(league.externalId) && (
         <GroupMatches leagueId={leagueId} />
       )}
-      {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} />}
+      {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} externalId={league.externalId} />}
       {type === 'teams' && isTournament && stage === 'history' && HISTORY_LEAGUES.includes(league.externalId) && (
         <ChampionsHistory leagueId={leagueId} externalId={league.externalId} />
       )}
