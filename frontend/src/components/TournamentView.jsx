@@ -5,6 +5,7 @@ import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/br
 import { CHAMPIONS_HISTORY } from '../utils/championsHistory';
 import { crestNamesOf, pastEdition, pastYears, withCrests } from '../utils/pastTournaments';
 import { zoneOf, zonesOf } from '../utils/zones';
+import { tournamentYear } from '../utils/leagues';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -201,7 +202,7 @@ export function KnockoutBracket({ leagueId, externalId, year = null }) {
   return (
     <section className="card ko" aria-label="토너먼트">
       <StateBox loading={loading} error={error} empty={!columns.length && !third.length}
-                emptyText={<NotStarted externalId={externalId} season={data?.season} stage="knockout" />}>
+                emptyText={<NotStarted externalId={externalId} season={tournamentYear(externalId, data?.season)} stage="knockout" />}>
         {picked && <p className="ko-past muted small"><strong>{picked.title}</strong> 결선 토너먼트 기록이에요.</p>}
         <div className="bracket">
           {left.map((c) => <BracketColumn key={c.round} col={c} side="left" />)}
@@ -293,7 +294,7 @@ export function PastGroupGate({ leagueId, externalId, year = null, children }) {
   if (loading || !data) return <section className="card"><StateBox loading /></section>;
   return (
     <section className="card">
-      <div className="state"><NotStarted externalId={externalId} season={data.season} stage="group" /></div>
+      <div className="state"><NotStarted externalId={externalId} season={tournamentYear(externalId, data.season)} stage="group" /></div>
     </section>
   );
 }
@@ -359,7 +360,8 @@ export function YearPicker({ leagueId, externalId, year, leaders = false, onChan
   const { data } = useAsync(() => (years.length ? api.tournament(leagueId).catch(() => null) : Promise.resolve(null)),
     [leagueId, externalId]);
   if (!years.length) return null;
-  const current = data?.season;
+  // 서버가 경기 없는 유로를 올해(2026) 시즌으로 줄 때가 있어서 실제 대회 연도(2028)로 보정
+  const current = tournamentYear(externalId, data?.season);
   // 챔스처럼 두 해에 걸친 시즌은 "2026-27"
   const club = externalId === 2001;
   const seasonLabel = (s) => (club ? `${s}-${String((s + 1) % 100).padStart(2, '0')}` : `${s}`);

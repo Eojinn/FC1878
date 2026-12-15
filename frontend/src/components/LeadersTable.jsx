@@ -5,6 +5,7 @@ import Emblem from './Emblem';
 import PlayerAvatar from './PlayerAvatar';
 import StateBox from './StateBox';
 import { pastLeaders } from '../utils/pastTournaments';
+import { tournamentYear } from '../utils/leagues';
 
 /* 순위 페이지의 득점 · 도움 순위 (리그별, 상위 50명) */
 
@@ -19,7 +20,7 @@ const ONE_YEAR_CUPS = [2000, 2018];
 /** 시즌 표시 (2026 → "2026-27 시즌", 월드컵 · 유로는 "2026 대회") */
 function seasonLabel(season, externalId) {
   if (!season) return '';
-  if (ONE_YEAR_CUPS.includes(externalId)) return `${season} 대회`;
+  if (ONE_YEAR_CUPS.includes(externalId)) return `${tournamentYear(externalId, season)} 대회`;
   return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
 }
 

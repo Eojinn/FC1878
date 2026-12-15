@@ -56,3 +56,15 @@ export function showsLeagueMenu(location) {
   }
   return true;
 }
+
+/**
+ * 국가대표 대회의 실제 대회 연도 (서버는 경기 · 순위가 없는 대회의 시즌을 설정값(올해 등)으로 돌려줘서 보정).
+ * 월드컵은 2026 · 2030 …(4로 나눈 나머지 2), 유로는 2024 · 2028 …(4의 배수)인 해 중 season 이후 가장 가까운 해.
+ * 다른 대회 · 시즌이 없으면 그대로
+ */
+export function tournamentYear(externalId, season) {
+  if (!season) return season;
+  const rest = externalId === 2000 ? 2 : externalId === 2018 ? 0 : null;
+  if (rest == null) return season;
+  return season + ((rest - (season % 4) + 4) % 4);
+}
