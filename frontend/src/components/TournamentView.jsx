@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, championOf, splitBracket, THIRD_PLACE } from '../utils/bracket';
-import { CHAMPIONS_HISTORY, pastBracket, pastGroupStage } from '../utils/championsHistory';
+import { CHAMPIONS_HISTORY } from '../utils/championsHistory';
+import { pastEdition, pastYears } from '../utils/pastTournaments';
 import { kickoffLabel } from '../utils/format';
 import Emblem from './Emblem';
 import StateBox from './StateBox';
@@ -176,10 +177,15 @@ function BracketColumn({ col, side, children }) {
  * 다음 라운드에서 만나는 맞대결끼리 선으로 이어 줌. 1 · 2차전은 한 칸으로 묶어 합계, 승부차기는 괄호.
  * 우승 팀과 3·4위전은 가운데 결승 열 위아래에
  */
-export function KnockoutBracket({ leagueId, externalId }) {
-  const { data, loading, error } = useAsync(() => api.tournament(leagueId), [leagueId]);
-  // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 지난 대회 대진표를 대신 보여 줌
-  const past = !loading && !error && !data?.knockout?.length ? pastBracket(externalId) : null;
+export function KnockoutBracket({ leagueId, externalId, year = null }) {
+  // 연도를 고르면 그 대회 기록 (서버 요청 없음)
+  const picked = year != null ? pastEdition(externalId, year) : null;
+  const { data, loading: fetching, error } = useAsync(
+    () => (picked ? Promise.resolve(null) : api.tournament(leagueId)), [leagueId, externalId, year]);
+  const loading = !picked && fetching;
+  // 이번 대회 토너먼트 경기가 아직 없으면 (예: 유로 2028 전) 가장 최근 지난 대회 대진표를 대신 보여 줌
+  const fallback = !picked && !loading && !error && !data?.knockout?.length ? pastEdition(externalId) : null;
+  const past = picked || fallback;
   const { columns, third } = buildBracket(past ? past.knockout : data?.knockout);
   const { left, center, right } = splitBracket(columns);
   const champion = championOf(columns);
@@ -187,11 +193,12 @@ export function KnockoutBracket({ leagueId, externalId }) {
   return (
     <section className="card ko" aria-label="토너먼트">
       <StateBox loading={loading} error={error} empty={!columns.length && !third.length} emptyText="아직 토너먼트 경기가 없어요.">
-        {past && (
+        {fallback && (
           <p className="ko-past muted small">
-            <strong>{past.title}</strong> 결선 토너먼트예요. 다음 대회 토너먼트가 시작되면 여기에 실시간으로 보여요.
+            <strong>지난 대회 · {fallback.title}</strong> 결선 토너먼트예요. 다음 대회 토너먼트가 시작되면 여기에 실시간으로 보여요.
           </p>
         )}
+        {picked && <p className="ko-past muted small"><strong>{picked.title}</strong> 결선 토너먼트 기록이에요.</p>}
         <div className="bracket">
           {left.map((c) => <BracketColumn key={c.round} col={c} side="left" />)}
           {center && (
@@ -245,21 +252,54 @@ export function GroupMatches({ leagueId }) {
  * 이번 대회 조별리그 경기가 아직 없으면 (예: 유로 2028 전) 지난 대회 조별리그를 보여 주고,
  * 있으면 원래 화면(children: 순위표 · 조별 경기)을 그대로
  */
-export function PastGroupGate({ leagueId, externalId, children }) {
-  const past = pastGroupStage(externalId);
+export function PastGroupGate({ leagueId, externalId, year = null, children }) {
+  const picked = year != null ? pastEdition(externalId, year) : null;
+  const latest = pastEdition(externalId);
   const { data, loading, error } = useAsync(
-    () => (past ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId]);
-  if (!past || error || (data && data.groupStage?.length)) return children;
+    () => (!picked && latest ? api.tournament(leagueId) : Promise.resolve(null)), [leagueId, externalId, year]);
+  if (picked) return <PastGroupStage past={picked} />;
+  if (!latest || error || (data && data.groupStage?.length)) return children;
   if (loading) return <section className="card"><StateBox loading /></section>;
-  return <PastGroupStage past={past} />;
+  return <PastGroupStage past={latest} fallback />;
 }
 
-/** 지난 대회 조별리그: 조마다 순위표(16강 진출 표시) + 경기 결과 (경기 상세 링크 없음) */
-function PastGroupStage({ past }) {
+/**
+ * 대회 연도 고르기: 이번 대회(서버 실시간) + 지난 대회들(기록). 지난 대회 기록이 있는 대회(월드컵 · 유로)만.
+ * 이번 대회가 지난 기록과 같은 해면(예: 서버가 아직 유로 2024 시즌) 그 연도는 한 번만
+ */
+export function YearPicker({ leagueId, externalId, year, onChange }) {
+  const years = pastYears(externalId);
+  const { data } = useAsync(() => (years.length ? api.tournament(leagueId).catch(() => null) : Promise.resolve(null)),
+    [leagueId, externalId]);
+  if (!years.length) return null;
+  const current = data?.season;
+  const past = years.filter((y) => y.year !== current);
+  if (!past.length) return null; // 고를 게 이번 대회뿐이면 숨김
+  const chip = (key, label, active) => (
+    <button key={key} type="button" className={'chip chip--sm' + (active ? ' is-active' : '')} aria-pressed={active}
+            onClick={() => onChange(key)}>
+      {label}
+    </button>
+  );
+  return (
+    <div className="year-picker" role="group" aria-label="대회 연도">
+      <span className="year-picker__label">연도</span>
+      <div className="chips">
+        {chip(null, current ? `${current} · 이번 대회` : '이번 대회', year == null)}
+        {past.map((y) => chip(y.year, `${y.year}`, year === y.year))}
+      </div>
+    </div>
+  );
+}
+
+/** 지난 대회 조별리그: 조마다 순위표(다음 라운드 진출 표시) + 경기 결과 (경기 상세 링크 없음) */
+function PastGroupStage({ past, fallback = false }) {
   return (
     <div className="stack">
       <p className="ko-past muted small">
-        <strong>{past.title}</strong> 조별리그예요. 다음 대회 조별리그가 시작되면 여기에 실시간 순위와 경기가 보여요.
+        {fallback
+          ? <><strong>지난 대회 · {past.title}</strong> 조별리그예요. 다음 대회 조별리그가 시작되면 여기에 실시간 순위와 경기가 보여요.</>
+          : <><strong>{past.title}</strong> 조별리그 기록이에요.</>}
       </p>
       <section className="card table-wrap" aria-label="지난 대회 조별 순위">
         <table className="table">
@@ -288,7 +328,7 @@ function PastGroupStage({ past }) {
             ])}
           </tbody>
         </table>
-        <p className="muted small past-note">각 조 1 · 2위와 3위 6팀 중 성적이 좋은 4팀이 16강에 올랐어요.</p>
+        <p className="muted small past-note">{past.advanceNote}</p>
       </section>
       <section className="card ko" aria-label="지난 대회 조별리그 경기">
         <h2 className="h3 titled titled--blue">조별리그 경기</h2>
