@@ -68,3 +68,13 @@ export function tournamentYear(externalId, season) {
   if (rest == null) return season;
   return season + ((rest - (season % 4) + 4) % 4);
 }
+
+/** 한 해에 끝나는 국가대표 대회 (월드컵 · 유로) */
+const ONE_YEAR_CUPS = [2000, 2018];
+
+/** 시즌 표시 (2026 → "2026-27 시즌", 월드컵 · 유로는 실제 대회 연도로 "2026 대회") */
+export function seasonText(season, externalId) {
+  if (!season) return '';
+  if (ONE_YEAR_CUPS.includes(externalId)) return `${tournamentYear(externalId, season)} 대회`;
+  return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
+}

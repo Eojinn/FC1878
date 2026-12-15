@@ -47,7 +47,11 @@ export const api = {
   // AI 축구 챗봇
   chatStatus: () => request('/chat/status'),
   chat: (messages) => request('/chat', { method: 'POST', body: { messages } }),
-  leaders: (leagueId, type = 'goals', size = 50) => request(`/leagues/${leagueId}/leaders`, { params: { type, size } }),
+  /** type: goals · assists · points(골+도움), role: FW · MF · DF · GK (없으면 전체) */
+  leaders: (leagueId, type = 'goals', size = 50, role = null) =>
+    request(`/leagues/${leagueId}/leaders`, { params: { type, size, role } }),
+  /** 통계 화면 팀 기록 (끝난 경기 결과로 계산한 득점 · 실점 · 무실점 · 홈/원정 · 연승) */
+  teamStats: (leagueId) => request(`/leagues/${leagueId}/team-stats`),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),
   liveStandings: (leagueId) => request(`/leagues/${leagueId}/standings/live`),
   tournament: (leagueId) => request(`/leagues/${leagueId}/tournament`),

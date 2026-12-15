@@ -4,6 +4,7 @@ import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
 import LeadersTable from '../components/LeadersTable';
+import LeaguePicker from '../components/LeaguePicker';
 import StateBox from '../components/StateBox';
 import ChampionsHistory from '../components/ChampionsHistory';
 import { GroupMatches, HISTORY_LEAGUES, KnockoutBracket, PastGroupGate, StageTabs, TOURNAMENT_LEAGUES, YearPicker } from '../components/TournamentView';
@@ -13,7 +14,6 @@ import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
 import { applyLive, countLive, mergeLiveFixture } from '../utils/liveTable';
 import { GROUP_TOURNAMENTS, zoneNote, zoneOf, zonesOf } from '../utils/zones';
-import { groupLeagues } from '../utils/leagues';
 
 /* 탭 아이콘 (선 아이콘, 글자색을 따라감) */
 const svg = (children) => (
@@ -34,14 +34,6 @@ export default function StandingsPage() {
   const { leagues } = useLeagues();
   const [params, setParams] = useSearchParams();
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
-  // 리그 / 대회 두 줄 (홈 왼쪽 메뉴와 같은 분류: 주요 대회 = 대회, 나머지 = 리그)
-  const pickerRows = useMemo(() => {
-    const groups = groupLeagues(leagues);
-    return [
-      { key: 'league', label: '리그', leagues: groups.filter((g) => g.key !== 'cup').flatMap((g) => g.leagues) },
-      { key: 'cup', label: '대회', leagues: groups.find((g) => g.key === 'cup')?.leagues || [] },
-    ].filter((r) => r.leagues.length > 0);
-  }, [leagues]);
   const league = leagues.find((l) => l.id === leagueId);
   const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
   // 월드컵 · 유로 · 챔스: 조별리그(리그 페이즈) / 토너먼트
@@ -64,21 +56,7 @@ export default function StandingsPage() {
     <div className={'stack page-narrow' + (type === 'teams' && isTournament && stage === 'knockout' ? ' is-wide' : '')}>
       <h1 className="h1">순위</h1>
       {/* 리그(정규 시즌)와 대회(챔스 · 월드컵 · 유로)를 줄로 나눠 고르기 */}
-      <div className="league-picker">
-        {pickerRows.map((row) => (
-          <div key={row.key} className="league-picker__row" role="group" aria-label={row.label}>
-            <span className={`league-picker__label is-${row.key}`}>{row.label}</span>
-            <div className="chips">
-              {row.leagues.map((l) => (
-                <button key={l.id} type="button" className={'chip chip--emblem' + (l.id === leagueId ? ' is-active' : '')}
-                        aria-pressed={l.id === leagueId} onClick={() => go({ league: l.id })}>
-                  <Emblem src={l.logoUrl} name={l.name} size={20} light />{l.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <LeaguePicker leagues={leagues} leagueId={leagueId} onPick={(id) => go({ league: id })} />
       {/* 순위 종류: 팀 · 득점 · 도움 — 리그를 고른 다음 순위표 바로 위에 (카드 모양 + 빨간 선택 표시).
           대회는 그 아래에 조별리그 · 토너먼트 단계와 연도 고르기가 이어짐 */}
       <div className="standings-tabs" role="tablist" aria-label="순위 종류">

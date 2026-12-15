@@ -10,6 +10,7 @@ const MENU = [
   { to: '/', label: '홈', end: true },
   { to: '/fixtures', label: '경기일정' },
   { to: '/standings', label: '순위' },
+  { to: '/stats', label: '통계' },
   { to: '/predict', label: '승부예측' },
   { to: '/ranking', label: '랭킹' },
   { to: '/news', label: '뉴스' },

@@ -47,7 +47,12 @@ class LeaderServiceTest {
 
     /** 테스트용 선수 기록 한 줄 */
     private PlayerStat stat(long id, String name, String nationality, int played, int goals, Integer assists) {
-        Player p = player(id, name, "Centre-Forward", nationality, spurs);
+        return stat(id, name, "Centre-Forward", nationality, played, goals, assists);
+    }
+
+    /** 포지션을 정한 테스트용 선수 기록 */
+    private PlayerStat stat(long id, String name, String position, String nationality, int played, int goals, Integer assists) {
+        Player p = player(id, name, position, nationality, spurs);
         PlayerStat s = PlayerStat.create(p, league, 2026);
         s.update(spurs, played, goals, assists, 0);
         return s;
@@ -83,6 +88,41 @@ class LeaderServiceTest {
 
         assertThat(r.rows()).extracting(LeaderRow::name).containsExactly("C", "B", "A");
         assertThat(r.rows()).extracting(LeaderRow::rank).containsExactly(1, 1, 3);
+    }
+
+    @Test
+    @DisplayName("공격포인트 순위: 골 + 도움, 같으면 골 많은 선수가 위")
+    void pointsRanking() {
+        when(statRepository.findByLeagueAndSeason(1L, 2026)).thenReturn(List.of(
+                stat(1, "A", "England", 13, 10, 2),
+                stat(2, "B", "England", 13, 4, 8),
+                stat(3, "C", "England", 13, 6, 6),
+                stat(4, "D", "England", 13, 3, null)));
+
+        LeadersResponse r = service.leaders(1L, Type.POINTS, null, 50);
+
+        assertThat(r.rows()).extracting(LeaderRow::name).containsExactly("A", "C", "B", "D");
+        assertThat(r.rows()).extracting(LeaderRow::rank).containsExactly(1, 1, 1, 4);
+    }
+
+    @Test
+    @DisplayName("포지션 필터: 그 포지션 선수만 모아 순위를 다시 매기고, 모르는 값은 전체")
+    void roleFilter() {
+        when(statRepository.findByLeagueAndSeason(1L, 2026)).thenReturn(List.of(
+                stat(1, "Striker", "Centre-Forward", "England", 13, 10, 1),
+                stat(2, "Back1", "Centre-Back", "England", 13, 3, 0),
+                stat(3, "Back2", "Left-Back", "Korea Republic", 13, 2, 4),
+                stat(4, "Mid", "Central Midfield", "England", 13, 5, 2)));
+
+        LeadersResponse df = service.leaders(1L, Type.GOALS, null, 50, "df");
+        assertThat(df.role()).isEqualTo("DF");
+        assertThat(df.rows()).extracting(LeaderRow::name).containsExactly("Back1", "Back2");
+        assertThat(df.rows()).extracting(LeaderRow::rank).containsExactly(1, 2);
+        assertThat(df.koreans()).extracting(LeaderRow::name).containsExactly("Back2");
+
+        LeadersResponse all = service.leaders(1L, Type.GOALS, null, 50, "striker");
+        assertThat(all.role()).isNull();
+        assertThat(all.rows()).hasSize(4);
     }
 
     @Test

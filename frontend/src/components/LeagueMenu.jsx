@@ -5,14 +5,23 @@ import Emblem from './Emblem';
 
 /**
  * 왼쪽 리그 메뉴 (모든 화면 공통): 인기 리그(유럽 5대 리그)와 주요 대회만 보여 주고,
- * 나머지는 "전체 리그 보기"(/leagues)에서 봄. 누르면 그 리그 순위표, 지금 보고 있는 리그는 강조.
+ * 나머지는 "전체 리그 보기"(/leagues)에서 봄. 누르면 그 리그 순위표(통계 화면에서는 그 리그 통계), 지금 보고 있는 리그는 강조.
  * 좁은 화면에서는 분류마다 가로 목록으로 바뀜 (홈에서만 보임)
  */
+/** 통계 화면에서 리그만 바꾸는 주소 (보고 있던 탭 · 기록 종류 · 포지션은 그대로, 지난 대회 연도는 뺌) */
+function statsLink(search, leagueId) {
+  const q = new URLSearchParams(search);
+  q.set('league', leagueId);
+  q.delete('year');
+  return `/stats?${q}`;
+}
+
 export default function LeagueMenu() {
   const { leagues } = useLeagues();
   const location = useLocation();
-  // 순위 화면에서 보고 있는 리그 (없으면 첫 리그가 기본)
-  const currentId = location.pathname === '/standings'
+  // 순위 · 통계 화면에서 보고 있는 리그 (없으면 첫 리그가 기본)
+  const onStats = location.pathname === '/stats';
+  const currentId = location.pathname === '/standings' || onStats
     ? Number(new URLSearchParams(location.search).get('league')) || leagues[0]?.id
     : null;
   const groups = groupLeagues(leagues);
@@ -26,7 +35,7 @@ export default function LeagueMenu() {
           <ul className="league-menu__list">
             {g.leagues.map((l) => (
               <li key={l.id}>
-                <Link to={`/standings?league=${l.id}`} aria-current={l.id === currentId ? 'page' : undefined}
+                <Link to={onStats ? statsLink(location.search, l.id) : `/standings?league=${l.id}`} aria-current={l.id === currentId ? 'page' : undefined}
                       className={'league-menu__item' + (l.id === currentId ? ' is-active' : '')}>
                   <Emblem src={l.logoUrl} name={l.name} size={28} light />
                   <span className="ellipsis">{l.name}</span>

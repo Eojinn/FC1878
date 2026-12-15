@@ -1919,3 +1919,58 @@ a.player-hero__team:hover { border-color: var(--accent); }
 /* 챔스 이번 시즌 토너먼트 시작 전 안내 */
 .ko-pending { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; line-height: 1.6; }
 .ko-pending strong { font-size: 16px; }
+
+/* ===== 통계 화면 (팀 기록 · 선수 기록) ===== */
+.stats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.stats-head .h3 { margin: 0; }
+/* 리그 전체 요약: 숫자 3칸 + 결과 비율 막대 */
+.stats-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.2fr); gap: 10px; }
+.stats-summary__item { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+.stats-summary__item strong { font-size: 22px; font-weight: 800; }
+.stats-result-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--card-2); margin-top: 6px; }
+.stats-result-bar span { min-width: 0; }
+.stats-result-bar .is-home, .stats-result-legend .is-home { background: var(--accent); }
+.stats-result-bar .is-draw, .stats-result-legend .is-draw { background: var(--bar-draw); }
+.stats-result-bar .is-away, .stats-result-legend .is-away { background: var(--bar-away); }
+.stats-result-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--sub); margin-top: 4px; }
+.stats-result-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+/* 부문별 1위 카드 */
+.stats-highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stats-highlight { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%); min-width: 0; }
+.stats-highlight__label { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.stats-highlight__team { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+.stats-highlight__value { font-size: 24px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; }
+/* 팀 기록 표 */
+.stats-table { padding: 0; overflow: hidden; }
+.stats-table__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.stats-team-table th, .stats-team-table td { white-space: nowrap; }
+.stats-team-table td { font-family: var(--font-num); }
+.stats-team-table td.left { font-family: inherit; max-width: 220px; }
+.stats-team-table th.is-main { color: var(--accent-ink); }
+.stats-team-table td.is-main { font-weight: 800; color: var(--text); background: rgba(215, 38, 61, .07); }
+.stats-team-table tr.is-tie td { border-top-style: dashed; }
+.sort-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sort-btn:hover { color: var(--text); }
+.sort-btn:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
+.sort-btn__label { white-space: pre; line-height: 1.25; }
+.sort-btn__arrow { width: 10px; font-size: 9px; }
+/* 선수 기록 필터 (기록 종류 · 포지션) */
+.stats-filters { display: flex; flex-direction: column; gap: 10px; }
+.stats-filters__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stats-filters__label { min-width: 44px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.stats-foot { margin: 0; }
+@media (max-width: 900px) {
+  .stats-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-summary__result { grid-column: 1 / -1; }
+  .stats-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .stats-summary__item, .stats-highlight { padding: 12px; }
+  .stats-summary__item strong { font-size: 18px; }
+  .stats-highlight__value { font-size: 20px; }
+  .stats-team-table .col-wdl, .stats-team-table .col-extra, .stats-team-table .col-pg { display: none; }
+  .stats-team-table th, .stats-team-table td { padding: 10px 6px; }
+  .stats-team-table td.left { max-width: 130px; }
+}
+.leaders__head > .muted { white-space: nowrap; }
