@@ -41,3 +41,18 @@ export const LEAGUE_INFO = {
   2013: '브라질 1부 · 1~12월 시즌',
   2016: '잉글랜드 2부',
 };
+
+/** 왼쪽 메뉴를 숨기는 화면: 넓게 쓰는 편집 화면 · 관리자 · 로그인 관련 */
+const NO_MENU = ['/tacticboard', '/teambuilder', '/admin', '/login', '/signup', '/forgot-password',
+  '/reset-password', '/verify-email', '/oauth/callback'];
+
+/** 이 화면에서 왼쪽 리그 메뉴를 보여 줄지 (대진표처럼 화면을 넓게 쓰는 순위 화면도 숨김) */
+export function showsLeagueMenu(location) {
+  if (NO_MENU.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`))) return false;
+  if (location.pathname === '/standings') {
+    const q = new URLSearchParams(location.search);
+    const teams = !q.get('type') || q.get('type') === 'teams';
+    if (teams && q.get('stage') === 'knockout') return false;
+  }
+  return true;
+}

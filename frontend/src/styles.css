@@ -1467,8 +1467,11 @@ a.player-hero__team:hover { border-color: var(--accent); }
 
 
 /* ===== 홈: 왼쪽 인기 리그 메뉴 ===== */
-.home-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
-.home-layout__left { position: sticky; top: calc(var(--header-h, 0px) + 16px); max-height: calc(100vh - var(--header-h, 0px) - 32px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius, 16px); }
+/* 모든 화면 공통: 왼쪽 리그 메뉴 + 본문 (components/LeagueMenu) */
+.app-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+.app-layout__left { position: sticky; top: calc(var(--header-h, 0px) + 16px); max-height: calc(100vh - var(--header-h, 0px) - 32px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius, 16px); }
+.app-layout__main { min-width: 0; }
+.home-layout { min-width: 0; }
 .home-layout__main { min-width: 0; }
 .league-menu { padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .league-menu__group { display: flex; flex-direction: column; gap: 8px; }
@@ -1480,8 +1483,10 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .league-menu__item:hover, .league-menu__item:focus-visible { opacity: 1; background: var(--card-hover); color: #FFFFFF; }
 /* 좁은 화면: 왼쪽 메뉴를 위쪽 가로 목록으로 */
 @media (max-width: 1000px) {
-  .home-layout { grid-template-columns: minmax(0, 1fr); }
-  .home-layout__left { position: static; max-height: none; overflow: visible; }
+  .app-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .app-layout__left { position: static; max-height: none; overflow: visible; }
+  /* 좁은 화면에서는 홈에서만 (다른 화면은 위쪽 메뉴로 충분) */
+  .app-layout:not(.is-home) .app-layout__left { display: none; }
   .league-menu { padding: 14px; }
   .league-menu__group > .h3 { padding: 0; }
   .league-menu__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 8px; }
@@ -1890,3 +1895,7 @@ a.player-hero__team:hover { border-color: var(--accent); }
 /* 대회 연도 고르기 (월드컵 · 유로) */
 .year-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .year-picker__label { font-size: 13px; font-weight: 700; color: var(--sub); }
+
+/* 지금 보고 있는 리그 */
+.league-menu__item.is-active { background: var(--card-hover); color: #FFFFFF; font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+.league-menu__toggle.is-active { color: var(--text); }

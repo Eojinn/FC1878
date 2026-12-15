@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
-import Emblem from '../components/Emblem';
 import FixtureBoard from '../components/FixtureBoard';
 import HomeHero from '../components/HomeHero';
 import HomeNews from '../components/HomeNews';
@@ -12,44 +11,6 @@ import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar'
 import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { EPL_IDS } from '../utils/format';
-import { groupLeagues } from '../utils/leagues';
-
-/**
- * 홈 왼쪽의 리그 메뉴: 인기 리그(유럽 5대 리그)와 주요 대회만 보여 주고,
- * 나머지는 "전체 리그 보기"를 누르면 넘어가는 전체 리그 화면(/leagues)에서 봄.
- * 누르면 그 리그 순위표. 좁은 화면에서는 분류마다 가로 목록으로 바뀜
- */
-function PopularLeagues({ leagues }) {
-  const groups = groupLeagues(leagues);
-  const hiddenCount = groups.filter((g) => !g.main).reduce((n, g) => n + g.leagues.length, 0);
-  const visible = groups.filter((g) => g.main);
-  return (
-    <nav className="card league-menu" aria-label="리그 메뉴">
-      {visible.map((g) => (
-        <section key={g.key} className="league-menu__group" aria-labelledby={`lg-${g.key}`}>
-          <h2 id={`lg-${g.key}`} className={`h3 titled titled--${g.tone}`}>{g.title}</h2>
-          <ul className="league-menu__list">
-            {g.leagues.map((l) => (
-              <li key={l.id}>
-                <Link to={`/standings?league=${l.id}`} className="league-menu__item">
-                  <Emblem src={l.logoUrl} name={l.name} size={28} light />
-                  <span className="ellipsis">{l.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {leagues.length === 0 && <p className="muted small">리그 데이터가 아직 없어요.</p>}
-      <Link to="/leagues" className="league-menu__toggle">
-        전체 리그 보기{hiddenCount > 0 && ` (+${hiddenCount})`}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
-             strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-      </Link>
-
-    </nav>
-  );
-}
 
 /** 내 팀이 없을 때만 보임 (내 팀이 있으면 홈 맨 위 "내 팀" 영역이 대신함) */
 function FollowBanner() {
@@ -81,10 +42,8 @@ export default function HomePage() {
   const epl = leagues.find((l) => EPL_IDS.includes(l.externalId)) || leagues[0];
 
   return (
+    // 왼쪽 리그 메뉴는 모든 화면 공통 (App 의 AppLayout · components/LeagueMenu)
     <div className="home-layout">
-      <aside className="home-layout__left">
-        <PopularLeagues leagues={leagues} />
-      </aside>
       <div className="stack-lg home-layout__main">
         {/* 맨 위: 자동으로 넘어가는 주요 소식 배너 (왼쪽 리그 메뉴 옆) */}
         <HomeHero leagues={leagues} featured={featured} />
