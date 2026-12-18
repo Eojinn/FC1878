@@ -115,7 +115,7 @@ export default function HomeHero({ leagues = [], featured }) {
     slides.push({
       key: 'worldcup',
       label: '월드컵 역대 우승',
-      node: <Slide tone="gold" kicker="월드컵 · 역대 우승" title="1930년부터 2026년까지, 우승국 한눈에" to={`/standings?league=${worldCup.id}&stage=history`}
+      node: <Slide tone="gold" kicker="월드컵 · 역대 우승" title="1930년부터 2026년까지, 우승국 한눈에" to={`/standings?league=${worldCup.id}&type=history`}
                    cta="역대 우승 보기" visual={<span className="hero-icon">🏆</span>}>
         <p className="hero-slide__desc">브라질 5회, 독일 · 이탈리아 4회… 나라별 우승 횟수와 연도별 결승 기록</p>
       </Slide>,

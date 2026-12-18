@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ChatWidget from './components/ChatWidget';
 import MatchNotifier from './components/MatchNotifier';
 import MiniScoreboard from './components/MiniScoreboard';
@@ -7,7 +7,7 @@ import Footer from './components/Footer';
 import Header from './components/Header';
 import VerifyEmailBanner from './components/VerifyEmailBanner';
 import LeagueMenu from './components/LeagueMenu';
-import { showsLeagueMenu } from './utils/leagues';
+import { showsLeagueMenu, statsToStandingsUrl } from './utils/leagues';
 import AccountNotice from './components/AccountNotice';
 import HomePage from './pages/HomePage';
 
@@ -35,7 +35,6 @@ const PostDetailPage = lazy(() => import('./pages/PostDetailPage'));
 const PostWritePage = lazy(() => import('./pages/PostWritePage'));
 const RankingPage = lazy(() => import('./pages/RankingPage'));
 const StandingsPage = lazy(() => import('./pages/StandingsPage'));
-const StatsPage = lazy(() => import('./pages/StatsPage'));
 const TacticBoardPage = lazy(() => import('./pages/TacticBoardPage'));
 const TransfersPage = lazy(() => import('./pages/TransfersPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
@@ -60,6 +59,12 @@ function AppLayout({ children }) {
   );
 }
 
+/** 예전 통계 주소(/stats?league=…&tab=…)를 순위 화면의 통계 탭 주소로 바꿔서 이동 */
+function StatsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={statsToStandingsUrl(search)} replace />;
+}
+
 export default function App() {
   return (
     <div className="app">
@@ -76,7 +81,8 @@ export default function App() {
               <Route path="/predict" element={<FixturesPage predictMode />} />
               <Route path="/predict/me" element={<MyPredictionsPage />} />
               <Route path="/standings" element={<StandingsPage />} />
-              <Route path="/stats" element={<StatsPage />} />
+              {/* 통계는 순위 화면의 "통계" 탭으로 옮김: 예전 주소는 순위로 넘김 */}
+              <Route path="/stats" element={<StatsRedirect />} />
               <Route path="/leagues" element={<LeaguesPage />} />
               <Route path="/ranking" element={<RankingPage />} />
               <Route path="/community" element={<CommunityPage />} />

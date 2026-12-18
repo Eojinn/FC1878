@@ -815,7 +815,8 @@ a.player-hero__team:hover { border-color: var(--accent); }
 
 /* ===== 순위: 득점 · 도움 ===== */
 .standings-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 520px;
+  /* 탭 수(일반 리그 2개 · 대회 3개)만큼 같은 너비로 */
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; max-width: 520px;
   padding: 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
 }
 .standings-tab {

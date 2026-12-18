@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from '../components/Emblem';
 import FormDots from '../components/FormDots';
-import LeadersTable from '../components/LeadersTable';
+import StatsView from '../components/StatsView';
 import LeaguePicker from '../components/LeaguePicker';
 import StateBox from '../components/StateBox';
 import ChampionsHistory from '../components/ChampionsHistory';
@@ -21,34 +21,54 @@ const svg = (children) => (
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 const TABS = [
-  // 순위표: 줄 세 개 + 막대
+  // 순위표: 줄 세 개 + 점
   { key: 'teams', label: '팀 순위', icon: svg(<><path d="M8 6h12M8 12h12M8 18h12" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></>) },
-  // 공
-  { key: 'goals', label: '득점 순위', icon: svg(<><circle cx="12" cy="12" r="9" /><path d="m12 7 4 3-1.5 4.5h-5L8 10z" /></>) },
-  // 패스: 화살표
-  { key: 'assists', label: '도움 순위', icon: svg(<><path d="M4 17c4-8 10-10 16-10" /><path d="m16 3 4 4-4 4" /></>) },
+  // 막대그래프
+  { key: 'stats', label: '통계', icon: svg(<><path d="M4 20h16" /><path d="M7 16v-5M12 16V6M17 16v-8" /></>) },
+  // 트로피 (월드컵 · 유로 · 챔스만)
+  { key: 'history', label: '역대 우승', icon: svg(<><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" /><path d="M12 13v4M9 20h6" /></>) },
 ];
+const STATS_VIEWS = ['teams', 'players'];
+const RECORDS = ['goals', 'assists', 'points'];
+const ROLES = ['FW', 'MF', 'DF', 'GK'];
 
-/** 순위 화면 (팀 순위 · 득점 순위 · 도움 순위 탭, 리그 고르기) */
+/**
+ * 순위 화면: 위쪽 큰 탭 팀 순위 · 통계(팀 기록 / 선수 기록) · 역대 우승(월드컵 · 유로 · 챔스).
+ * 주소: type=teams|stats|history, stage=group|knockout, view=teams|players, record=goals|assists|points, role, year.
+ * 예전 주소도 받음: type=goals · assists(득점 · 도움 순위 탭) → 통계 선수 기록, stage=history → 역대 우승
+ */
 export default function StandingsPage() {
   const { leagues } = useLeagues();
   const [params, setParams] = useSearchParams();
   const leagueId = Number(params.get('league')) || leagues[0]?.id;
   const league = leagues.find((l) => l.id === leagueId);
-  const type = TABS.some((t) => t.key === params.get('type')) ? params.get('type') : 'teams';
-  // 월드컵 · 유로 · 챔스: 조별리그(리그 페이즈) / 토너먼트
   const isTournament = TOURNAMENT_LEAGUES.includes(league?.externalId);
-  const stage = ['knockout', 'history'].includes(params.get('stage')) ? params.get('stage') : 'group';
-  // 지난 대회 연도 (월드컵 2022 · 2018, 유로 2024). 없으면 이번 대회
+  const hasHistory = HISTORY_LEAGUES.includes(league?.externalId);
+  const tabs = TABS.filter((t) => t.key !== 'history' || hasHistory);
+
+  const rawType = params.get('type');
+  const oldLeaders = rawType === 'goals' || rawType === 'assists';
+  let type = tabs.some((t) => t.key === rawType) ? rawType : 'teams';
+  if (oldLeaders) type = 'stats';
+  if (params.get('stage') === 'history' && hasHistory) type = 'history';
+  const stage = isTournament && params.get('stage') === 'knockout' ? 'knockout' : 'group';
+  const view = oldLeaders ? 'players' : STATS_VIEWS.includes(params.get('view')) ? params.get('view') : 'teams';
+  const record = oldLeaders ? rawType : RECORDS.includes(params.get('record')) ? params.get('record') : 'goals';
+  const role = ROLES.includes(params.get('role')) ? params.get('role') : null;
+  // 지난 대회 연도: 팀 순위는 경기 기록을 넣어 둔 대회, 선수 기록은 득점 · 도움 기록을 넣어 둔 대회
+  // (팀 기록 · 공격포인트 · 포지션별 · 역대 우승은 연도 없음)
   const yearParam = Number(params.get('year'));
-  // 득점 · 도움 순위는 기록을 넣어 둔 대회만 (월드컵 2022 · 2018)
-  const yearOptions = pastYears(league?.externalId, { leaders: type !== 'teams' });
-  const year = isTournament && yearOptions.some((y) => y.year === yearParam) ? yearParam : null;
-  /** 탭 · 리그 · 단계를 주소에 반영 (기본값은 주소에서 빼고, 리그를 바꾸면 단계는 처음으로) */
+  const players = type === 'stats' && view === 'players';
+  const yearOk = isTournament && (type === 'teams' || (players && record !== 'points'))
+    && pastYears(league?.externalId, { leaders: players }).some((y) => y.year === yearParam);
+  const year = yearOk ? yearParam : null;
+
+  /** 탭 · 리그 · 필터를 주소에 반영 (기본값은 주소에서 빼고, 리그를 바꾸면 단계 · 연도는 처음으로) */
   const go = (next) => {
-    const merged = { league: leagueId, type, stage: 'league' in next ? null : stage, year: 'league' in next ? null : year, ...next };
-    setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null
-      && !(k === 'type' && v === 'teams') && !(k === 'stage' && v === 'group'))));
+    const fresh = 'league' in next;
+    const merged = { league: leagueId, type, stage: fresh ? null : stage, view, record, role, year: fresh ? null : year, ...next };
+    const keep = { type: 'teams', stage: 'group', view: 'teams', record: 'goals' };
+    setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v != null && keep[k] !== v)));
   };
 
   return (
@@ -57,36 +77,36 @@ export default function StandingsPage() {
       <h1 className="h1">순위</h1>
       {/* 리그(정규 시즌)와 대회(챔스 · 월드컵 · 유로)를 줄로 나눠 고르기 */}
       <LeaguePicker leagues={leagues} leagueId={leagueId} onPick={(id) => go({ league: id })} />
-      {/* 순위 종류: 팀 · 득점 · 도움 — 리그를 고른 다음 순위표 바로 위에 (카드 모양 + 빨간 선택 표시).
-          대회는 그 아래에 조별리그 · 토너먼트 단계와 연도 고르기가 이어짐 */}
-      <div className="standings-tabs" role="tablist" aria-label="순위 종류">
-        {TABS.map((t) => (
+      {/* 위쪽 큰 탭: 팀 순위 · 통계 · 역대 우승 (일반 리그는 두 개) */}
+      <div className="standings-tabs" role="tablist" aria-label="순위 화면 메뉴">
+        {tabs.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={type === t.key}
                   className={'standings-tab' + (type === t.key ? ' is-active' : '')} onClick={() => go({ type: t.key })}>
             {t.icon}<span>{t.label}</span>
           </button>
         ))}
       </div>
+
       {type === 'teams' && isTournament && (
         <StageTabs externalId={league.externalId} stage={stage} onChange={(s) => go({ stage: s })} />
       )}
-      {isTournament && (type !== 'teams' || stage !== 'history') && (
-        <YearPicker leagueId={leagueId} externalId={league.externalId} year={year} leaders={type !== 'teams'}
+      {type === 'teams' && isTournament && (
+        <YearPicker leagueId={leagueId} externalId={league.externalId} year={year} leaders={false}
                     onChange={(y) => go({ year: y })} />
       )}
-      {type !== 'teams' && <LeadersTable league={league} type={type} year={year} />}
       {type === 'teams' && !isTournament && <TeamTable league={league} leagueId={leagueId} />}
       {type === 'teams' && isTournament && stage === 'group' && (
-        // 이번 대회 조별리그가 아직 없으면 지난 대회(유로 2024) 조별리그를 대신 보여 줌
+        // 이번 대회 조별리그가 아직 없으면 "아직 진행되기 전" 안내, 지난 대회를 고르면 그 대회 조별리그
         <PastGroupGate leagueId={leagueId} externalId={league.externalId} year={year}>
           <TeamTable league={league} leagueId={leagueId} />
           {GROUP_TOURNAMENTS.includes(league.externalId) && <GroupMatches leagueId={leagueId} />}
         </PastGroupGate>
       )}
       {type === 'teams' && isTournament && stage === 'knockout' && <KnockoutBracket leagueId={leagueId} externalId={league.externalId} year={year} />}
-      {type === 'teams' && isTournament && stage === 'history' && HISTORY_LEAGUES.includes(league.externalId) && (
-        <ChampionsHistory leagueId={leagueId} externalId={league.externalId} />
-      )}
+
+      {type === 'stats' && <StatsView league={league} view={view} record={record} role={role} year={year} go={go} />}
+
+      {type === 'history' && <ChampionsHistory leagueId={leagueId} externalId={league.externalId} />}
     </div>
   );
 }

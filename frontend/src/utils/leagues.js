@@ -78,3 +78,21 @@ export function seasonText(season, externalId) {
   if (ONE_YEAR_CUPS.includes(externalId)) return `${tournamentYear(externalId, season)} 대회`;
   return `${season}-${String((season + 1) % 100).padStart(2, '0')} 시즌`;
 }
+
+/**
+ * 통계가 순위 화면의 "통계" 탭으로 옮겨져서, 예전 통계 주소(/stats?…)를 순위 주소로 바꿈 (즐겨찾기 · 공유 링크용).
+ * tab=players → 선수 기록(view=players, 기록 종류 type → record), 그 밖 → 팀 기록. league · role · year 는 그대로
+ */
+export function statsToStandingsUrl(search) {
+  const q = new URLSearchParams(search);
+  const out = new URLSearchParams();
+  if (q.get('league')) out.set('league', q.get('league'));
+  out.set('type', 'stats');
+  if (q.get('tab') === 'players') {
+    out.set('view', 'players');
+    if (q.get('type') && q.get('type') !== 'goals') out.set('record', q.get('type'));
+    if (q.get('role')) out.set('role', q.get('role'));
+    if (q.get('year')) out.set('year', q.get('year'));
+  }
+  return `/standings?${out}`;
+}

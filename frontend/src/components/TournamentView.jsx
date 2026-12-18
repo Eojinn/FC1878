@@ -70,12 +70,11 @@ function MatchCard({ f }) {
 /** 역대 우승 탭이 있는 대회 (외부 ID): 월드컵 · 유로 · 챔피언스리그 */
 export const HISTORY_LEAGUES = Object.keys(CHAMPIONS_HISTORY).map(Number);
 
-/** 조별리그 · 토너먼트 (· 역대 우승) 탭 */
+/** 팀 순위 탭 안의 조별리그(리그 페이즈) · 토너먼트 단계 탭 (역대 우승은 순위 화면 위쪽 큰 탭) */
 export function StageTabs({ externalId, stage, onChange }) {
   return (
     <div className="tb-tabs stage-tabs" role="tablist" aria-label="경기 단계">
-      {[['group', groupStageLabel(externalId)], ['knockout', '토너먼트'],
-        ...(HISTORY_LEAGUES.includes(externalId) ? [['history', '역대 우승']] : [])].map(([key, label]) => (
+      {[['group', groupStageLabel(externalId)], ['knockout', '토너먼트']].map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={stage === key}
                 className={'tb-tab' + (stage === key ? ' is-active' : '')} onClick={() => onChange(key)}>
           {label}

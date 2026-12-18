@@ -5,7 +5,7 @@ import { TOURNAMENT_LEAGUES } from '../components/TournamentView';
 import { useLeagues } from '../hooks/useLeagues';
 import { groupLeagues, LEAGUE_INFO } from '../utils/leagues';
 
-/** 리그 카드 한 장: 엠블럼 · 이름 · 설명, 순위 · 득점 순위 · (대회면) 토너먼트 바로가기 */
+/** 리그 카드 한 장: 엠블럼 · 이름 · 설명, 순위 · 통계 · (대회면) 토너먼트 바로가기 */
 function LeagueCard({ league }) {
   const base = `/standings?league=${league.id}`;
   return (
@@ -19,7 +19,7 @@ function LeagueCard({ league }) {
       </Link>
       <div className="league-card__links">
         <Link to={base} className="chip chip--sm">순위</Link>
-        <Link to={`${base}&type=goals`} className="chip chip--sm">득점 순위</Link>
+        <Link to={`${base}&type=stats`} className="chip chip--sm">통계</Link>
         {TOURNAMENT_LEAGUES.includes(league.externalId) && (
           <Link to={`${base}&stage=knockout`} className="chip chip--sm">토너먼트</Link>
         )}
