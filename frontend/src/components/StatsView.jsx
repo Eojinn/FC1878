@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/api';
 import Emblem from './Emblem';
+import DetailLeadersTable from './DetailLeadersTable';
 import LeadersTable from './LeadersTable';
 import StateBox from './StateBox';
 import { TOURNAMENT_LEAGUES, YearPicker } from './TournamentView';
 import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
 import { seasonText } from '../utils/leagues';
+import { BASIC_RECORDS, DETAIL_RECORDS, isDetailRecord } from '../utils/playerRecords';
 
 /*
  * 순위 화면의 "통계" 탭: 팀 기록(득점 · 실점 · 무실점 · 홈/원정 · 연승)과 선수 기록(득점 · 도움 · 공격포인트, 포지션별).
@@ -20,11 +22,6 @@ const VIEWS_MAIN = [
   { key: 'players', label: '선수 기록' },
 ];
 
-const PLAYER_TYPES = [
-  { key: 'goals', label: '득점' },
-  { key: 'assists', label: '도움' },
-  { key: 'points', label: '공격포인트' },
-];
 const ROLES = ['FW', 'MF', 'DF', 'GK'];
 
 const VIEWS = [
@@ -226,7 +223,7 @@ function TeamStats({ league }) {
 }
 
 /**
- * 통계 탭 본문. view: teams(팀 기록) · players(선수 기록), record: goals · assists · points, role: FW · MF · DF · GK,
+ * 통계 탭 본문. view: teams(팀 기록) · players(선수 기록), record: goals · assists · points 또는 세부 기록(rating · tackles …), role: FW · MF · DF · GK,
  * year: 지난 대회 (선수 기록의 득점 · 도움만). 값은 주소(StandingsPage)가 들고 있고 바꿀 때는 go({ … })
  */
 export default function StatsView({ league, view, record, role, year, go }) {
@@ -251,9 +248,21 @@ export default function StatsView({ league, view, record, role, year, go }) {
             <div className="stats-filters__row" role="group" aria-label="기록 종류">
               <span className="stats-filters__label">기록</span>
               <div className="chips">
-                {PLAYER_TYPES.map((t) => (
+                {BASIC_RECORDS.map((t) => (
                   <button key={t.key} type="button" className={'chip chip--sm' + (record === t.key ? ' is-active' : '')}
                           aria-pressed={record === t.key} onClick={() => go({ record: t.key, year: t.key === 'points' ? null : year })}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* 세부 기록 (API-Football): 수비 · 골키퍼 · 평점. 이번 시즌만이라 지난 대회 연도는 지움 */}
+            <div className="stats-filters__row" role="group" aria-label="세부 기록">
+              <span className="stats-filters__label">세부</span>
+              <div className="chips">
+                {DETAIL_RECORDS.map((t) => (
+                  <button key={t.key} type="button" className={'chip chip--sm' + (record === t.key ? ' is-active' : '')}
+                          aria-pressed={record === t.key} onClick={() => go({ record: t.key, year: null })}>
                     {t.label}
                   </button>
                 ))}
@@ -273,15 +282,17 @@ export default function StatsView({ league, view, record, role, year, go }) {
               </div>
             )}
           </div>
-          {isTournament && record !== 'points' && (
+          {isTournament && (record === 'goals' || record === 'assists') && (
             <YearPicker leagueId={league.id} externalId={league.externalId} year={year} leaders onChange={(y) => go({ year: y })} />
           )}
-          <LeadersTable league={league} type={record} year={year} role={year == null ? role : null} />
+          {isDetailRecord(record)
+            ? <DetailLeadersTable league={league} record={record} role={role} />
+            : <LeadersTable league={league} type={record} year={year} role={year == null ? role : null} />}
         </>
       )}
 
       <p className="muted small stats-foot">
-        태클 · 가로채기 · 선방 같은 수비수 · 골키퍼 세부 기록은 데이터 제공처(football-data.org 무료 플랜)에 없어서 아직 보여 드리지 못해요.
+        팀 기록 · 득점 · 도움은 football-data.org, 평점 · 태클 · 선방 같은 세부 기록은 API-Football 무료 플랜 기록이에요.
       </p>
     </>
   );

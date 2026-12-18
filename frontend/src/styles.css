@@ -1975,3 +1975,8 @@ a.player-hero__team:hover { border-color: var(--accent); }
   .stats-team-table td.left { max-width: 130px; }
 }
 .leaders__head > .muted { white-space: nowrap; }
+
+/* 선수 세부 기록 (API-Football) 안내: 키 없음 · 받는 중 · 오류 */
+.detail-notice { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); background: var(--card-2); color: var(--sub); font-size: 14px; line-height: 1.6; }
+.detail-notice code { font-size: 12px; }
+.detail-notice.is-error { border-color: rgba(215, 38, 61, .5); }

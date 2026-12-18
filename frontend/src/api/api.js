@@ -50,6 +50,9 @@ export const api = {
   /** type: goals · assists · points(골+도움), role: FW · MF · DF · GK (없으면 전체) */
   leaders: (leagueId, type = 'goals', size = 50, role = null) =>
     request(`/leagues/${leagueId}/leaders`, { params: { type, size, role } }),
+  /** 선수 세부 기록 순위 (API-Football): type = rating · tackles · interceptions · blocks · duelsWon · dribbles · keyPasses · shotsOn · saves · yellowCards */
+  playerStats: (leagueId, type = 'rating', role = null, size = 50) =>
+    request(`/leagues/${leagueId}/player-stats`, { params: { type, role, size } }),
   /** 통계 화면 팀 기록 (끝난 경기 결과로 계산한 득점 · 실점 · 무실점 · 홈/원정 · 연승) */
   teamStats: (leagueId) => request(`/leagues/${leagueId}/team-stats`),
   standings: (leagueId, season) => request(`/leagues/${leagueId}/standings`, { params: { season } }),

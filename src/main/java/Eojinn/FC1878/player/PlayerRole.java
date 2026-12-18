@@ -2,7 +2,7 @@ package Eojinn.FC1878.player;
 
 import java.util.Locale;
 
-/** football-data 포지션("Centre-Back", "Offence" …) → GK / DF / MF / FW */
+/** football-data 포지션("Centre-Back", "Offence" …) · API-Football 포지션("Defender", "Attacker" …) → GK / DF / MF / FW */
 public final class PlayerRole {
 
     /** 도구 모음이라 객체를 만들 일이 없어서 생성자를 막아 둠 */
@@ -15,7 +15,7 @@ public final class PlayerRole {
         String s = position.toLowerCase(Locale.ROOT);
         if (s.contains("goalkeeper")) return "GK";
         if (s.contains("back") || s.contains("defen")) return "DF";
-        if (s.contains("forward") || s.contains("offence") || s.contains("winger") || s.contains("striker")) return "FW";
+        if (s.contains("forward") || s.contains("offence") || s.equals("attacker") || s.contains("winger") || s.contains("striker")) return "FW";
         return "MF";
     }
 

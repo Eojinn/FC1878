@@ -1,0 +1,278 @@
+package Eojinn.FC1878.external.apifootball;
+
+import Eojinn.FC1878.external.FootballApiProperties;
+import Eojinn.FC1878.external.apifootball.ApiFootballClient.PageResult;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.PlayerEntry;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.Statistics;
+import Eojinn.FC1878.football.domain.League;
+import Eojinn.FC1878.football.repository.LeagueRepository;
+import Eojinn.FC1878.football.repository.StandingRepository;
+import Eojinn.FC1878.football.service.FootballQueryService;
+import Eojinn.FC1878.player.Player;
+import Eojinn.FC1878.player.PlayerDetailStat;
+import Eojinn.FC1878.player.PlayerDetailStat.DetailTotals;
+import Eojinn.FC1878.player.PlayerDetailStatRepository;
+import Eojinn.FC1878.player.PlayerRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.text.Normalizer;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.function.Function;
+
+/**
+ * 선수 세부 기록 동기화 (API-Football, 무료 플랜 하루 100회).
+ * 서버 시작 15분 뒤부터 20분마다: 하루 한도가 남아 있으면 리그를 하나 골라 선수 기록 페이지(1페이지 = 20명)를 몇 장씩 받아 저장.
+ * 리그 하나(25~40페이지)를 다 받으면 refresh-hours 뒤에 다시 받음. 설정 순서가 앞인 리그부터.
+ * 플랜 제한 같은 오류가 나면 그 리그는 하루 쉬고, 화면에 안내가 나오도록 오류를 기억해 둠
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@ConditionalOnExpression("!'${apifootball.key:}'.isBlank() and ${apifootball.enabled:true}")
+public class ApiFootballSyncService {
+
+    private final ApiFootballClient client;
+    private final ApiFootballProperties props;
+    private final ApiFootballBudget budget;
+    private final ApiFootballSyncRepository syncRepository;
+    private final FootballApiProperties footballProps;
+    private final FootballQueryService queryService;
+    private final LeagueRepository leagueRepository;
+    private final StandingRepository standingRepository;
+    private final PlayerRepository playerRepository;
+    private final PlayerDetailStatRepository statRepository;
+    private final TransactionTemplate tx;
+
+    /** 이번 실행 동안 쓰는 리그별 "이름 → 사이트 선수" 목록 (실행마다 새로 만듦) */
+    private final Map<Long, Map<String, List<Player>>> nameIndex = new HashMap<>();
+
+    /** 주기적으로 실행: 한도 안에서 페이지 몇 장 받기 */
+    @Scheduled(initialDelayString = "${apifootball.initial-delay-ms:900000}", fixedDelayString = "${apifootball.sync-ms:1200000}")
+    public void run() {
+        nameIndex.clear();
+        int pages = 0;
+        while (pages < props.pagesPerRun() && budget.available()) {
+            Target target = pickTarget();
+            if (target == null) break;
+            try {
+                fetchPage(target);
+            } catch (Exception e) {
+                log.error("API-Football 선수 기록 저장 실패 league={}", target.league().getId(), e);
+                break;
+            }
+            pages++;
+        }
+        if (pages > 0) log.info("API-Football 선수 기록 {}페이지 받음 (오늘 {}회 사용)", pages, budget.usedToday());
+    }
+
+    /** 받을 리그 · 시즌 (sync: 진행 상황 줄) */
+    record Target(League league, int apiLeagueId, int season, ApiFootballSync sync) {
+    }
+
+    /**
+     * 다음에 받을 리그 고르기: ① 이어 받는 중인 리그 → ② 한 번도 다 못 받은 리그 → ③ 다 받은 지 refresh-hours 가 지난 리그 중 가장 오래된 것.
+     * 최근 하루 안에 오류가 난 리그는 건너뜀. 없으면 null
+     */
+    Target pickTarget() {
+        LocalDateTime now = LocalDateTime.now();
+        Target fresh = null, stale = null;
+        for (Map.Entry<Integer, Integer> e : props.leagues().entrySet()) {
+            League league = leagueRepository.findByExternalId(e.getKey()).orElse(null);
+            if (league == null) continue; // 경기 동기화가 아직 리그를 안 만들었으면 다음에
+            int season = queryService.defaultSeason(league.getId(), footballProps.season());
+            ApiFootballSync sync = syncRepository.findByLeagueIdAndSeason(league.getId(), season)
+                    .orElseGet(() -> ApiFootballSync.start(league, season));
+            if (sync.getLastError() != null && sync.getUpdatedAt() != null && sync.getUpdatedAt().isAfter(now.minusHours(24))) continue;
+            Target t = new Target(league, e.getValue(), season, sync);
+            if (sync.inProgress()) return t;
+            if (sync.getCompletedAt() == null) {
+                if (fresh == null) fresh = t;
+            } else if (sync.getCompletedAt().isBefore(now.minusHours(props.refreshHours()))
+                    && (stale == null || sync.getCompletedAt().isBefore(stale.sync().getCompletedAt()))) {
+                stale = t;
+            }
+        }
+        return fresh != null ? fresh : stale;
+    }
+
+    /** 한 페이지 받아서 저장하고 진행 상황 기록 */
+    private void fetchPage(Target t) {
+        int page = t.sync().getNextPage();
+        PageResult res = client.players(t.apiLeagueId(), t.season(), page);
+        budget.spent(res.remainingToday());
+        LocalDateTime now = LocalDateTime.now();
+        tx.executeWithoutResult(s -> {
+            ApiFootballSync sync = t.sync().getId() == null ? t.sync()
+                    : syncRepository.findById(t.sync().getId()).orElse(t.sync());
+            if (res.error() != null || res.body() == null) {
+                log.warn("API-Football 오류 league={} season={} page={}: {}", t.league().getName(), t.season(), page, res.error());
+                sync.failed(res.error());
+            } else {
+                List<PlayerEntry> entries = res.body().response() == null ? List.of() : res.body().response();
+                for (PlayerEntry entry : entries) save(t, entry);
+                Integer total = res.body().paging() == null ? null : res.body().paging().total();
+                sync.pageDone(page, total, now);
+            }
+            syncRepository.save(sync);
+        });
+    }
+
+    /** 선수 한 명 저장 (이 리그에서 뛴 기록이 없으면 건너뜀) */
+    private void save(Target t, PlayerEntry entry) {
+        if (entry.player() == null || entry.player().id() == null) return;
+        DetailTotals totals = aggregate(entry, t.apiLeagueId());
+        if (totals == null) return;
+        Player matched = match(t.league().getId(), t.season(), entry);
+        PlayerDetailStat stat = statRepository
+                .findByLeagueIdAndSeasonAndApiPlayerId(t.league().getId(), t.season(), entry.player().id())
+                .orElseGet(() -> PlayerDetailStat.create(t.league(), t.season(), entry.player().id()));
+        stat.update(totals, matched);
+        statRepository.save(stat);
+    }
+
+    /**
+     * 선수 기록 중 이 리그 것만 더해서 한 줄로. 출전이 없으면 null.
+     * 같은 리그 안에서 이적하면 팀이 여러 줄이라 숫자는 더하고, 팀은 마지막(가장 최근) 줄, 평점은 출전 경기 수로 가중 평균
+     */
+    static DetailTotals aggregate(PlayerEntry entry, int apiLeagueId) {
+        List<Statistics> rows = entry.statistics() == null ? List.of() : entry.statistics().stream()
+                .filter(st -> st.league() == null || st.league().id() == null || st.league().id() == apiLeagueId)
+                .filter(st -> st.games() != null && st.games().appearances() != null && st.games().appearances() > 0)
+                .toList();
+        if (rows.isEmpty()) return null;
+        Statistics last = rows.get(rows.size() - 1);
+        String position = rows.stream().map(st -> st.games().position()).filter(Objects::nonNull).findFirst().orElse(null);
+        double ratingSum = 0;
+        int ratingApps = 0;
+        for (Statistics st : rows) {
+            Double r = parseRating(st.games().rating());
+            if (r != null) {
+                ratingSum += r * st.games().appearances();
+                ratingApps += st.games().appearances();
+            }
+        }
+        Double rating = ratingApps == 0 ? null : Math.round(ratingSum / ratingApps * 100) / 100.0;
+        var p = entry.player();
+        // 보여 줄 이름: API 이름("Vinícius Júnior")을 쓰되, "H. Son" 처럼 줄인 이름이면 "첫 이름 + 성"("Heung-Min Son")
+        String name = p.name();
+        if ((name == null || name.contains(".")) && p.firstname() != null && p.lastname() != null) {
+            name = p.firstname().trim().split("\\s+")[0] + " " + p.lastname();
+        }
+        return new DetailTotals(
+                shortName(name, p.name()), p.nationality(), p.photo(), position,
+                last.team() == null ? null : last.team().name(), last.team() == null ? null : last.team().logo(),
+                sum(rows, st -> st.games().appearances()), sum(rows, st -> st.games().lineups()), sum(rows, st -> st.games().minutes()),
+                rating,
+                sum(rows, st -> st.shots() == null ? null : st.shots().total()),
+                sum(rows, st -> st.shots() == null ? null : st.shots().on()),
+                sum(rows, st -> st.goals() == null ? null : st.goals().total()),
+                sum(rows, st -> st.goals() == null ? null : st.goals().assists()),
+                sum(rows, st -> st.passes() == null ? null : st.passes().key()),
+                sum(rows, st -> st.passes() == null ? null : st.passes().total()),
+                sum(rows, st -> st.tackles() == null ? null : st.tackles().total()),
+                sum(rows, st -> st.tackles() == null ? null : st.tackles().blocks()),
+                sum(rows, st -> st.tackles() == null ? null : st.tackles().interceptions()),
+                sum(rows, st -> st.duels() == null ? null : st.duels().total()),
+                sum(rows, st -> st.duels() == null ? null : st.duels().won()),
+                sum(rows, st -> st.dribbles() == null ? null : st.dribbles().attempts()),
+                sum(rows, st -> st.dribbles() == null ? null : st.dribbles().success()),
+                sum(rows, st -> st.fouls() == null ? null : st.fouls().drawn()),
+                sum(rows, st -> st.fouls() == null ? null : st.fouls().committed()),
+                sum(rows, st -> st.cards() == null ? null : st.cards().yellow()),
+                sum(rows, st -> st.cards() == null ? null : add(st.cards().red(), st.cards().yellowred())),
+                sum(rows, st -> st.goals() == null ? null : st.goals().saves()),
+                sum(rows, st -> st.goals() == null ? null : st.goals().conceded()),
+                sum(rows, st -> st.penalty() == null ? null : st.penalty().saved()));
+    }
+
+    /** 저장할 이름: "이름 + 성" (없거나 100자를 넘으면 API 의 짧은 이름, 그것도 길면 100자까지) */
+    static String shortName(String full, String fallback) {
+        if (full != null && !full.isBlank() && full.length() <= 100) return full;
+        String s = fallback != null && !fallback.isBlank() ? fallback : full != null && !full.isBlank() ? full : "?";
+        return s.length() <= 100 ? s : s.substring(0, 100);
+    }
+
+    /** 줄마다 값을 더함 (모두 null 이면 null) */
+    private static Integer sum(List<Statistics> rows, Function<Statistics, Integer> f) {
+        Integer total = null;
+        for (Statistics st : rows) total = add(total, f.apply(st));
+        return total;
+    }
+
+    private static Integer add(Integer a, Integer b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a + b;
+    }
+
+    /** "7.233333" → 7.233333 (없거나 이상하면 null) */
+    static Double parseRating(String s) {
+        if (s == null || s.isBlank()) return null;
+        try {
+            double v = Double.parseDouble(s.trim());
+            return v > 0 && v <= 10 ? v : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    // ---------- 사이트 선수와 이름 맞추기 ----------
+
+    /** API 선수를 사이트 선수(이 리그 · 시즌 순위표 팀의 선수단)와 이름으로 맞춤. 하나로 딱 정해질 때만 */
+    private Player match(Long leagueId, Integer season, PlayerEntry entry) {
+        Map<String, List<Player>> index = nameIndex.computeIfAbsent(leagueId, id -> buildIndex(id, season));
+        Set<Long> found = new LinkedHashSet<>();
+        Player hit = null;
+        for (String k : nameKeys(entry.player().firstname(), entry.player().lastname(), entry.player().name())) {
+            for (Player p : index.getOrDefault(k, List.of())) {
+                if (found.add(p.getId())) hit = p;
+            }
+        }
+        return found.size() == 1 ? hit : null;
+    }
+
+    /** 리그 순위표 팀들의 선수단으로 "이름 열쇠 → 선수" 목록 만들기 */
+    private Map<String, List<Player>> buildIndex(Long leagueId, Integer season) {
+        Map<String, List<Player>> index = new HashMap<>();
+        standingRepository.findTable(leagueId, season).stream()
+                .map(s -> s.getTeam().getId()).distinct()
+                .flatMap(teamId -> playerRepository.findByTeamId(teamId).stream())
+                .forEach(p -> {
+                    String k = key(p.getName());
+                    if (k != null) index.computeIfAbsent(k, x -> new ArrayList<>()).add(p);
+                });
+        return index;
+    }
+
+    /**
+     * API 이름으로 맞춰 볼 열쇠들: "이름 + 성" 전체, "첫 이름 + 성" (예: Lionel Andrés + Messi → lionel messi).
+     * 열쇠는 악센트 · 대소문자 · 하이픈을 없애고 낱말을 정렬한 것이라 "Son Heung-min" 과 "Heung-Min Son" 이 같음
+     */
+    static List<String> nameKeys(String firstname, String lastname, String name) {
+        List<String> keys = new ArrayList<>();
+        if (firstname != null && lastname != null) {
+            keys.add(key(firstname + " " + lastname));
+            String first = firstname.trim().split("\\s+")[0];
+            keys.add(key(first + " " + lastname));
+        }
+        if (name != null && !name.contains(".")) keys.add(key(name)); // "H. Son" 처럼 줄인 이름은 빼기
+        return keys.stream().filter(Objects::nonNull).distinct().toList();
+    }
+
+    /** 이름 → 비교용 열쇠 (악센트 · 기호 제거, 소문자, 낱말 정렬). 낱말이 없으면 null */
+    static String key(String name) {
+        if (name == null) return null;
+        String s = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+        if (s.isEmpty()) return null;
+        String[] parts = s.split(" ");
+        Arrays.sort(parts);
+        return String.join(" ", parts);
+    }
+}

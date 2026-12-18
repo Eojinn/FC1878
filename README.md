@@ -32,7 +32,7 @@
 - **Backend** : Spring Boot REST API + WebSocket(STOMP)
 - **Frontend** : React + Vite (`frontend/` 폴더, 실행 방법은 `frontend/README.md`)
 - **Infra** : Docker Compose(로컬 MySQL · Redis) · AWS (예정)
-- **규모** : football-data.org 무료 대회 12개 · REST API 54개 · 테스트 클래스 34개 · Flyway 마이그레이션 V1~V30
+- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V31
 
 <br/>
 
@@ -86,7 +86,7 @@
 - **경기일정 · 실시간 스코어** — 날짜 · 리그 · 팀별 일정, WebSocket 으로 스코어가 새로고침 없이 바뀜
 - **순위** — 위쪽 탭 **팀 순위 · 통계 · 역대 우승**. 12개 대회 순위표 · 구역 색 · **실시간 순위표**, 월드컵 · 유로 · 챔스 조별리그 / **가로형 대진표** / 지난 대회 연도별
 - **득점 · 도움 순위** — 순위 화면 "통계 → 선수 기록", 리그별 상위 50명, 한국 선수 강조, 지난 월드컵 · 유로 · 챔스 기록
-- **통계** — 순위 화면의 "통계" 탭: 팀 기록(득점 · 실점 · 무실점 · 홈/원정 · 연승)과 선수 기록(포지션별 **공격포인트** 등)
+- **통계** — 순위 화면의 "통계" 탭: 팀 기록(득점 · 실점 · 무실점 · 홈/원정 · 연승)과 선수 기록(포지션별 **공격포인트**, API-Football **평점 · 태클 · 가로채기 · 선방** 등)
 - **경기 상세 순위 비교** — 두 팀 순위 · 승점 차 · 득실 · 최근 5경기를 나란히
 - **경기 라인업** — 포메이션 그라운드 · 교체 명단 (데이터는 유료 플랜, 설정으로 켜기)
 - **실시간 스코어 작은 창** — 다른 화면 · 다른 프로그램 위에도 뜨는 스코어 창
@@ -100,7 +100,7 @@
 | **경기일정 · 실시간 스코어** | 날짜 · 리그(12개 대회) · 팀별 일정, 라운드 이름(13라운드 · 조별리그 2차전 · 32강 · 3·4위전 · 결승), 진행 중인 경기는 WebSocket으로 스코어 갱신, 팀 이름 아래 최근 5경기 승무패 |
 | **순위** | 리그 · 대회를 고르면 그 아래, 순위표 바로 위에 **팀 순위 · 통계 · 역대 우승 탭**(아이콘 · 고른 탭은 빨간색, 역대 우승은 월드컵 · 유로 · 챔스만이라 일반 리그는 두 개). 대회의 팀 순위는 그 아래에 조별리그 / 토너먼트 단계와 연도 고르기. football-data.org 무료 플랜 12개 대회 전부(5대 리그 · 챔피언스리그 · 챔피언십 · 에레디비시 · 프리메이라리가 · 브라질 세리에A · 월드컵 · 유로) 순위표와 최근 5경기, 고르는 줄은 **리그**(정규 시즌 9개)와 **대회**(챔스 · 월드컵 · 유로)로 나눔, 리그별 구역 색 표시와 범례(챔스권 · 유로파 · 컨퍼런스 · 승격 · 승격 플레이오프 · 강등권 · 남미 대회권), 월드컵 · 유로는 **조별 순위표**. 월드컵 · 유로 · 챔스는 **조별리그(리그 페이즈) / 토너먼트** 탭으로 나눠 보기(조마다 경기 목록, **가로형 대진표**: 왼쪽 절반 → 가운데 결승 ← 오른쪽 절반, 다음 라운드에서 만나는 경기끼리 연결선, 1 · 2차전은 한 칸에 합계 · 승부차기 괄호, 이긴 팀 강조 · LIVE · 예정 표시, 결승이 끝나면 우승 팀, 3·4위전은 결승 아래, **연도 고르기**: 월드컵 2026(이번 대회) · 2022 · 2018, 유로 2024 · 2020 · 2016, 챔스 2026-27(이번 시즌) · 2025-26 · 2024-25 — 지난 대회는 조별 순위 · 경기 결과 · 대진표, 이번 대회 경기가 아직 없으면 "아직 진행되기 전" 안내), 월드컵 · 유로 · 챔스는 **역대 우승** 탭(나라 · 클럽별 우승 횟수와 연도 · 시즌별 결승 기록, 월드컵 1930~2026 · 유로 1960~2024 · 챔스 1955-56~2025-26, 클럽은 팀 엠블럼) (구역 설정은 `frontend/src/utils/zones.js`). **실시간 순위**: 경기 중이면 팀 이름 옆에 현재 스코어(분 · 점수 · 상대, 이기는 중 초록 · 지는 중 빨강), 지금 스코어대로 끝난다고 보고 승점 · 득실 · 순위를 다시 계산(▲▼ 순위 변화, +승점), 끝났지만 순위표가 아직 갱신 안 된 경기도 반영, "실시간 반영" 끄면 공식 순위표 |
 | **득점 · 도움 순위** | 순위 화면 "통계" 탭의 "선수 기록"(득점 · 도움 · 공격포인트, 포지션별), 리그별 상위 50명. 1~3위 카드(금 · 은 · 동), 골 · 도움 · PK · 경기당 기록, 같은 기록은 같은 순위. **한국 선수 강조**(KOR 배지 · 줄 색 · 상단 "한국 선수" 모음, 표 밖 순위여도 표시). 월드컵은 **연도** 칩으로 지난 대회(2022 · 2018) 득점(3골 이상) · 도움(2개 이상) 순위도 보기(출처 ESPN, 표 밖 한국 선수 포함), 챔스는 2024-25(득점 6골 · 도움 4개 이상, ESPN) · 2025-26(득점 8골 · 도움 5개 이상, UEFA 공식), 유로는 2024 · 2020(ESPN) · 2016(UEFA 공식). 홈 사이드바에 프리미어리그 득점 TOP 5(순위표와 파일을 나눠서 지난 대회 기록 데이터가 홈 첫 화면에 실리지 않음) |
-| **통계** | 순위 화면의 "통계" 탭(`/standings?type=stats`, 역대 우승 왼쪽), 그 안에서 **팀 기록 / 선수 기록**을 고름. 예전 통계 주소 `/stats?…` 와 득점 · 도움 순위 주소(`type=goals`)는 여기로 자동 이동. **팀 기록**: 끝난 경기 수 · 총 골 · 경기당 골 · 홈 승 / 무 / 원정 승 비율, 부문별 1위 카드(최다 득점 · 최소 실점 · 최다 무실점 · 최다 연승), 전체 / 홈 / 원정 표(경기 · 승무패 · 득점 · 실점 · 득실 · 경기당 득점 / 실점 · 무실점 · 무득점 · 최다 연승, 열 이름을 누르면 정렬). **선수 기록**: 득점 · 도움 · **공격포인트(골+도움)** 순위를 **포지션별**(공격수 · 미드필더 · 수비수 · 골키퍼)로도 보기, 월드컵 · 유로 · 챔스는 지난 대회 득점 · 도움도. 태클 · 선방 같은 수비 · 골키퍼 세부 기록은 football-data.org 무료 플랜에 없어서 아직 없음 |
+| **통계** | 순위 화면의 "통계" 탭(`/standings?type=stats`, 역대 우승 왼쪽), 그 안에서 **팀 기록 / 선수 기록**을 고름. 예전 통계 주소 `/stats?…` 와 득점 · 도움 순위 주소(`type=goals`)는 여기로 자동 이동. **팀 기록**: 끝난 경기 수 · 총 골 · 경기당 골 · 홈 승 / 무 / 원정 승 비율, 부문별 1위 카드(최다 득점 · 최소 실점 · 최다 무실점 · 최다 연승), 전체 / 홈 / 원정 표(경기 · 승무패 · 득점 · 실점 · 득실 · 경기당 득점 / 실점 · 무실점 · 무득점 · 최다 연승, 열 이름을 누르면 정렬). **선수 기록**: 득점 · 도움 · **공격포인트(골+도움)** 순위를 **포지션별**(공격수 · 미드필더 · 수비수 · 골키퍼)로도 보기, 월드컵 · 유로 · 챔스는 지난 대회 득점 · 도움도. **세부 기록**(API-Football 무료 플랜): 평점 · 태클 · 가로채기 · 블록 · 경합 승리 · 드리블 성공 · 키패스 · 유효 슈팅 · 선방 · 경고 순위(포지션별, 90분당 값, 평점은 리그 최다 출전 시간의 40% 이상만), 한국 선수 모음, 사이트 선수와 이름으로 이어지면 한글 이름 · 사진 · 선수 페이지 링크. 키가 없으면 "키를 넣으면 볼 수 있어요", 받는 중이면 진행률, 플랜 제한이면 그 안내 |
 | **경기 상세 순위 비교** | 두 팀의 리그 순위 · 구역(챔스권 등) · 승점 차 막대 · 승무패 · 득점 / 실점(경기당) · 득실차 · 최근 5경기를 나란히, 더 나은 기록은 밝게 표시 (순위표가 있는 대회만) |
 | **경기 라인업** | 경기 상세의 라인업 카드: 그라운드 위에 포메이션대로 선발 11명(등번호 · 이름, 우리 DB 선수는 한글 이름 · 선수 페이지 링크), 아래에 팀별 포메이션 · 감독 · 교체 명단. 라인업은 football-data.org Deep Data(유료) 플랜부터 받을 수 있어서 **지금은 "준비 중"** 으로 표시하고, 설정 `football.api.lineups: true` 로 켜면 바로 동작 |
 | **실시간 스코어 작은 창** | 경기 상세의 "📌 작은 창으로 띄우기"(최대 3경기)를 누르면 사이트의 다른 화면에서도 화면 구석에 스코어가 계속 보임. 실시간 스코어로 바로 바뀌고 골이 나면 반짝임, 끌어서 옮기기 · 접기 · 닫기, 브라우저에 저장. 크롬 · 엣지는 **⧉ 항상 위 창**(Document Picture-in-Picture)으로 꺼내서 다른 사이트 · 프로그램 위에도 띄울 수 있음(FC1878 로고 표시) |
@@ -266,13 +266,15 @@ curl http://localhost:8080/actuator/health
 > push · PR 마다 GitHub Actions(`.github/workflows/ci.yml`)가 `./gradlew test` 와 프론트엔드 `npm run build` 를 자동으로 돌립니다. 결과는 맨 위 ci 배지와 Actions 탭에서 확인하고, 실패하면 실행 화면의 Artifacts 에서 `test-report` 를 받아 원인을 볼 수 있습니다. (키 · 비밀 값 없이 동작, 테스트 중 외부 API 는 꺼 둠)
 
 <details>
-<summary><b>테스트 목록 (34개) · 무엇을 확인하는지</b></summary>
+<summary><b>테스트 목록 (36개) · 무엇을 확인하는지</b></summary>
 
 | 테스트 | 확인하는 것 |
 |---|---|
 | `PredictionServiceTest` | 승부예측 정산: 적중 10P · 스코어 적중 +20P · 소수 의견 +5P(참여 5명 이상 · 25% 미만) · 연속 적중 보너스 표, 틀리면 연속 초기화, 끝나지 않은 · 이미 정산한 경기 건너뛰기, 예측 검증(스코어 ↔ 승무패 불일치 · 한쪽 스코어 · 마감) |
 | `PredictionDomainTest` | 스코어 → 승무패, 스코어 적중 판정, 연속 적중 · 최고 기록 |
 | `RankingPeriodTest` | 주간(월요일 시작) · 월간 랭킹 기간과 Redis 키 |
+| `DetailLeaderServiceTest` | 세부 기록 순위: 많은 순 · 공동 순위 · 출전 시간 적은 선수 우선, 90분당 값, 포지션 필터 · 한국 선수, 평점 최소 출전 시간, 골키퍼 선방, 기록 없을 때 상태 |
+| `ApiFootballSyncServiceTest` | API-Football 선수 기록 합치기(이 리그만 · 이적 시 합산 · 평점 가중 평균 · 경고 누적 퇴장), 이름 열쇠(순서 · 하이픈 · 악센트), errors 해석, 진행 상황, 설정 기본값 · 키 검사 |
 | `LeaderServiceTest` | 득점 · 도움 · 공격포인트 순위 정렬과 공동 순위, 0 기록 제외, 포지션 필터, 표 밖 한국 선수, 국적 판별 |
 | `TeamStatsServiceTest` | 통계 팀 기록: 끝난 경기만 계산, 득점 · 실점 · 홈/원정 · 무실점 · 무득점 · 최다 연승 · 무패 · 최다 점수 차 승리, 리그 요약, 기본 정렬 |
 | `RatingServiceTest` | 팬 평점 저장(홈 / 원정 기록) · 통째로 바꾸기 · 삭제, 마감(경기 전 · 14일 후), 두 팀 선수만, 중복 거절, 평균 · MOM 득표율 · 재미도 집계 |
@@ -335,7 +337,7 @@ curl http://localhost:8080/actuator/health
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V30`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V31`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 · 포인트 랭킹 · 이용 정지 표시 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -393,7 +395,7 @@ FC1878
 │   │   ├── member                # 회원가입 · 로그인 · 계정 관리 · 비밀번호 규칙 · 이메일 인증 / 비밀번호 재설정(email) · 이용 정지 확인(SuspensionGuard)
 │   │   ├── oauth                 # 소셜 로그인 (구글 · 카카오 · 애플)
 │   │   ├── football              # 리그 · 팀 · 경기 · 순위 조회, 실시간 순위표, 토너먼트, 팀 한글 이름 사전(검색용), 이름으로 팀 엠블럼 찾기, 경기 라인업(lineups), 상대 전적(h2h), 통계 팀 기록(stats)
-│   │   ├── external              # football-data.org 연동 · 자동 동기화
+│   │   ├── external              # football-data.org 연동 · 자동 동기화, API-Football 선수 세부 기록(apifootball)
 │   │   ├── prediction            # 승부예측 · 정산
 │   │   ├── ranking               # 포인트 랭킹 (Redis)
 │   │   ├── community             # 게시글 · 댓글
@@ -411,7 +413,7 @@ FC1878
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
 │       ├── face                  # OpenCV 정면 얼굴 인식 모델 (Haar cascade)
-│       └── db/migration          # Flyway SQL (V1__init.sql … V30)
+│       └── db/migration          # Flyway SQL (V1__init.sql … V31)
 └── frontend                      # React + Vite
     ├── public                    # 브라우저 탭 아이콘 (favicon, 방패 로고) · 홈 화면 아이콘
     └── src
@@ -461,7 +463,7 @@ flowchart TB
 
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
-        mysql[("MySQL<br/>Flyway V1~V30")]
+        mysql[("MySQL<br/>Flyway V1~V31")]
         redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹")]
         files[("uploads/<br/>게시글 이미지")]
     end
@@ -469,6 +471,7 @@ flowchart TB
     subgraph EXT["외부 서비스"]
         direction LR
         fd["football-data.org<br/>경기 · 순위 · 스쿼드 · 득점"]
+        af["API-Football<br/>선수 세부 기록 (태클 · 선방 · 평점)"]
         wd["Wikidata · 위키미디어<br/>커리어 · 한글 이름 · 사진 · 등번호"]
         naver["네이버 뉴스 ·<br/>BBC · ESPN · 가디언 RSS"]
         gemini["Google Gemini<br/>챗봇 · AI 리뷰 · 기사 번역"]
@@ -494,6 +497,7 @@ flowchart TB
 | 경기 동기화 · 정산 | `FootballSyncScheduler.syncFixtures` | 5초 뒤 | 2분 | 어제 ~ 6일 뒤 경기 저장, 바뀐 스코어 푸시, 끝난 경기 승부예측 정산 |
 | 순위 · 시즌 경기 · 최근 5경기 | `FootballSyncScheduler.syncStandings` | 20초 뒤 | 3시간 | 대회별 순위표, 시즌 경기 전체 저장(지난 라운드 · 토너먼트 대진), 끝난 경기로 최근 5경기 계산 |
 | 득점 순위 · 선수 기록 | `PlayerStatSyncService` | 1분 뒤 | 3시간 | 대회별 득점 상위 100명 기록 |
+| 선수 세부 기록 (키가 있을 때만) | `ApiFootballSyncService` | 15분 뒤 | 20분 | API-Football 선수 기록을 한 번에 최대 8페이지(160명), 하루 90회까지. 리그 하나를 다 받으면 하루 뒤 다시 |
 | 스쿼드 | `PlayerSyncService` | 3분 뒤 | 하루 | 대회 참가 팀 선수 저장 · 빠진 선수 정리 |
 | 한글 이름 | `KoreanNameSyncService` | 10분 뒤 | 6시간 | Wikidata 에서 300명씩(20명 단위 질의) |
 | 사진 · 등번호 · 얼굴 위치 | `PlayerPhotoSyncService` | 12분 뒤 | 10분 | Wikidata 에서 400명씩(20명 단위 질의), OpenCV 로 150장씩 얼굴 분석 |
@@ -508,7 +512,7 @@ football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5�
 
 ## 🗄️ DB 구조
 
-MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V30`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
+MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V31`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
 그림은 GitHub 에서 자동으로 그려집니다(Mermaid). `PK` 기본 키 · `FK` 외래 키 · `UK` 중복 금지.
 
 <details>
@@ -519,10 +523,13 @@ erDiagram
     league ||--o{ fixture : "리그 경기"
     league ||--o{ standing : "순위표"
     league ||--o{ player_stat : "대회 기록"
+    league ||--o{ player_detail_stat : "세부 기록"
+    league ||--o{ api_football_sync : "세부 기록 받기 진행"
     team ||--o{ fixture : "홈 / 원정"
     team ||--o{ standing : "순위 한 줄"
     team |o--o{ player : "소속 선수"
     player ||--o{ player_stat : "시즌 기록"
+    player |o--o{ player_detail_stat : "이름으로 이어짐"
 
     league {
         bigint id PK
@@ -604,6 +611,37 @@ erDiagram
         int goals
         int assists
         int penalties
+    }
+    player_detail_stat {
+        bigint id PK
+        bigint league_id FK "UK league + season + api_player_id"
+        int season
+        int api_player_id "API-Football 선수 ID"
+        bigint player_id FK "사이트 선수 (이름으로 찾았을 때)"
+        varchar name
+        varchar role "GK · DF · MF · FW"
+        varchar team_name
+        int appearances
+        int minutes
+        double rating "평균 평점"
+        int tackles
+        int interceptions
+        int blocks
+        int duels_won
+        int dribbles_success
+        int key_passes
+        int shots_on
+        int saves
+        int yellow_cards
+    }
+    api_football_sync {
+        bigint id PK
+        bigint league_id FK "UK league + season"
+        int season
+        int next_page "다음에 받을 페이지 (20명씩)"
+        int total_pages
+        datetime completed_at "끝까지 받은 시각"
+        varchar last_error "플랜 제한 등"
     }
 ```
 
@@ -791,7 +829,7 @@ erDiagram
 - **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
 - **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
 - **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
-- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V31__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V32__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
 
 <details>
 <summary><b>Redis (DB 밖에 따로 저장하는 값)</b></summary>
@@ -804,6 +842,7 @@ erDiagram
 | `auth:suspended:{회원 id}` | 방금 이용 정지된 회원 (정지 전에 받은 로그인 토큰도 막음) | 31분 (토큰 유효 시간 + 1분) |
 | `oauth2:auth-request:{state}` | 소셜 로그인 중인 요청 | 몇 분 |
 | `ranking:points` · `ranking:week:{월요일}` · `ranking:month:{YYYY-MM}` | 포인트 랭킹 (정렬 집합) | 누적 / 100일 |
+| `apifootball:requests:{UTC 날짜}` | API-Football 오늘 쓴 요청 수 (서버를 다시 켜도 하루 한도를 넘지 않게) | 2일 |
 
 </details>
 
@@ -852,6 +891,7 @@ erDiagram
 | `KAKAO_CLIENT_ID` · `KAKAO_CLIENT_SECRET` | 카카오 로그인 |
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 해외축구 뉴스 (네이버 API 허브) |
 | `GEMINI_API_KEY` | AI 축구 챗봇 · AI 경기 리뷰 · 해외 기사 번역 (Google AI Studio 무료 키, 요즘 키는 `AQ.` 로 시작) · 모델은 `GEMINI_MODEL` 로 변경 가능(소문자 모델 이름, 예: `gemini-3.5-flash-lite`) |
+| `API_FOOTBALL_KEY` | API-Football 키 (api-football.com 무료 가입, 대시보드의 키). 선수 세부 기록(평점 · 태클 · 선방 …)용, 없으면 그 기록만 비어 있음 |
 | `FOOTBALL_API_LINEUPS` | `true` 면 경기 라인업을 football-data.org 에서 받음 (Deep Data 유료 플랜 필요, 기본 `false` = "준비 중", 비밀 값 아님) |
 | `JWT_SECRET` | 로그인 토큰(JWT) 서명 키. 비우면 실행마다 임시 키, 운영은 64자 이상 무작위 값 필수 (아래 'JWT 비밀 값') |
 | `ADMIN_EMAILS` | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개, 비밀 값 아님) |
@@ -881,7 +921,7 @@ frontend/dist/
 서버를 켠 뒤 **http://localhost:8080/swagger-ui.html** 에서 모든 API 를 보고 바로 요청해 볼 수 있습니다. 아래는 기능별 요약입니다 (buildup-football.com 기능 대응).
 
 <details>
-<summary><b>API 전체 목록 (54개)</b></summary>
+<summary><b>API 전체 목록 (55개)</b></summary>
 
 | 기능 | Method | URL | 인증 |
 |---|---|---|---|
@@ -901,6 +941,7 @@ frontend/dist/
 | 좋아하는 팀 고르기용 팀 목록 | GET | `/api/teams` | - |
 | 영문 이름으로 팀 엠블럼 찾기 (역대 우승 · 지난 챔스) | GET | `/api/teams/logos?names=Real Madrid,AC Milan` | - |
 | 상대 전적 (최근 맞대결 10경기) | GET | `/api/fixtures/{id}/h2h` | - |
+| 선수 세부 기록 순위 (API-Football) | GET | `/api/leagues/{id}/player-stats?type=rating\|tackles\|interceptions\|blocks\|duelsWon\|dribbles\|keyPasses\|shotsOn\|saves\|yellowCards&role=DF&size=50` | - |
 | 득점 · 도움 · 공격포인트 순위 | GET | `/api/leagues/{id}/leaders?type=goals\|assists\|points&size=50&role=FW\|MF\|DF\|GK` | - |
 | 팀 기록 (통계) | GET | `/api/leagues/{id}/team-stats?season=2026` | - |
 | 순위표 | GET | `/api/leagues/{id}/standings?season=2026` | - |
@@ -978,6 +1019,7 @@ frontend/dist/
 - **득점 · 도움 순위**: 3시간마다 받아 두는 대회별 득점 순위(football-data.org `GET /competitions/{code}/scorers`, 무료 플랜 최대 100명, `player_stat` 테이블)로 계산합니다. 득점은 골 → 도움 → 경기 수 적은 순, 도움은 도움 → 골 → 경기 수 적은 순으로 정렬합니다. 도움 순위는 이 100명 안에서만 매겨져서 골 없이 도움만 많은 선수는 빠질 수 있습니다.
   지난 월드컵(2022 · 2018) · 챔스(2025-26 · 2024-25) · 유로(2024 · 2020 · 2016) 득점 · 도움 순위는 API 로 받을 수 없어서 `frontend/src/utils/pastTournaments.js` 의 `leaders` 에 ESPN · UEFA 대회 기록을 적어 두었습니다(골 또는 도움 한 가지만 있어서 그 대회는 다른 열을 숨김). 월드컵 · 유로는 시즌을 "2026 대회"처럼 한 해로 표시하고, 서버가 경기 없는 대회를 올해 시즌(설정값)으로 줄 때는 실제 대회 연도로 보정합니다(유로는 4의 배수 해 → 2026 이면 "2028", 월드컵은 2026 · 2030 …, `utils/leagues.js` 의 `tournamentYear`).
 - **통계**: 팀 기록(`/api/leagues/{id}/team-stats`)은 저장된 그 시즌의 끝난 경기 스코어로 서버에서 계산합니다(`football/stats/TeamStatsService`, 킥오프 순으로 연승 · 무패를 셈, 승부차기는 무승부). 슈팅 · 점유율 같은 경기 통계와 태클 · 선방 같은 선수 세부 기록은 football-data.org 무료 플랜에 없어서 다루지 않습니다(API-Football 같은 다른 제공처를 붙이면 추가 가능). 선수 기록은 득점 · 도움 순위와 같은 `player_stat` 에서 `type=points`(골+도움), `role`(포지션) 로 다시 매깁니다.
+- **선수 세부 기록 (API-Football)**: [API-Football](https://www.api-football.com/) 무료 플랜(하루 100회)의 `GET /players?league=&season=&page=`(1페이지 = 20명)를 받아 `player_detail_stat` 에 저장합니다(`external/apifootball`). 한 리그가 25~40페이지라서 20분마다 최대 8페이지씩 나눠 받고, 다음에 받을 페이지는 `api_football_sync` 에 기억합니다. 하루 사용량은 Redis 에 세고(설정 `apifootball.daily-limit`, 기본 90) 응답 헤더 `x-ratelimit-requests-remaining` 도 확인합니다. 받을 리그와 순서는 `apifootball.leagues`(football-data 대회 ID → API-Football 리그 ID). 시즌은 순위표와 같은 기본 시즌이고, 무료 플랜이 그 시즌을 열어 주지 않으면 `errors.plan` 오류를 기억해 화면에 안내하고 그 리그는 하루 쉽니다. 사이트 선수와는 이 리그 순위표 팀의 선수단에서 이름(악센트 · 순서 · 하이픈 무시)이 하나로 맞을 때만 이어 줍니다.
 - **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 대회 이름은 아는 대회면 한글로 바꿔 보여 줍니다(`FootballSyncService.koreanLeagueName`). 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
   플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
 - 토큰이 없으면 경기 · 순위 · 선수 데이터가 비어 있습니다. (예전의 샘플 데이터 기능은 운영에 가짜 데이터 · 공개 비밀번호 계정이 들어갈 수 있어서 없앴고, `V23` 이 남아 있던 샘플 계정을 탈퇴 처리합니다)
@@ -1231,7 +1273,8 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [ ] 관리자: 해외파 · 이적 데이터 관리
 - [ ] 유로파리그 · FA컵 등 컵 대회 (football-data.org 유료 플랜 필요)
 - [ ] 라인업 데이터 (football-data.org Deep Data 유료 플랜) · 선수별 경기 평점
-- [ ] 통계: 수비수 · 골키퍼 세부 기록(태클 · 가로채기 · 선방 · 개인 클린시트)과 슈팅 · 점유율 (API-Football 같은 다른 데이터 제공처 연동 필요)
+- [x] 통계: 선수 세부 기록 (API-Football 무료 플랜: 평점 · 태클 · 가로채기 · 블록 · 경합 · 드리블 · 키패스 · 유효 슈팅 · 선방 · 경고)
+- [ ] API-Football 로 경기 라인업 · 이벤트 · 경기 통계(점유율 · 슈팅)
 - [ ] Docker 이미지 빌드 및 AWS 배포
 - [ ] CD(테스트 통과 → 자동 배포) 및 보안 점검 (OWASP ZAP)
 

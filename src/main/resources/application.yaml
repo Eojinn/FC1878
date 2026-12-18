@@ -56,6 +56,32 @@ football:
     # 경기 상세 라인업: football-data.org Deep Data 플랜(유료)부터 제공. false 면 화면에 "준비 중" 만 표시 (외부 요청 없음)
     lineups: ${FOOTBALL_API_LINEUPS:false}
 
+# 선수 세부 기록 (태클 · 가로채기 · 선방 · 평점 …): API-Football (api-football.com 무료 플랜 하루 100회)
+# 키가 없으면 동기화하지 않고, 순위 화면 "통계 → 선수 기록"의 세부 기록에 "키를 넣으면 볼 수 있어요" 안내만 나옴
+apifootball:
+  enabled: ${API_FOOTBALL_ENABLED:true}
+  base-url: https://v3.football.api-sports.io   # API-Sports 대시보드에서 받은 키 기준 (RapidAPI 키는 주소 · 헤더가 다름)
+  key: ${API_FOOTBALL_KEY:}                     # 환경변수나 config/application.yaml 로만 넣기
+  daily-limit: 90                               # 하루에 쓸 최대 요청 수 (무료 100회 중 직접 테스트할 여유 10회)
+  pages-per-run: 8                              # 한 번 돌 때 받을 최대 페이지 수 (1페이지 = 선수 20명)
+  sync-ms: 1200000                              # 20분마다
+  initial-delay-ms: 900000                      # 서버 시작 15분 뒤부터 (다른 동기화가 먼저 끝나게)
+  refresh-hours: 24                             # 리그 하나를 다 받으면 하루 뒤에 다시
+  # football-data.org 대회 ID → API-Football 리그 ID (위에서부터 먼저 받음. 하루 100회로는 하루 2~3개 리그를 새로 받음)
+  leagues:
+    2021: 39     # 프리미어리그
+    2014: 140    # 라리가
+    2019: 135    # 세리에A
+    2002: 78     # 분데스리가
+    2015: 61     # 리그1
+    2001: 2      # 챔피언스리그
+    2016: 40     # 챔피언십
+    2003: 88     # 에레디비시
+    2017: 94     # 프리메이라리가
+    2013: 71     # 브라질 세리에A
+    2000: 1      # 월드컵
+    2018: 4      # 유로
+
 app:
   # AI 축구 챗봇: Google Gemini API (AI Studio 에서 무료 키 발급). 키가 비어 있으면 챗봇 창에 "연결 전"만 표시
   ai:

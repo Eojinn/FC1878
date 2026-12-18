@@ -9,6 +9,7 @@ import StateBox from '../components/StateBox';
 import ChampionsHistory from '../components/ChampionsHistory';
 import { GroupMatches, HISTORY_LEAGUES, KnockoutBracket, PastGroupGate, StageTabs, TOURNAMENT_LEAGUES, YearPicker } from '../components/TournamentView';
 import { pastYears } from '../utils/pastTournaments';
+import { ALL_RECORDS } from '../utils/playerRecords';
 import { useAsync } from '../hooks/useAsync';
 import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
@@ -29,12 +30,11 @@ const TABS = [
   { key: 'history', label: '역대 우승', icon: svg(<><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" /><path d="M12 13v4M9 20h6" /></>) },
 ];
 const STATS_VIEWS = ['teams', 'players'];
-const RECORDS = ['goals', 'assists', 'points'];
 const ROLES = ['FW', 'MF', 'DF', 'GK'];
 
 /**
  * 순위 화면: 위쪽 큰 탭 팀 순위 · 통계(팀 기록 / 선수 기록) · 역대 우승(월드컵 · 유로 · 챔스).
- * 주소: type=teams|stats|history, stage=group|knockout, view=teams|players, record=goals|assists|points, role, year.
+ * 주소: type=teams|stats|history, stage=group|knockout, view=teams|players, record=goals|assists|points|세부 기록(rating · tackles …), role, year.
  * 예전 주소도 받음: type=goals · assists(득점 · 도움 순위 탭) → 통계 선수 기록, stage=history → 역대 우승
  */
 export default function StandingsPage() {
@@ -53,13 +53,13 @@ export default function StandingsPage() {
   if (params.get('stage') === 'history' && hasHistory) type = 'history';
   const stage = isTournament && params.get('stage') === 'knockout' ? 'knockout' : 'group';
   const view = oldLeaders ? 'players' : STATS_VIEWS.includes(params.get('view')) ? params.get('view') : 'teams';
-  const record = oldLeaders ? rawType : RECORDS.includes(params.get('record')) ? params.get('record') : 'goals';
+  const record = oldLeaders ? rawType : ALL_RECORDS.includes(params.get('record')) ? params.get('record') : 'goals';
   const role = ROLES.includes(params.get('role')) ? params.get('role') : null;
   // 지난 대회 연도: 팀 순위는 경기 기록을 넣어 둔 대회, 선수 기록은 득점 · 도움 기록을 넣어 둔 대회
-  // (팀 기록 · 공격포인트 · 포지션별 · 역대 우승은 연도 없음)
+  // (팀 기록 · 공격포인트 · 세부 기록 · 역대 우승은 연도 없음)
   const yearParam = Number(params.get('year'));
   const players = type === 'stats' && view === 'players';
-  const yearOk = isTournament && (type === 'teams' || (players && record !== 'points'))
+  const yearOk = isTournament && (type === 'teams' || (players && (record === 'goals' || record === 'assists')))
     && pastYears(league?.externalId, { leaders: players }).some((y) => y.year === yearParam);
   const year = yearOk ? yearParam : null;
 
