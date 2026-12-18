@@ -42,7 +42,7 @@ function StatusNote({ status, empty }) {
     return (
       <p className="detail-notice is-error">
         세부 기록을 받지 못했어요: <span className="muted">{status.error}</span>
-        <br />무료 플랜에서 이 시즌을 열어 주지 않으면 이런 안내가 나와요. 하루 뒤에 다시 시도해요.
+        <br />무료 플랜에서 이 시즌을 열어 주지 않으면 이런 안내가 나와요. 서버 설정 <code>apifootball.season</code> 을 오류에 나온 범위 안으로 바꾸면 돼요.
       </p>
     );
   }
@@ -75,6 +75,9 @@ export default function DetailLeadersTable({ league, record, role }) {
   const roleLabel = POSITION_LABEL[role];
   const title = `${roleLabel ? `${roleLabel} ` : ''}${meta.label} 순위`;
   const isRating = meta.key === 'rating';
+  // 무료 플랜은 지난 시즌만 받을 수 있어서, 순위표의 이번 시즌보다 이전 기록이면 눈에 띄게 알려 줌
+  const oldSeason = data?.season != null && data?.currentSeason != null && data.season < data.currentSeason;
+  const seasonLabel = seasonText(data?.season, league?.externalId);
 
   return (
     <section className="card leaders" aria-label={`${league?.name ?? ''} ${title}`}>
@@ -83,8 +86,16 @@ export default function DetailLeadersTable({ league, record, role }) {
                 emptyText={data?.season ? `${roleLabel ?? ''} ${meta.label} 기록이 있는 선수가 아직 없어요.` : '세부 기록이 아직 없어요.'}>
         <div className="leaders__head">
           <h2 className="h3">{league?.name} {title}</h2>
-          <span className="muted small">{seasonText(data?.season, league?.externalId)}</span>
+          {oldSeason
+            ? <span className="detail-season" title="API-Football 무료 플랜은 지난 시즌 기록만 받을 수 있어요">{seasonLabel} 기록</span>
+            : <span className="muted small">{seasonLabel}</span>}
         </div>
+        {oldSeason && (
+          <p className="detail-notice">
+            세부 기록은 API-Football 무료 플랜이 열어 둔 가장 최근 시즌인 <strong>{seasonLabel}</strong> 기록이에요.
+            팀 순위 · 득점 · 도움(이번 시즌)과 시즌이 달라요.
+          </p>
+        )}
 
         {data?.koreans?.length > 0 && (
           <div className="kor-strip">

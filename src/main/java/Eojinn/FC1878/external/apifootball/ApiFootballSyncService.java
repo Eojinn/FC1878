@@ -56,23 +56,26 @@ public class ApiFootballSyncService {
     @Scheduled(initialDelayString = "${apifootball.initial-delay-ms:900000}", fixedDelayString = "${apifootball.sync-ms:1200000}")
     public void run() {
         nameIndex.clear();
-        int pages = 0;
-        while (pages < props.pagesPerRun() && budget.available()) {
+        int requests = 0, saved = 0;
+        while (requests < props.pagesPerRun() && budget.available()) {
             Target target = pickTarget();
             if (target == null) break;
             try {
-                fetchPage(target);
+                if (fetchPage(target)) saved++;
             } catch (Exception e) {
                 log.error("API-Football 선수 기록 저장 실패 league={}", target.league().getId(), e);
                 break;
             }
-            pages++;
+            requests++;
         }
-        if (pages > 0) log.info("API-Football 선수 기록 {}페이지 받음 (오늘 {}회 사용)", pages, budget.usedToday());
+        if (requests > 0) {
+            log.info("API-Football 선수 기록: 요청 {}회 중 {}페이지 저장, 오류 {}회 (오늘 {}회 사용)",
+                    requests, saved, requests - saved, budget.usedToday());
+        }
     }
 
-    /** 받을 리그 · 시즌 (sync: 진행 상황 줄) */
-    record Target(League league, int apiLeagueId, int season, ApiFootballSync sync) {
+    /** 받을 리그 · 시즌 (sync: 진행 상황 줄, currentSeason: 순위표의 이번 시즌 — 사이트 선수 찾기용) */
+    record Target(League league, int apiLeagueId, int season, int currentSeason, ApiFootballSync sync) {
     }
 
     /**
@@ -85,11 +88,13 @@ public class ApiFootballSyncService {
         for (Map.Entry<Integer, Integer> e : props.leagues().entrySet()) {
             League league = leagueRepository.findByExternalId(e.getKey()).orElse(null);
             if (league == null) continue; // 경기 동기화가 아직 리그를 안 만들었으면 다음에
-            int season = queryService.defaultSeason(league.getId(), footballProps.season());
+            // 무료 플랜은 지난 시즌만 열려 있어서 설정한 시즌(apifootball.season · season-overrides)을 씀
+            int current = queryService.defaultSeason(league.getId(), footballProps.season());
+            int season = props.seasonFor(e.getKey(), current);
             ApiFootballSync sync = syncRepository.findByLeagueIdAndSeason(league.getId(), season)
                     .orElseGet(() -> ApiFootballSync.start(league, season));
             if (sync.getLastError() != null && sync.getUpdatedAt() != null && sync.getUpdatedAt().isAfter(now.minusHours(24))) continue;
-            Target t = new Target(league, e.getValue(), season, sync);
+            Target t = new Target(league, e.getValue(), season, current, sync);
             if (sync.inProgress()) return t;
             if (sync.getCompletedAt() == null) {
                 if (fresh == null) fresh = t;
@@ -101,8 +106,8 @@ public class ApiFootballSyncService {
         return fresh != null ? fresh : stale;
     }
 
-    /** 한 페이지 받아서 저장하고 진행 상황 기록 */
-    private void fetchPage(Target t) {
+    /** 한 페이지 받아서 저장하고 진행 상황 기록. @return 저장했으면 true, 오류면 false */
+    private boolean fetchPage(Target t) {
         int page = t.sync().getNextPage();
         PageResult res = client.players(t.apiLeagueId(), t.season(), page);
         budget.spent(res.remainingToday());
@@ -121,6 +126,7 @@ public class ApiFootballSyncService {
             }
             syncRepository.save(sync);
         });
+        return res.error() == null && res.body() != null;
     }
 
     /** 선수 한 명 저장 (이 리그에서 뛴 기록이 없으면 건너뜀) */
@@ -128,7 +134,8 @@ public class ApiFootballSyncService {
         if (entry.player() == null || entry.player().id() == null) return;
         DetailTotals totals = aggregate(entry, t.apiLeagueId());
         if (totals == null) return;
-        Player matched = match(t.league().getId(), t.season(), entry);
+        // 사이트 선수단은 이번 시즌 것만 있어서, 지난 시즌 기록이어도 이번 시즌 순위표 팀에서 찾음
+        Player matched = match(t.league().getId(), t.currentSeason(), entry);
         PlayerDetailStat stat = statRepository
                 .findByLeagueIdAndSeasonAndApiPlayerId(t.league().getId(), t.season(), entry.player().id())
                 .orElseGet(() -> PlayerDetailStat.create(t.league(), t.season(), entry.player().id()));
@@ -224,7 +231,7 @@ public class ApiFootballSyncService {
 
     // ---------- 사이트 선수와 이름 맞추기 ----------
 
-    /** API 선수를 사이트 선수(이 리그 · 시즌 순위표 팀의 선수단)와 이름으로 맞춤. 하나로 딱 정해질 때만 */
+    /** API 선수를 사이트 선수(이 리그 이번 시즌 순위표 팀의 선수단)와 이름으로 맞춤. 하나로 딱 정해질 때만 (그사이 리그를 떠난 선수는 못 찾음) */
     private Player match(Long leagueId, Integer season, PlayerEntry entry) {
         Map<String, List<Player>> index = nameIndex.computeIfAbsent(leagueId, id -> buildIndex(id, season));
         Set<Long> found = new LinkedHashSet<>();

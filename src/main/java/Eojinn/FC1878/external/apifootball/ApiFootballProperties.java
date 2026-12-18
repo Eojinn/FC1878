@@ -16,10 +16,14 @@ import java.util.Map;
  * @param pagesPerRun 한 번 돌 때 받을 최대 페이지 수 (분당 요청 제한 때문에 요청 사이 6.5초 쉼)
  * @param refreshHours 리그 하나를 끝까지 받은 뒤 다시 받기까지 기다리는 시간
  * @param leagues     football-data.org 대회 ID → API-Football 리그 ID (적은 순서대로 먼저 받음)
+ * @param season      받을 시즌 (시즌 시작 연도). 무료 플랜은 지난 시즌만 열려 있어서(예: 2022~2024) 직접 정함.
+ *                    비우면 순위표와 같은 이번 시즌 (유료 플랜용)
+ * @param seasonOverrides 대회별로 시즌을 따로 정할 때 (football-data.org 대회 ID → 시즌). 월드컵 · 유로처럼 4년마다 열리는 대회용
  */
 @ConfigurationProperties(prefix = "apifootball")
 public record ApiFootballProperties(boolean enabled, String baseUrl, String key, Integer dailyLimit,
-                                    Integer pagesPerRun, Integer refreshHours, Map<Integer, Integer> leagues) {
+                                    Integer pagesPerRun, Integer refreshHours, Map<Integer, Integer> leagues,
+                                    Integer season, Map<Integer, Integer> seasonOverrides) {
 
     /** 비어 있는 값은 기본값으로, 키에 예시 문구 · 한글 같은 게 들어 있으면 서버 시작 때 바로 알려 줌 */
     public ApiFootballProperties {
@@ -34,6 +38,18 @@ public record ApiFootballProperties(boolean enabled, String baseUrl, String key,
         if (pagesPerRun == null || pagesPerRun <= 0) pagesPerRun = 8;
         if (refreshHours == null || refreshHours <= 0) refreshHours = 24;
         leagues = leagues == null ? Map.of() : new LinkedHashMap<>(leagues);
+        seasonOverrides = seasonOverrides == null ? Map.of() : Map.copyOf(seasonOverrides);
+    }
+
+    /**
+     * 이 대회에서 받을 시즌: 대회별 지정 → 설정한 시즌 → (둘 다 없으면) currentSeason(순위표의 이번 시즌)
+     *
+     * @param externalId football-data.org 대회 ID
+     */
+    public int seasonFor(Integer externalId, int currentSeason) {
+        Integer s = seasonOverrides.get(externalId);
+        if (s != null) return s;
+        return season != null ? season : currentSeason;
     }
 
     /** 키가 있고 켜져 있을 때만 동기화 */

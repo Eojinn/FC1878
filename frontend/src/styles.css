@@ -1980,3 +1980,4 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .detail-notice { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); background: var(--card-2); color: var(--sub); font-size: 14px; line-height: 1.6; }
 .detail-notice code { font-size: 12px; }
 .detail-notice.is-error { border-color: rgba(215, 38, 61, .5); }
+.detail-season { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid rgba(215, 38, 61, .35); white-space: nowrap; }

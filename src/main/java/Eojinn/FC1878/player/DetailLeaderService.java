@@ -1,5 +1,6 @@
 package Eojinn.FC1878.player;
 
+import Eojinn.FC1878.external.FootballApiProperties;
 import Eojinn.FC1878.external.apifootball.ApiFootballProperties;
 import Eojinn.FC1878.external.apifootball.ApiFootballSync;
 import Eojinn.FC1878.external.apifootball.ApiFootballSyncRepository;
@@ -7,6 +8,7 @@ import Eojinn.FC1878.football.domain.League;
 import Eojinn.FC1878.football.dto.FootballDtos.LeagueResponse;
 import Eojinn.FC1878.football.dto.FootballDtos.TeamResponse;
 import Eojinn.FC1878.football.repository.LeagueRepository;
+import Eojinn.FC1878.football.service.FootballQueryService;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +35,8 @@ public class DetailLeaderService {
     private final PlayerDetailStatRepository statRepository;
     private final ApiFootballSyncRepository syncRepository;
     private final ApiFootballProperties props;
+    private final FootballQueryService queryService;
+    private final FootballApiProperties footballProps;
 
     /** 순위 종류: 값 꺼내는 방법과 화면 이름 */
     public enum Type {
@@ -77,9 +81,12 @@ public class DetailLeaderService {
         String onlyRole = role == null ? null : role.toUpperCase(Locale.ROOT);
         if (onlyRole != null && !Set.of("GK", "DF", "MF", "FW").contains(onlyRole)) onlyRole = null;
         Integer season = statRepository.latestSeason(leagueId);
-        Status status = status(league, season);
+        // 순위표의 이번 시즌 (세부 기록이 무료 플랜이라 지난 시즌이면 화면에서 알려 주려고)
+        Integer currentSeason = queryService.defaultSeason(leagueId, footballProps.season());
+        Status status = status(league, currentSeason);
         if (season == null) {
-            return new DetailLeadersResponse(LeagueResponse.from(league), type.name(), type.label, onlyRole, null, status, List.of(), List.of());
+            return new DetailLeadersResponse(LeagueResponse.from(league), type.name(), type.label, onlyRole, null, currentSeason,
+                    status, List.of(), List.of());
         }
 
         List<PlayerDetailStat> all = statRepository.findByLeagueAndSeason(leagueId, season);
@@ -109,20 +116,15 @@ public class DetailLeaderService {
             if (i < size) rows.add(row);
             if (row.korean()) koreans.add(row);
         }
-        return new DetailLeadersResponse(LeagueResponse.from(league), type.name(), type.label, onlyRole, season, status, rows, koreans);
+        return new DetailLeadersResponse(LeagueResponse.from(league), type.name(), type.label, onlyRole, season, currentSeason,
+                status, rows, koreans);
     }
 
-    /** 동기화 상태 (키가 있는지 · 마지막으로 다 받은 시각 · 받는 중 진행률 · 플랜 제한 같은 오류) */
-    private Status status(League league, Integer season) {
-        Long leagueId = league.getId();
+    /** 동기화 상태: 지금 받도록 설정된 시즌(apifootball.season)의 진행 상황 · 마지막으로 다 받은 시각 · 오류 */
+    private Status status(League league, Integer currentSeason) {
         boolean enabled = props.active() && props.leagues().containsKey(league.getExternalId());
-        ApiFootballSync sync = season == null ? null : syncRepository.findByLeagueIdAndSeason(leagueId, season).orElse(null);
-        if (sync == null && enabled) {
-            // 아직 기록이 없는 리그: 지금 받으려는 시즌의 진행 상황 (가장 최근 줄)
-            sync = syncRepository.findAll().stream()
-                    .filter(x -> x.getLeague().getId().equals(leagueId))
-                    .max(Comparator.comparing(ApiFootballSync::getSeason)).orElse(null);
-        }
+        int targetSeason = props.seasonFor(league.getExternalId(), currentSeason == null ? 0 : currentSeason);
+        ApiFootballSync sync = syncRepository.findByLeagueIdAndSeason(league.getId(), targetSeason).orElse(null);
         return new Status(enabled, props.active(),
                 sync == null ? null : sync.getCompletedAt(),
                 sync == null ? null : sync.progressPercent(),
@@ -156,8 +158,11 @@ public class DetailLeaderService {
                             Double value, Double per90, Double rating, String photoUrl, PhotoFocus photoFocus) {
     }
 
-    /** type: RATING · TACKLES …, label: 화면 이름 (평점 · 태클 …), season: 기록이 있는 가장 최근 시즌 (없으면 null) */
+    /**
+     * type: RATING · TACKLES …, label: 화면 이름 (평점 · 태클 …), season: 기록이 있는 가장 최근 시즌 (없으면 null),
+     * currentSeason: 순위표의 이번 시즌 (season 이 더 이전이면 무료 플랜이라 지난 시즌 기록이라는 뜻)
+     */
     public record DetailLeadersResponse(LeagueResponse league, String type, String label, String role, Integer season,
-                                        Status status, List<DetailRow> rows, List<DetailRow> koreans) {
+                                        Integer currentSeason, Status status, List<DetailRow> rows, List<DetailRow> koreans) {
     }
 }

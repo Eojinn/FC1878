@@ -111,15 +111,24 @@ class ApiFootballSyncServiceTest {
     @Test
     @DisplayName("설정: 빈 값은 기본값, 키에 예시 문구가 있으면 시작할 때 오류")
     void properties() {
-        ApiFootballProperties p = new ApiFootballProperties(true, null, " abc123 ", null, null, null, null);
+        ApiFootballProperties p = new ApiFootballProperties(true, null, " abc123 ", null, null, null, null, null, null);
         assertThat(p.baseUrl()).isEqualTo("https://v3.football.api-sports.io");
         assertThat(p.key()).isEqualTo("abc123");
         assertThat(p.dailyLimit()).isEqualTo(90);
         assertThat(p.leagues()).isEmpty();
         assertThat(p.active()).isTrue();
-        assertThat(new ApiFootballProperties(false, null, "abc", null, null, null, null).active()).isFalse();
-        assertThat(new ApiFootballProperties(true, null, "", null, null, null, null).active()).isFalse();
-        assertThatThrownBy(() -> new ApiFootballProperties(true, null, "API-Football_키", null, null, null, null))
+        assertThat(new ApiFootballProperties(false, null, "abc", null, null, null, null, null, null).active()).isFalse();
+        assertThat(new ApiFootballProperties(true, null, "", null, null, null, null, null, null).active()).isFalse();
+        assertThatThrownBy(() -> new ApiFootballProperties(true, null, "API-Football_키", null, null, null, null, null, null))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    @DisplayName("받을 시즌: 대회별 지정 → 설정한 시즌 → 둘 다 없으면 이번 시즌")
+    void seasonFor() {
+        ApiFootballProperties p = new ApiFootballProperties(true, null, "abc", null, null, null, null, 2024, Map.of(2000, 2022));
+        assertThat(p.seasonFor(2000, 2026)).isEqualTo(2022);
+        assertThat(p.seasonFor(2021, 2026)).isEqualTo(2024);
+        assertThat(new ApiFootballProperties(true, null, "abc", null, null, null, null, null, null).seasonFor(2021, 2026)).isEqualTo(2026);
     }
 }
