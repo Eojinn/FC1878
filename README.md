@@ -27,7 +27,7 @@
 
 **FC1878**은 축구 팬들이 모여 경기 정보, 승부예측, 커뮤니티 기능을 한곳에서 이용할 수 있는 웹 서비스입니다.
 경기일정과 순위는 실제 데이터([football-data.org](https://www.football-data.org/))로 보여주고, 경기 결과에 따라 승부예측 포인트가 자동으로 쌓입니다.
-선수 커리어 · 한글 이름 · 사진 · 실제 등번호는 [Wikidata](https://www.wikidata.org) · 위키미디어 공용, 해외축구 뉴스는 네이버 뉴스 검색과 해외 매체 RSS(BBC Sport · ESPN · 가디언), AI 챗봇 · 기사 번역은 Google Gemini 를 씁니다.
+선수 커리어 · 한글 이름 · 사진 · 실제 등번호는 [Wikidata](https://www.wikidata.org) · 위키미디어 공용, 선수 세부 기록(평점 · 태클 · 선방 …)은 [API-Football](https://www.api-football.com/), 해외축구 뉴스는 네이버 뉴스 검색과 해외 매체 RSS(BBC Sport · ESPN · 가디언), AI 챗봇 · 기사 번역은 Google Gemini 를 씁니다.
 
 - **Backend** : Spring Boot REST API + WebSocket(STOMP)
 - **Frontend** : React + Vite (`frontend/` 폴더, 실행 방법은 `frontend/README.md`)
@@ -85,8 +85,8 @@
 
 - **경기일정 · 실시간 스코어** — 날짜 · 리그 · 팀별 일정, WebSocket 으로 스코어가 새로고침 없이 바뀜
 - **순위** — 위쪽 탭 **팀 순위 · 통계 · 역대 우승**. 12개 대회 순위표 · 구역 색 · **실시간 순위표**, 월드컵 · 유로 · 챔스 조별리그 / **가로형 대진표** / 지난 대회 연도별
-- **득점 · 도움 순위** — 순위 화면 "통계 → 선수 기록", 리그별 상위 50명, 한국 선수 강조, 지난 월드컵 · 유로 · 챔스 기록
-- **통계** — 순위 화면의 "통계" 탭: 팀 기록(득점 · 실점 · 무실점 · 홈/원정 · 연승)과 선수 기록(포지션별 **공격포인트**, API-Football **평점 · 태클 · 가로채기 · 선방** 등)
+- **통계** — 순위 화면의 "통계" 탭: **팀 기록**(득점 · 실점 · 무실점 · 홈/원정 · 연승)과 **선수 기록**(득점 · 도움 · 공격포인트를 포지션별로, 지난 월드컵 · 유로 · 챔스 득점 · 도움)
+- **선수 세부 기록** — 같은 선수 기록 탭의 "세부": API-Football **평점 · 태클 · 가로채기 · 블록 · 경합 · 드리블 · 키패스 · 유효 슈팅 · 선방 · 경고** (무료 플랜이라 2024-25 시즌)
 - **경기 상세 순위 비교** — 두 팀 순위 · 승점 차 · 득실 · 최근 5경기를 나란히
 - **경기 라인업** — 포메이션 그라운드 · 교체 명단 (데이터는 유료 플랜, 설정으로 켜기)
 - **실시간 스코어 작은 창** — 다른 화면 · 다른 프로그램 위에도 뜨는 스코어 창
@@ -99,8 +99,9 @@
 |---|---|
 | **경기일정 · 실시간 스코어** | 날짜 · 리그(12개 대회) · 팀별 일정, 라운드 이름(13라운드 · 조별리그 2차전 · 32강 · 3·4위전 · 결승), 진행 중인 경기는 WebSocket으로 스코어 갱신, 팀 이름 아래 최근 5경기 승무패 |
 | **순위** | 리그 · 대회를 고르면 그 아래, 순위표 바로 위에 **팀 순위 · 통계 · 역대 우승 탭**(아이콘 · 고른 탭은 빨간색, 역대 우승은 월드컵 · 유로 · 챔스만이라 일반 리그는 두 개). 대회의 팀 순위는 그 아래에 조별리그 / 토너먼트 단계와 연도 고르기. football-data.org 무료 플랜 12개 대회 전부(5대 리그 · 챔피언스리그 · 챔피언십 · 에레디비시 · 프리메이라리가 · 브라질 세리에A · 월드컵 · 유로) 순위표와 최근 5경기, 고르는 줄은 **리그**(정규 시즌 9개)와 **대회**(챔스 · 월드컵 · 유로)로 나눔, 리그별 구역 색 표시와 범례(챔스권 · 유로파 · 컨퍼런스 · 승격 · 승격 플레이오프 · 강등권 · 남미 대회권), 월드컵 · 유로는 **조별 순위표**. 월드컵 · 유로 · 챔스는 **조별리그(리그 페이즈) / 토너먼트** 탭으로 나눠 보기(조마다 경기 목록, **가로형 대진표**: 왼쪽 절반 → 가운데 결승 ← 오른쪽 절반, 다음 라운드에서 만나는 경기끼리 연결선, 1 · 2차전은 한 칸에 합계 · 승부차기 괄호, 이긴 팀 강조 · LIVE · 예정 표시, 결승이 끝나면 우승 팀, 3·4위전은 결승 아래, **연도 고르기**: 월드컵 2026(이번 대회) · 2022 · 2018, 유로 2024 · 2020 · 2016, 챔스 2026-27(이번 시즌) · 2025-26 · 2024-25 — 지난 대회는 조별 순위 · 경기 결과 · 대진표, 이번 대회 경기가 아직 없으면 "아직 진행되기 전" 안내), 월드컵 · 유로 · 챔스는 **역대 우승** 탭(나라 · 클럽별 우승 횟수와 연도 · 시즌별 결승 기록, 월드컵 1930~2026 · 유로 1960~2024 · 챔스 1955-56~2025-26, 클럽은 팀 엠블럼) (구역 설정은 `frontend/src/utils/zones.js`). **실시간 순위**: 경기 중이면 팀 이름 옆에 현재 스코어(분 · 점수 · 상대, 이기는 중 초록 · 지는 중 빨강), 지금 스코어대로 끝난다고 보고 승점 · 득실 · 순위를 다시 계산(▲▼ 순위 변화, +승점), 끝났지만 순위표가 아직 갱신 안 된 경기도 반영, "실시간 반영" 끄면 공식 순위표 |
+| **통계** | 순위 화면의 "통계" 탭(`/standings?type=stats`, 역대 우승 왼쪽), 그 안에서 **팀 기록 / 선수 기록**을 고름. 예전 통계 주소 `/stats?…` 와 득점 · 도움 순위 주소(`type=goals`)는 여기로 자동 이동. **팀 기록**: 끝난 경기 수 · 총 골 · 경기당 골 · 홈 승 / 무 / 원정 승 비율, 부문별 1위 카드(최다 득점 · 최소 실점 · 최다 무실점 · 최다 연승), 전체 / 홈 / 원정 표(경기 · 승무패 · 득점 · 실점 · 득실 · 경기당 득점 / 실점 · 무실점 · 무득점 · 최다 연승, 열 이름을 누르면 정렬). **선수 기록**: 득점 · 도움 · **공격포인트(골+도움)** 순위를 **포지션별**(공격수 · 미드필더 · 수비수 · 골키퍼)로도 보기, 월드컵 · 유로 · 챔스는 지난 대회 득점 · 도움도. |
 | **득점 · 도움 순위** | 순위 화면 "통계" 탭의 "선수 기록"(득점 · 도움 · 공격포인트, 포지션별), 리그별 상위 50명. 1~3위 카드(금 · 은 · 동), 골 · 도움 · PK · 경기당 기록, 같은 기록은 같은 순위. **한국 선수 강조**(KOR 배지 · 줄 색 · 상단 "한국 선수" 모음, 표 밖 순위여도 표시). 월드컵은 **연도** 칩으로 지난 대회(2022 · 2018) 득점(3골 이상) · 도움(2개 이상) 순위도 보기(출처 ESPN, 표 밖 한국 선수 포함), 챔스는 2024-25(득점 6골 · 도움 4개 이상, ESPN) · 2025-26(득점 8골 · 도움 5개 이상, UEFA 공식), 유로는 2024 · 2020(ESPN) · 2016(UEFA 공식). 홈 사이드바에 프리미어리그 득점 TOP 5(순위표와 파일을 나눠서 지난 대회 기록 데이터가 홈 첫 화면에 실리지 않음) |
-| **통계** | 순위 화면의 "통계" 탭(`/standings?type=stats`, 역대 우승 왼쪽), 그 안에서 **팀 기록 / 선수 기록**을 고름. 예전 통계 주소 `/stats?…` 와 득점 · 도움 순위 주소(`type=goals`)는 여기로 자동 이동. **팀 기록**: 끝난 경기 수 · 총 골 · 경기당 골 · 홈 승 / 무 / 원정 승 비율, 부문별 1위 카드(최다 득점 · 최소 실점 · 최다 무실점 · 최다 연승), 전체 / 홈 / 원정 표(경기 · 승무패 · 득점 · 실점 · 득실 · 경기당 득점 / 실점 · 무실점 · 무득점 · 최다 연승, 열 이름을 누르면 정렬). **선수 기록**: 득점 · 도움 · **공격포인트(골+도움)** 순위를 **포지션별**(공격수 · 미드필더 · 수비수 · 골키퍼)로도 보기, 월드컵 · 유로 · 챔스는 지난 대회 득점 · 도움도. **세부 기록**(API-Football 무료 플랜): 평점 · 태클 · 가로채기 · 블록 · 경합 승리 · 드리블 성공 · 키패스 · 유효 슈팅 · 선방 · 경고 순위(포지션별, 90분당 값, 평점은 리그 최다 출전 시간의 40% 이상만), 한국 선수 모음, 사이트 선수와 이름으로 이어지면 한글 이름 · 사진 · 선수 페이지 링크. 키가 없으면 "키를 넣으면 볼 수 있어요", 받는 중이면 진행률, 플랜 제한이면 그 안내 |
+| **선수 세부 기록** | 통계 → 선수 기록의 "세부" 칩, API-Football 무료 플랜 **2024-25 시즌** 기록(월드컵 2022 · 유로 2024, 제목 옆에 시즌 표시와 "이번 시즌과 달라요" 안내): 평점 · 태클 · 가로채기 · 블록 · 경합 승리 · 드리블 성공 · 키패스 · 유효 슈팅 · 선방 · 경고 순위(포지션별, 90분당 값, 평점은 리그 최다 출전 시간의 40% 이상만), 한국 선수 모음, 사이트 선수와 이름으로 이어지면 한글 이름 · 사진 · 선수 페이지 링크. 키가 없으면 "키를 넣으면 볼 수 있어요", 받는 중이면 진행률, 플랜 제한이면 그 안내 |
 | **경기 상세 순위 비교** | 두 팀의 리그 순위 · 구역(챔스권 등) · 승점 차 막대 · 승무패 · 득점 / 실점(경기당) · 득실차 · 최근 5경기를 나란히, 더 나은 기록은 밝게 표시 (순위표가 있는 대회만) |
 | **경기 라인업** | 경기 상세의 라인업 카드: 그라운드 위에 포메이션대로 선발 11명(등번호 · 이름, 우리 DB 선수는 한글 이름 · 선수 페이지 링크), 아래에 팀별 포메이션 · 감독 · 교체 명단. 라인업은 football-data.org Deep Data(유료) 플랜부터 받을 수 있어서 **지금은 "준비 중"** 으로 표시하고, 설정 `football.api.lineups: true` 로 켜면 바로 동작 |
 | **실시간 스코어 작은 창** | 경기 상세의 "📌 작은 창으로 띄우기"(최대 3경기)를 누르면 사이트의 다른 화면에서도 화면 구석에 스코어가 계속 보임. 실시간 스코어로 바로 바뀌고 골이 나면 반짝임, 끌어서 옮기기 · 접기 · 닫기, 브라우저에 저장. 크롬 · 엣지는 **⧉ 항상 위 창**(Document Picture-in-Picture)으로 꺼내서 다른 사이트 · 프로그램 위에도 띄울 수 있음(FC1878 로고 표시) |
@@ -323,7 +324,7 @@ curl http://localhost:8080/actuator/health
 | Database | MySQL, Flyway(DB 마이그레이션) |
 | Cache · Token | Redis |
 | Auth | JWT (jjwt), HttpOnly 쿠키 리프레시 토큰 |
-| External API | football-data.org v4, Wikidata(SPARQL) · 위키미디어 공용(선수 사진), 네이버 API 허브(뉴스 검색), 해외 매체 RSS(BBC Sport · ESPN · 가디언), Google Gemini API(챗봇 · AI 리뷰 · 기사 번역), flagcdn(국기 이미지) |
+| External API | football-data.org v4, API-Football v3(선수 세부 기록), Wikidata(SPARQL) · 위키미디어 공용(선수 사진), 네이버 API 허브(뉴스 검색), 해외 매체 RSS(BBC Sport · ESPN · 가디언), Google Gemini API(챗봇 · AI 리뷰 · 기사 번역), flagcdn(국기 이미지) |
 | Image | OpenCV(openpnp, 선수 사진 얼굴 인식) |
 | Build | Gradle (Groovy DSL), npm |
 | Test | JUnit 5, Mockito, AssertJ, Testcontainers |
@@ -454,7 +455,7 @@ flowchart TB
         sec["Spring Security<br/>JWT 필터 · CORS · OAuth2"]
         ctrl["REST 컨트롤러 /api/**<br/>Swagger /swagger-ui.html"]
         svc["서비스 계층<br/>정산 · 실시간 순위 · 검색<br/>커뮤니티 · 관리자 …"]
-        sched["주기 작업 @Scheduled<br/>경기 · 순위 · 선수 · 사진"]
+        sched["주기 작업 @Scheduled<br/>경기 · 순위 · 선수 · 사진 · 세부 기록"]
         broker["STOMP 브로커 /ws<br/>/topic/live"]
         sec --> ctrl --> svc
         sched --> svc
@@ -464,7 +465,7 @@ flowchart TB
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
         mysql[("MySQL<br/>Flyway V1~V31")]
-        redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹")]
+        redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹<br/>이용 정지 · API 사용량")]
         files[("uploads/<br/>게시글 이미지")]
     end
 
@@ -487,7 +488,7 @@ flowchart TB
 - **개발할 때**는 브라우저가 프론트(5173)에만 접속하고, `/api` · `/uploads` · `/oauth2` · `/ws` 요청은 Vite 가 백엔드(8080)로 넘겨 줍니다(`frontend/vite.config.js`). 그래서 쿠키 · 소셜 로그인 돌아오는 주소가 한 주소(5173)로 맞춰집니다.
 - **로그인**: 이메일 · 소셜 로그인 → 백엔드가 액세스 토큰(JWT, 응답 본문)과 리프레시 토큰(HttpOnly 쿠키, Redis 에 해시 저장)을 줌 → 프론트는 요청마다 `Authorization: Bearer …` 를 붙이고 만료 전에 `/api/auth/refresh` 로 새로 받습니다.
 - **실시간 스코어**: 주기 작업이 2분마다 football-data.org 경기를 받아 DB 에 반영 → 스코어 · 상태가 바뀐 경기만 `/topic/live` 로 푸시 → 경기일정 · 경기 상세 · 실시간 순위표 · 경기 알림 · 실시간 스코어 작은 창이 새로고침 없이 바뀝니다.
-- 외부 API 키가 없어도 서버는 뜨고, 그 기능만 비어 있거나 안내가 나옵니다(경기 데이터 · 국내 뉴스는 비어 있음, 챗봇 · AI 리뷰는 꺼짐, 해외 기사는 원문 그대로).
+- 외부 API 키가 없어도 서버는 뜨고, 그 기능만 비어 있거나 안내가 나옵니다(경기 데이터 · 국내 뉴스는 비어 있음, 선수 세부 기록은 "키를 넣으면 볼 수 있어요" 안내, 챗봇 · AI 리뷰는 꺼짐, 해외 기사는 원문 그대로).
 
 <details>
 <summary><b>주기 작업 (서버가 켜져 있는 동안)</b></summary>
@@ -501,6 +502,7 @@ flowchart TB
 | 스쿼드 | `PlayerSyncService` | 3분 뒤 | 하루 | 대회 참가 팀 선수 저장 · 빠진 선수 정리 |
 | 한글 이름 | `KoreanNameSyncService` | 10분 뒤 | 6시간 | Wikidata 에서 300명씩(20명 단위 질의) |
 | 사진 · 등번호 · 얼굴 위치 | `PlayerPhotoSyncService` | 12분 뒤 | 10분 | Wikidata 에서 400명씩(20명 단위 질의), OpenCV 로 150장씩 얼굴 분석 |
+| 메일 링크 토큰 정리 | `EmailAuthService.cleanup` | 매일 04:17 | 하루 | 기한이 하루 넘게 지난 이메일 인증 · 비밀번호 재설정 토큰 삭제 |
 
 football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5초 간격을 지켜서(무료 플랜 분당 10회), 작업이 겹쳐도 한도를 넘지 않습니다.
 
@@ -884,21 +886,37 @@ erDiagram
   - 값이 새어 나갔다면 바꾸기만 하면 됩니다. 기존 로그인 토큰은 모두 무효가 되고(최대 30분 안에 자동 재발급), 리프레시 토큰은 영향이 없습니다.
 - `compose.yaml`의 계정 정보는 **로컬 개발 전용** 값입니다.
 
+**비밀 값 (키 · 토큰 — `config/application.yaml` 이나 환경변수로만)**
+
 | 환경변수 | 용도 |
 |---|---|
 | `FOOTBALL_API_KEY` | football-data.org 토큰 (없으면 경기 · 순위가 비어 있음) |
+| `API_FOOTBALL_KEY` | API-Football 키 (api-football.com 무료 가입, 대시보드의 키). 선수 세부 기록(평점 · 태클 · 선방 …)용, 없으면 그 기록만 비어 있음 |
 | `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` | 구글 로그인 |
 | `KAKAO_CLIENT_ID` · `KAKAO_CLIENT_SECRET` | 카카오 로그인 |
+| `APPLE_CLIENT_ID` · `APPLE_TEAM_ID` · `APPLE_KEY_ID` · `APPLE_PRIVATE_KEY_PATH`(또는 `APPLE_PRIVATE_KEY`) | 애플 로그인 (`docs/SOCIAL_LOGIN.md` 참고) |
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 해외축구 뉴스 (네이버 API 허브) |
-| `GEMINI_API_KEY` | AI 축구 챗봇 · AI 경기 리뷰 · 해외 기사 번역 (Google AI Studio 무료 키, 요즘 키는 `AQ.` 로 시작) · 모델은 `GEMINI_MODEL` 로 변경 가능(소문자 모델 이름, 예: `gemini-3.5-flash-lite`) |
-| `API_FOOTBALL_KEY` | API-Football 키 (api-football.com 무료 가입, 대시보드의 키). 선수 세부 기록(평점 · 태클 · 선방 …)용, 없으면 그 기록만 비어 있음 |
-| `API_FOOTBALL_SEASON` | API-Football 에서 받을 시즌 (기본 `2024` = 2024-25, 무료 플랜은 2022~2024만. 유료면 빈 값 = 이번 시즌, 비밀 값 아님) |
-| `FOOTBALL_API_LINEUPS` | `true` 면 경기 라인업을 football-data.org 에서 받음 (Deep Data 유료 플랜 필요, 기본 `false` = "준비 중", 비밀 값 아님) |
-| `JWT_SECRET` | 로그인 토큰(JWT) 서명 키. 비우면 실행마다 임시 키, 운영은 64자 이상 무작위 값 필수 (아래 'JWT 비밀 값') |
-| `ADMIN_EMAILS` | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개, 비밀 값 아님) |
-| `SPRING_MAIL_HOST` · `SPRING_MAIL_USERNAME` · `SPRING_MAIL_PASSWORD` | 인증 · 재설정 메일 SMTP (Gmail 은 `smtp.gmail.com` + 앱 비밀번호). 없으면 메일 대신 서버 로그에 링크 · `MAIL_FROM` 으로 보내는 사람 변경 |
-| `REQUIRE_EMAIL_VERIFIED` | `false` 면 이메일 인증 없이도 글 · 댓글 가능 (기본 `true`, 비밀 값 아님) |
-| 애플 로그인 설정 | `docs/SOCIAL_LOGIN.md` 참고 |
+| `GEMINI_API_KEY` | AI 축구 챗봇 · AI 경기 리뷰 · 해외 기사 번역 (Google AI Studio 무료 키, 요즘 키는 `AQ.` 로 시작) |
+| `JWT_SECRET` | 로그인 토큰(JWT) 서명 키. 비우면 실행마다 임시 키, 운영은 64자 이상 무작위 값 필수 (위 'JWT 비밀 값') |
+| `SPRING_MAIL_HOST` · `SPRING_MAIL_USERNAME` · `SPRING_MAIL_PASSWORD` | 인증 · 재설정 메일 SMTP (Gmail 은 `smtp.gmail.com` + 앱 비밀번호). 없으면 메일 대신 서버 로그에 링크. 보내는 사람 표시는 `MAIL_FROM`(비밀 아님) |
+
+**설정 값 (비밀 아님 — 기본값으로 동작, 필요할 때만)**
+
+| 환경변수 | 기본값 | 용도 |
+|---|---|---|
+| `FOOTBALL_API_ENABLED` | `true` | football-data.org 자동 동기화 (토큰이 있어도 끄려면 `false`) |
+| `FOOTBALL_API_SEASON` | `2026` | 순위 화면 기본 시즌 (2026 = 2026-27 시즌) |
+| `FOOTBALL_API_LINEUPS` | `false` | `true` 면 경기 라인업을 football-data.org 에서 받음 (Deep Data 유료 플랜 필요, 기본은 "준비 중") |
+| `API_FOOTBALL_ENABLED` | `true` | API-Football 동기화 (키가 있어도 끄려면 `false`) |
+| `API_FOOTBALL_SEASON` | `2024` | API-Football 에서 받을 시즌 (무료 플랜은 2022~2024만, 유료면 빈 값 = 이번 시즌) |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Gemini 모델 이름 (AI Studio 표기 그대로 소문자, 404 가 나면 다른 Flash 모델로) |
+| `ADMIN_EMAILS` | (없음) | 서버를 켤 때 관리자로 지정할 회원 이메일 (쉼표로 여러 개) |
+| `REQUIRE_EMAIL_VERIFIED` | `true` | `false` 면 이메일 인증 없이도 글 · 댓글 가능 |
+| `FRONTEND_URL` | `http://localhost:5173` | 메일 속 링크 · 소셜 로그인 뒤 돌아갈 프론트엔드 주소 |
+| `COOKIE_SECURE` | `false` | https 로 배포하면 `true` (리프레시 토큰 쿠키 Secure) |
+| `KAKAO_SCOPE` | `profile_nickname` | 카카오 동의 항목 (이메일까지 받으면 `profile_nickname,account_email`) |
+| `PLAYER_PHOTO_FACE_DETECT` | `true` | 선수 사진 얼굴 인식(OpenCV). `false` 면 사진 위쪽 가운데 기준으로 자름 |
+| `SWAGGER_ENABLED` | `true` | 운영에서 API 문서(Swagger)를 숨기려면 `false` |
 
 ```gitignore
 ### Secrets ###
@@ -992,6 +1010,16 @@ frontend/dist/
 
 외부 데이터를 어디서 받아 어떻게 쓰는지, 기능별 동작 규칙입니다. 궁금한 주제를 펼쳐 보세요.
 
+**데이터 제공처 한눈에 (모두 무료 플랜 기준)**
+
+| 제공처 | 받는 것 | 무료 플랜 제한 | 키가 없으면 |
+|---|---|---|---|
+| football-data.org | 경기 · 순위 · 스쿼드 · 득점 순위 | 대회 12개, 분당 10회, 이번 시즌만, 라인업은 유료(Deep Data) | 경기 · 순위가 비어 있음 |
+| API-Football | 선수 세부 기록 (평점 · 태클 · 가로채기 · 선방 …) | 하루 100회, **2022~2024 시즌만** → 2024-25 시즌 기록(월드컵 2022 · 유로 2024) | 세부 기록에 키 안내만 |
+| Wikidata · 위키미디어 | 커리어 · 한글 이름 · 사진 · 등번호 | 키 없음 (요청 간격만 지킴) | - |
+| 네이버 API 허브 · 해외 RSS | 해외축구 뉴스 | 네이버는 하루 호출 한도 있음, RSS 는 키 없음 | 국내 뉴스가 비어 있음 (해외 기사는 그대로) |
+| Google Gemini | 챗봇 · AI 리뷰 · 기사 번역 | 무료 등급 분당 · 하루 한도 | 챗봇 · 리뷰 꺼짐, 기사 원문 |
+
 <details>
 <summary><b>경기 · 순위</b></summary>
 
@@ -1019,7 +1047,7 @@ frontend/dist/
   순위표는 그 리그 경기만(`standing.form`), 경기일정 · 경기 상세는 모든 대회를 합친 최근 5경기(`team.recent_form`, `V12`)를 보여 줍니다. 왼쪽이 오래된 경기, 오른쪽이 가장 최근 경기이고 승부차기는 이긴 팀을 승으로 셉니다.
 - **득점 · 도움 순위**: 3시간마다 받아 두는 대회별 득점 순위(football-data.org `GET /competitions/{code}/scorers`, 무료 플랜 최대 100명, `player_stat` 테이블)로 계산합니다. 득점은 골 → 도움 → 경기 수 적은 순, 도움은 도움 → 골 → 경기 수 적은 순으로 정렬합니다. 도움 순위는 이 100명 안에서만 매겨져서 골 없이 도움만 많은 선수는 빠질 수 있습니다.
   지난 월드컵(2022 · 2018) · 챔스(2025-26 · 2024-25) · 유로(2024 · 2020 · 2016) 득점 · 도움 순위는 API 로 받을 수 없어서 `frontend/src/utils/pastTournaments.js` 의 `leaders` 에 ESPN · UEFA 대회 기록을 적어 두었습니다(골 또는 도움 한 가지만 있어서 그 대회는 다른 열을 숨김). 월드컵 · 유로는 시즌을 "2026 대회"처럼 한 해로 표시하고, 서버가 경기 없는 대회를 올해 시즌(설정값)으로 줄 때는 실제 대회 연도로 보정합니다(유로는 4의 배수 해 → 2026 이면 "2028", 월드컵은 2026 · 2030 …, `utils/leagues.js` 의 `tournamentYear`).
-- **통계**: 팀 기록(`/api/leagues/{id}/team-stats`)은 저장된 그 시즌의 끝난 경기 스코어로 서버에서 계산합니다(`football/stats/TeamStatsService`, 킥오프 순으로 연승 · 무패를 셈, 승부차기는 무승부). 슈팅 · 점유율 같은 경기 통계와 태클 · 선방 같은 선수 세부 기록은 football-data.org 무료 플랜에 없어서 다루지 않습니다(API-Football 같은 다른 제공처를 붙이면 추가 가능). 선수 기록은 득점 · 도움 순위와 같은 `player_stat` 에서 `type=points`(골+도움), `role`(포지션) 로 다시 매깁니다.
+- **통계**: 팀 기록(`/api/leagues/{id}/team-stats`)은 저장된 그 시즌의 끝난 경기 스코어로 서버에서 계산합니다(`football/stats/TeamStatsService`, 킥오프 순으로 연승 · 무패를 셈, 승부차기는 무승부). 선수 기록의 득점 · 도움 · 공격포인트는 득점 순위와 같은 `player_stat` 에서 `type=points`(골+도움), `role`(포지션)로 다시 매기고, 평점 · 태클 · 선방 같은 세부 기록은 아래 API-Football 기록을 씁니다. 슈팅 · 점유율 같은 경기 통계는 아직 없습니다.
 - **선수 세부 기록 (API-Football)**: [API-Football](https://www.api-football.com/) 무료 플랜(하루 100회)의 `GET /players?league=&season=&page=`(1페이지 = 20명)를 받아 `player_detail_stat` 에 저장합니다(`external/apifootball`). 한 리그가 25~40페이지라서 20분마다 최대 8페이지씩 나눠 받고, 다음에 받을 페이지는 `api_football_sync` 에 기억합니다. 하루 사용량은 Redis 에 세고(설정 `apifootball.daily-limit`, 기본 90) 응답 헤더 `x-ratelimit-requests-remaining` 도 확인합니다. 받을 리그와 순서는 `apifootball.leagues`(football-data 대회 ID → API-Football 리그 ID). **무료 플랜은 2022~2024 시즌만 열려 있어서** 받을 시즌을 `apifootball.season`(기본 2024 = 2024-25 시즌, 환경변수 `API_FOOTBALL_SEASON`)으로 정하고, 월드컵 · 유로는 `season-overrides`(월드컵 2022 · 유로 2024)로 따로 정합니다. 화면에는 "2024-25 시즌 기록" 표시와 함께 이번 시즌과 다르다는 안내가 나옵니다(유료 플랜이면 `season:` 을 비우면 이번 시즌). 열리지 않은 시즌을 요청하면 `errors.plan` 오류를 기억해 화면에 안내하고 그 리그는 하루 쉽니다. 사이트 선수와는 이 리그 이번 시즌 순위표 팀의 선수단에서 이름(악센트 · 순서 · 하이픈 무시)이 하나로 맞을 때만 이어 줍니다(그사이 리그를 떠난 선수는 영문 이름으로).
 - **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 대회 이름은 아는 대회면 한글로 바꿔 보여 줍니다(`FootballSyncService.koreanLeagueName`). 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
   플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
