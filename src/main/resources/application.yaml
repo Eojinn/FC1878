@@ -63,7 +63,8 @@ apifootball:
   base-url: https://v3.football.api-sports.io   # API-Sports 대시보드에서 받은 키 기준 (RapidAPI 키는 주소 · 헤더가 다름)
   key: ${API_FOOTBALL_KEY:}                     # 환경변수나 config/application.yaml 로만 넣기
   daily-limit: 90                               # 하루에 쓸 최대 요청 수 (무료 100회 중 직접 테스트할 여유 10회)
-  pages-per-run: 8                              # 한 번 돌 때 받을 최대 페이지 수 (1페이지 = 선수 20명)
+  pages-per-run: 8                              # 한 번 돌 때 보낼 최대 요청 수 (팀 목록 1회 + 팀별 선수 기록 1페이지 = 20명)
+  max-pages: 3                                  # 한 팀에서 받을 최대 페이지 (무료 플랜은 page 3까지만, 팀 선수단은 보통 2페이지)
   sync-ms: 1200000                              # 20분마다
   initial-delay-ms: 900000                      # 서버 시작 15분 뒤부터 (다른 동기화가 먼저 끝나게)
   refresh-hours: 24                             # 리그 하나를 다 받으면 하루 뒤에 다시
@@ -74,7 +75,7 @@ apifootball:
   season-overrides:
     2000: 2022   # 월드컵 2022
     2018: 2024   # 유로 2024
-  # football-data.org 대회 ID → API-Football 리그 ID (위에서부터 먼저 받음. 하루 100회로는 하루 2~3개 리그를 새로 받음)
+  # football-data.org 대회 ID → API-Football 리그 ID (위에서부터 먼저 받음. 리그 하나 ≈ 팀 수 × 2 + 1회라 하루 100회로 하루 2개 리그쯤)
   leagues:
     2021: 39     # 프리미어리그
     2014: 140    # 라리가

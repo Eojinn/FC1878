@@ -43,7 +43,7 @@ class DetailLeaderServiceTest {
     @BeforeEach
     void setUp() {
         league = league(1, 2021, "Premier League");
-        ApiFootballProperties props = new ApiFootballProperties(true, null, "abc123", null, null, null, Map.of(2021, 39), 2024, null);
+        ApiFootballProperties props = new ApiFootballProperties(true, null, "abc123", null, null, null, Map.of(2021, 39), 2024, null, null);
         FootballApiProperties footballProps = new FootballApiProperties(true, "http://x", null, 2026, List.of("PL"));
         service = new DetailLeaderService(leagueRepository, statRepository, syncRepository, props, queryService, footballProps);
         when(queryService.defaultSeason(1L, 2026)).thenReturn(2026);

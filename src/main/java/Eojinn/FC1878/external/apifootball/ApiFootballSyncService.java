@@ -27,8 +27,9 @@ import java.util.function.Function;
 
 /**
  * 선수 세부 기록 동기화 (API-Football, 무료 플랜 하루 100회).
- * 서버 시작 15분 뒤부터 20분마다: 하루 한도가 남아 있으면 리그를 하나 골라 선수 기록 페이지(1페이지 = 20명)를 몇 장씩 받아 저장.
- * 리그 하나(25~40페이지)를 다 받으면 refresh-hours 뒤에 다시 받음. 설정 순서가 앞인 리그부터.
+ * 서버 시작 15분 뒤부터 20분마다: 하루 한도가 남아 있으면 리그를 하나 골라, 팀 목록(1회) → 팀마다 선수 기록(팀당 보통 2페이지,
+ * 1페이지 = 20명)을 몇 번씩 받아 저장. 무료 플랜은 page 를 3까지만 받아서 리그 전체 대신 팀별로 받음.
+ * 리그 하나(프리미어리그 20팀 ≈ 41회)를 다 받으면 refresh-hours 뒤에 다시 받음. 설정 순서가 앞인 리그부터.
  * 플랜 제한 같은 오류가 나면 그 리그는 하루 쉬고, 화면에 안내가 나오도록 오류를 기억해 둠
  */
 @Slf4j
@@ -69,7 +70,7 @@ public class ApiFootballSyncService {
             requests++;
         }
         if (requests > 0) {
-            log.info("API-Football 선수 기록: 요청 {}회 중 {}페이지 저장, 오류 {}회 (오늘 {}회 사용)",
+            log.info("API-Football 선수 기록: 요청 {}회 중 {}회 성공, 오류 {}회 (오늘 {}회 사용)",
                     requests, saved, requests - saved, budget.usedToday());
         }
     }
@@ -106,27 +107,57 @@ public class ApiFootballSyncService {
         return fresh != null ? fresh : stale;
     }
 
-    /** 한 페이지 받아서 저장하고 진행 상황 기록. @return 저장했으면 true, 오류면 false */
+    /**
+     * 요청 1회: 팀 목록이 아직 없으면 리그 · 시즌 팀 목록을, 있으면 지금 팀의 선수 기록 한 페이지를 받아 저장하고 진행 상황 기록.
+     * (무료 플랜은 page 3까지만이라 리그 전체 대신 팀별로 받음)
+     *
+     * @return 성공했으면 true, 오류면 false
+     */
     private boolean fetchPage(Target t) {
+        if (!t.sync().inProgress()) return fetchTeams(t);
+        Integer team = t.sync().currentTeam();
         int page = t.sync().getNextPage();
-        PageResult res = client.players(t.apiLeagueId(), t.season(), page);
+        PageResult res = client.players(team, t.season(), page);
         budget.spent(res.remainingToday());
         LocalDateTime now = LocalDateTime.now();
         tx.executeWithoutResult(s -> {
-            ApiFootballSync sync = t.sync().getId() == null ? t.sync()
-                    : syncRepository.findById(t.sync().getId()).orElse(t.sync());
+            ApiFootballSync sync = reload(t.sync());
             if (res.error() != null || res.body() == null) {
-                log.warn("API-Football 오류 league={} season={} page={}: {}", t.league().getName(), t.season(), page, res.error());
+                log.warn("API-Football 오류 league={} season={} team={} page={}: {}", t.league().getName(), t.season(), team, page, res.error());
                 sync.failed(res.error());
             } else {
                 List<PlayerEntry> entries = res.body().response() == null ? List.of() : res.body().response();
                 for (PlayerEntry entry : entries) save(t, entry);
                 Integer total = res.body().paging() == null ? null : res.body().paging().total();
-                sync.pageDone(page, total, now);
+                sync.pageDone(page, total, props.maxPages(), now);
             }
             syncRepository.save(sync);
         });
         return res.error() == null && res.body() != null;
+    }
+
+    /** 리그 · 시즌 팀 목록 받기 (요청 1회) */
+    private boolean fetchTeams(Target t) {
+        ApiFootballClient.TeamsResult res = client.teams(t.apiLeagueId(), t.season());
+        budget.spent(res.remainingToday());
+        LocalDateTime now = LocalDateTime.now();
+        tx.executeWithoutResult(s -> {
+            ApiFootballSync sync = reload(t.sync());
+            if (res.error() != null) {
+                log.warn("API-Football 팀 목록 오류 league={} season={}: {}", t.league().getName(), t.season(), res.error());
+                sync.failed(res.error());
+            } else {
+                log.info("API-Football {} {} 시즌 팀 {}개 — 팀별로 선수 기록을 받아요", t.league().getName(), t.season(), res.teamIds().size());
+                sync.teamsLoaded(res.teamIds(), now);
+            }
+            syncRepository.save(sync);
+        });
+        return res.error() == null;
+    }
+
+    /** 진행 상황 줄을 이 트랜잭션에서 다시 읽기 (처음 받는 리그면 새 줄 그대로) */
+    private ApiFootballSync reload(ApiFootballSync sync) {
+        return sync.getId() == null ? sync : syncRepository.findById(sync.getId()).orElse(sync);
     }
 
     /** 선수 한 명 저장 (이 리그에서 뛴 기록이 없으면 건너뜀) */

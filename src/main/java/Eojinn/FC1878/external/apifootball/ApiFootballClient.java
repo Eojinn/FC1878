@@ -1,6 +1,8 @@
 package Eojinn.FC1878.external.apifootball;
 
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.PlayersResponse;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.TeamEntry;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.TeamsResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -9,7 +11,9 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * API-Football v3 클라이언트 (API-Sports 직접 가입 기준: 헤더 x-apisports-key, GET 요청만).
@@ -46,31 +50,61 @@ public class ApiFootballClient {
     }
 
     /**
-     * 리그 · 시즌 선수 기록 한 페이지 (20명, 요청 1회).
+     * 리그 · 시즌 참가 팀 ID 목록 (요청 1회). 무료 플랜은 선수 목록을 page 3(60명)까지만 줘서 팀별로 받으려고 씀
+     */
+    public TeamsResult teams(int apiLeagueId, int season) {
+        throttle();
+        try {
+            ResponseEntity<TeamsResponse> res = restClient.get()
+                    .uri(u -> u.path("/teams").queryParam("league", apiLeagueId).queryParam("season", season).build())
+                    .retrieve()
+                    .toEntity(TeamsResponse.class);
+            Integer remaining = remaining(res);
+            TeamsResponse body = res.getBody();
+            if (body == null) return new TeamsResult(List.of(), remaining, "빈 응답");
+            List<Integer> ids = body.response() == null ? List.of() : body.response().stream()
+                    .map(TeamEntry::team).filter(Objects::nonNull).map(ApiFootballDtos.TeamInfo::id)
+                    .filter(Objects::nonNull).distinct().toList();
+            return new TeamsResult(ids, remaining, errorText(body.errors()));
+        } catch (RestClientResponseException e) {
+            log.warn("API-Football 팀 목록 실패 league={} season={} status={}", apiLeagueId, season, e.getStatusCode().value());
+            return new TeamsResult(List.of(), null, "HTTP " + e.getStatusCode().value());
+        } catch (RestClientException e) {
+            log.warn("API-Football 팀 목록 실패 league={} season={}: {}", apiLeagueId, season, e.getMessage());
+            return new TeamsResult(List.of(), null, "연결 실패");
+        }
+    }
+
+    /**
+     * 팀 · 시즌 선수 기록 한 페이지 (20명, 요청 1회). 기록에는 그 시즌 여러 대회가 섞여 있어서 쓰는 쪽에서 리그로 거름.
      * remainingToday: 응답 헤더 x-ratelimit-requests-remaining (오늘 남은 요청 수, 모르면 null)
      * error: 플랜 제한 · 키 오류 같은 문제 (없으면 null)
      */
-    public PageResult players(int apiLeagueId, int season, int page) {
+    public PageResult players(int apiTeamId, int season, int page) {
         throttle();
         try {
             ResponseEntity<PlayersResponse> res = restClient.get()
                     .uri(u -> u.path("/players")
-                            .queryParam("league", apiLeagueId)
+                            .queryParam("team", apiTeamId)
                             .queryParam("season", season)
                             .queryParam("page", page)
                             .build())
                     .retrieve()
                     .toEntity(PlayersResponse.class);
-            Integer remaining = parseInt(res.getHeaders().getFirst("x-ratelimit-requests-remaining"));
             PlayersResponse body = res.getBody();
-            return new PageResult(body, remaining, body == null ? "빈 응답" : errorText(body.errors()));
+            return new PageResult(body, remaining(res), body == null ? "빈 응답" : errorText(body.errors()));
         } catch (RestClientResponseException e) {
-            log.warn("API-Football 요청 실패 league={} season={} page={} status={}", apiLeagueId, season, page, e.getStatusCode().value());
+            log.warn("API-Football 요청 실패 team={} season={} page={} status={}", apiTeamId, season, page, e.getStatusCode().value());
             return new PageResult(null, null, "HTTP " + e.getStatusCode().value());
         } catch (RestClientException e) {
-            log.warn("API-Football 요청 실패 league={} season={} page={}: {}", apiLeagueId, season, page, e.getMessage());
+            log.warn("API-Football 요청 실패 team={} season={} page={}: {}", apiTeamId, season, page, e.getMessage());
             return new PageResult(null, null, "연결 실패");
         }
+    }
+
+    /** 응답 헤더의 오늘 남은 요청 수 */
+    private static Integer remaining(ResponseEntity<?> res) {
+        return parseInt(res.getHeaders().getFirst("x-ratelimit-requests-remaining"));
     }
 
     /**
@@ -104,5 +138,9 @@ public class ApiFootballClient {
 
     /** 한 페이지 결과 */
     public record PageResult(PlayersResponse body, Integer remainingToday, String error) {
+    }
+
+    /** 팀 목록 결과 (teamIds: API-Football 팀 ID) */
+    public record TeamsResult(List<Integer> teamIds, Integer remainingToday, String error) {
     }
 }

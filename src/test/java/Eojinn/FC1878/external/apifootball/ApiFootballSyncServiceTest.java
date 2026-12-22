@@ -86,49 +86,74 @@ class ApiFootballSyncServiceTest {
     }
 
     @Test
-    @DisplayName("진행 상황: 마지막 페이지를 받으면 끝낸 시각을 적고 처음으로, 오류면 처음부터")
+    @DisplayName("진행 상황: 팀 목록 → 팀마다 마지막 페이지(전체와 page 3 제한 중 작은 쪽)까지 → 다음 팀, 마지막 팀이면 끝낸 시각")
     void syncProgress() {
-        ApiFootballSync s = ApiFootballSync.start(null, 2026);
-        LocalDateTime now = LocalDateTime.of(2026, 12, 18, 12, 0);
+        ApiFootballSync s = ApiFootballSync.start(null, 2024);
+        LocalDateTime now = LocalDateTime.of(2026, 12, 22, 12, 0);
         assertThat(s.inProgress()).isFalse();
+        assertThat(s.currentTeam()).isNull();
 
-        s.pageDone(1, 4, now);
+        s.teamsLoaded(List.of(33, 40), now);
+        assertThat(s.inProgress()).isTrue();
+        assertThat(s.currentTeam()).isEqualTo(33);
+        assertThat(s.progressPercent()).isZero();
+
+        s.pageDone(1, 2, 3, now);                 // 33번 팀 1/2 페이지
         assertThat(s.getNextPage()).isEqualTo(2);
-        assertThat(s.progressPercent()).isEqualTo(25);
-        assertThat(s.getCompletedAt()).isNull();
+        assertThat(s.currentTeam()).isEqualTo(33);
 
-        s.pageDone(4, 4, now);
+        s.pageDone(2, 2, 3, now);                 // 33번 팀 끝 → 40번 팀
+        assertThat(s.currentTeam()).isEqualTo(40);
         assertThat(s.getNextPage()).isEqualTo(1);
+        assertThat(s.progressPercent()).isEqualTo(50);
+
+        s.pageDone(1, 5, 1, now);                 // 전체 5페이지라도 최대 1페이지까지만 → 마지막 팀 끝
+        assertThat(s.inProgress()).isFalse();
         assertThat(s.getCompletedAt()).isEqualTo(now);
         assertThat(s.progressPercent()).isNull();
+    }
 
-        s.pageDone(1, 4, now);
-        s.failed("plan: no access");
-        assertThat(s.getNextPage()).isEqualTo(1);
-        assertThat(s.getLastError()).isEqualTo("plan: no access");
+    @Test
+    @DisplayName("오류가 나도 어디까지 받았는지는 그대로 (하루 쉬고 이어서), 팀이 없으면 바로 끝")
+    void syncFailureKeepsPosition() {
+        ApiFootballSync s = ApiFootballSync.start(null, 2024);
+        LocalDateTime now = LocalDateTime.of(2026, 12, 22, 12, 0);
+        s.teamsLoaded(List.of(1, 2, 3), now);
+        s.pageDone(1, 1, 3, now);
+        s.failed("plan: limit");
+        assertThat(s.getLastError()).isEqualTo("plan: limit");
+        assertThat(s.currentTeam()).isEqualTo(2);
+        s.pageDone(1, 1, 3, now);
+        assertThat(s.getLastError()).isNull();
+
+        ApiFootballSync empty = ApiFootballSync.start(null, 2024);
+        empty.teamsLoaded(List.of(), now);
+        assertThat(empty.inProgress()).isFalse();
+        assertThat(empty.getCompletedAt()).isEqualTo(now);
     }
 
     @Test
     @DisplayName("설정: 빈 값은 기본값, 키에 예시 문구가 있으면 시작할 때 오류")
     void properties() {
-        ApiFootballProperties p = new ApiFootballProperties(true, null, " abc123 ", null, null, null, null, null, null);
+        ApiFootballProperties p = new ApiFootballProperties(true, null, " abc123 ", null, null, null, null, null, null, null);
         assertThat(p.baseUrl()).isEqualTo("https://v3.football.api-sports.io");
         assertThat(p.key()).isEqualTo("abc123");
         assertThat(p.dailyLimit()).isEqualTo(90);
+        assertThat(p.maxPages()).isEqualTo(3);
         assertThat(p.leagues()).isEmpty();
         assertThat(p.active()).isTrue();
-        assertThat(new ApiFootballProperties(false, null, "abc", null, null, null, null, null, null).active()).isFalse();
-        assertThat(new ApiFootballProperties(true, null, "", null, null, null, null, null, null).active()).isFalse();
-        assertThatThrownBy(() -> new ApiFootballProperties(true, null, "API-Football_키", null, null, null, null, null, null))
+        assertThat(new ApiFootballProperties(false, null, "abc", null, null, null, null, null, null, null).active()).isFalse();
+        assertThat(new ApiFootballProperties(true, null, "", null, null, null, null, null, null, null).active()).isFalse();
+        assertThatThrownBy(() -> new ApiFootballProperties(true, null, "API-Football_키", null, null, null, null, null, null, null))
                 .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     @DisplayName("받을 시즌: 대회별 지정 → 설정한 시즌 → 둘 다 없으면 이번 시즌")
     void seasonFor() {
-        ApiFootballProperties p = new ApiFootballProperties(true, null, "abc", null, null, null, null, 2024, Map.of(2000, 2022));
+        ApiFootballProperties p = new ApiFootballProperties(true, null, "abc", null, null, null, null, 2024, Map.of(2000, 2022), null);
         assertThat(p.seasonFor(2000, 2026)).isEqualTo(2022);
         assertThat(p.seasonFor(2021, 2026)).isEqualTo(2024);
-        assertThat(new ApiFootballProperties(true, null, "abc", null, null, null, null, null, null).seasonFor(2021, 2026)).isEqualTo(2026);
+        assertThat(new ApiFootballProperties(true, null, "abc", null, null, null, null, null, null, null).seasonFor(2021, 2026)).isEqualTo(2026);
     }
 }

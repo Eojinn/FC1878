@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * API-Football v3 응답 중 쓰는 부분만 (GET /players?league=&season=&page=).
+ * API-Football v3 응답 중 쓰는 부분만 (GET /teams?league=&season=, GET /players?team=&season=&page=).
  * 필드 이름은 API 그대로 (appearences · commited 처럼 철자가 틀린 것도 API 표기)
  */
 public final class ApiFootballDtos {
@@ -25,6 +25,15 @@ public final class ApiFootballDtos {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Paging(Integer current, Integer total) {
+    }
+
+    /** 리그 · 시즌 참가 팀 목록 (GET /teams?league=&season=) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record TeamsResponse(Object errors, Integer results, List<TeamEntry> response) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record TeamEntry(TeamInfo team) {
     }
 
     /** 선수 한 명: 기본 정보 + 대회 · 팀별 기록 (시즌 중 이적하면 팀마다 한 줄씩) */

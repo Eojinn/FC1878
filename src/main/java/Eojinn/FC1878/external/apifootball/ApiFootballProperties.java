@@ -19,11 +19,12 @@ import java.util.Map;
  * @param season      받을 시즌 (시즌 시작 연도). 무료 플랜은 지난 시즌만 열려 있어서(예: 2022~2024) 직접 정함.
  *                    비우면 순위표와 같은 이번 시즌 (유료 플랜용)
  * @param seasonOverrides 대회별로 시즌을 따로 정할 때 (football-data.org 대회 ID → 시즌). 월드컵 · 유로처럼 4년마다 열리는 대회용
+ * @param maxPages    한 팀에서 받을 최대 페이지 수 (무료 플랜은 page 3까지만 허용, 팀 선수단은 보통 2페이지)
  */
 @ConfigurationProperties(prefix = "apifootball")
 public record ApiFootballProperties(boolean enabled, String baseUrl, String key, Integer dailyLimit,
                                     Integer pagesPerRun, Integer refreshHours, Map<Integer, Integer> leagues,
-                                    Integer season, Map<Integer, Integer> seasonOverrides) {
+                                    Integer season, Map<Integer, Integer> seasonOverrides, Integer maxPages) {
 
     /** 비어 있는 값은 기본값으로, 키에 예시 문구 · 한글 같은 게 들어 있으면 서버 시작 때 바로 알려 줌 */
     public ApiFootballProperties {
@@ -37,6 +38,7 @@ public record ApiFootballProperties(boolean enabled, String baseUrl, String key,
         if (dailyLimit == null || dailyLimit <= 0) dailyLimit = 90;
         if (pagesPerRun == null || pagesPerRun <= 0) pagesPerRun = 8;
         if (refreshHours == null || refreshHours <= 0) refreshHours = 24;
+        if (maxPages == null || maxPages <= 0) maxPages = 3;
         leagues = leagues == null ? Map.of() : new LinkedHashMap<>(leagues);
         seasonOverrides = seasonOverrides == null ? Map.of() : Map.copyOf(seasonOverrides);
     }
