@@ -48,6 +48,10 @@ public class Player extends BaseTimeEntity {
 
     private LocalDateTime koreanNameCheckedAt;
 
+    /** Wikidata 번호 (Q…, 커리어를 생년월일로 확인해 찾았을 때 저장 → 다음부터 이름 검색 없이 바로) */
+    @Column(length = 20)
+    private String wikidataId;
+
     /** 등번호를 Wikidata 에서 찾아본 시각 (football-data 무료 데이터엔 등번호가 거의 없음) */
     private LocalDateTime shirtNumberCheckedAt;
 
@@ -116,6 +120,11 @@ public class Player extends BaseTimeEntity {
     }
 
     /** 한글 이름 조회 결과 기록 (못 찾았으면 koreanName 은 그대로 두고 시각만) */
+    /** 커리어로 확인한 Wikidata 번호 저장 */
+    public void markWikidataId(String qid) {
+        if (qid != null && qid.matches("Q\\d+")) this.wikidataId = qid;
+    }
+
     public void markKoreanName(String koreanName, LocalDateTime checkedAt) {
         if (koreanName != null && !koreanName.isBlank()) this.koreanName = koreanName.trim();
         this.koreanNameCheckedAt = checkedAt;

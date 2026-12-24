@@ -32,7 +32,7 @@
 - **Backend** : Spring Boot REST API + WebSocket(STOMP)
 - **Frontend** : React + Vite (`frontend/` 폴더, 실행 방법은 `frontend/README.md`)
 - **Infra** : Docker Compose(로컬 MySQL · Redis) · AWS (예정)
-- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V32
+- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V33
 
 <br/>
 
@@ -297,7 +297,7 @@ curl http://localhost:8080/actuator/health
 | `NaverNewsClientTest` | 네이버 뉴스 응답이 `text/plain` 으로 와도 JSON 으로 읽기, 모르는 칸 무시, 빈 응답 · JSON 아님 처리 |
 | `PlayerPhotoTest` | 선수 사진: Wikidata 사진 값에서 파일 이름 꺼내기, 이름 + 생년월일이 맞는 한 사람만, 줄인 이미지 · 출처 주소, 못 찾으면 기존 사진 유지 |
 | `FaceLocatorTest` | 얼굴 인식: OpenCV 불러오기, 얼굴 없는 사진은 비율만, 사진이 바뀌면 다시 분석, 이미지 아닌 파일 · 기능 꺼짐 처리 |
-| `CareerServiceTest` | 선수 커리어: 성공 · 못 찾음은 저장, Wikidata 시간 초과(검색 · 후보 고르기 · 소속팀 이력)는 `unavailable` 로 알리고 저장하지 않음 |
+| `CareerServiceTest` | 선수 커리어: 생년월일 · 성으로 찾기(흔한 이름 · 표기 차이), 저장한 번호로 바로 가져오기, 성공 · 못 찾음은 저장, Wikidata 시간 초과(검색 · 후보 고르기 · 소속팀 이력)는 `unavailable` 로 알리고 저장하지 않음 |
 | `TournamentTest` | 대회 경기 나누기: 조별리그 · 리그 페이즈 / 토너먼트, 라운드 순서(32강 → 16강 → … → 3·4위전 → 결승) |
 | `CompetitionSetupTest` | 대회 추가: 조 이름 정리(GROUP_A → A, "Matchday" 같은 조 아닌 값은 버림), 월드컵 · 유로는 스쿼드 동기화 대상(클럽 대회)에서 제외 |
 | `CompetitionNameTest` | 상대 전적 대회 이름: 아는 대회는 한글(UEFA Champions League → 챔피언스리그), 모르는 대회는 받은 이름 그대로 |
@@ -338,7 +338,7 @@ curl http://localhost:8080/actuator/health
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V32`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V33`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 · 포인트 랭킹 · 이용 정지 표시 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -414,7 +414,7 @@ FC1878
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
 │       ├── face                  # OpenCV 정면 얼굴 인식 모델 (Haar cascade)
-│       └── db/migration          # Flyway SQL (V1__init.sql … V32)
+│       └── db/migration          # Flyway SQL (V1__init.sql … V33)
 └── frontend                      # React + Vite
     ├── public                    # 브라우저 탭 아이콘 (favicon, 방패 로고) · 홈 화면 아이콘
     └── src
@@ -464,7 +464,7 @@ flowchart TB
 
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
-        mysql[("MySQL<br/>Flyway V1~V32")]
+        mysql[("MySQL<br/>Flyway V1~V33")]
         redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹<br/>이용 정지 · API 사용량")]
         files[("uploads/<br/>게시글 이미지")]
     end
@@ -514,7 +514,7 @@ football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5�
 
 ## 🗄️ DB 구조
 
-MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V32`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
+MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V33`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
 그림은 GitHub 에서 자동으로 그려집니다(Mermaid). `PK` 기본 키 · `FK` 외래 키 · `UK` 중복 금지.
 
 <details>
@@ -833,7 +833,7 @@ erDiagram
 - **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
 - **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
 - **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
-- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V33__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V34__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
 
 <details>
 <summary><b>Redis (DB 밖에 따로 저장하는 값)</b></summary>
@@ -1120,7 +1120,9 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 <summary><b>선수 커리어</b></summary>
 
 - 소속팀 이력 · 팀별 경기 · 골 · 국가대표 경력은 [Wikidata](https://www.wikidata.org)(누구나 편집하는 공개 데이터, CC0)에서 가져옵니다. 별도 키는 필요 없습니다.
-- 이름으로 후보를 찾은 뒤 **축구 선수 + 생년월일**(DB 선수) 또는 **한국 국적**(해외파 · 이적시장 선수)으로 한 명을 고릅니다. 생년월일이 맞는 사람이 없으면 다른 선수를 보여 주지 않도록 "찾지 못함"으로 표시합니다.
+- 이름으로 후보를 찾은 뒤 **축구 선수 + 생년월일**(DB 선수) 또는 **한국 국적**(해외파 · 이적시장 선수)으로 한 명을 고릅니다. 후보는 **축구 선수만 검색**(`haswbstatement:P106=Q937857`, 20명)한 결과를 먼저, 일반 이름 검색(10개)을 뒤에 붙입니다. "João Gomes"처럼 흔한 이름은 일반 검색 상위가 동명이인 · 다른 분야 사람으로 차서 진짜 선수가 빠지기 때문입니다.
+- 이름으로 못 고르면 **생년월일이 같은 축구 선수** 중 성(마지막 낱말)이 겹치는 한 사람을 찾습니다(악센트 · 하이픈 무시, 여럿이면 두 낱말 이상 겹칠 때만). 표기가 달라 이름 검색에 안 걸리는 선수용입니다. 그래도 없으면 다른 선수를 보여 주지 않도록 "찾지 못함"으로 표시합니다.
+- 생년월일로 확인해서 찾은 사람의 Wikidata 번호(Q…)는 `player.wikidata_id` 에 저장하고, 다음부터는 이름 검색 없이 그 번호로 바로 가져옵니다.
 - 프로필 · 국적 · 소속팀 이력 질의 3개는 동시에 보냅니다(가상 스레드). Wikidata 가 붐빌 때 차례로 보내면 기다리는 시간이 세 배가 되기 때문입니다.
 - 같은 선수는 24시간(못 찾은 경우 1시간) 동안 서버 메모리에 저장해 두고 씁니다. Wikidata 가 응답하지 않아 확인하지 못한 경우(`unavailable`)는 "찾지 못함"과 구분해서 저장하지 않습니다.
 - Wikidata 는 사람이 편집하는 데이터라 경기 · 골 기록이 없는 구간이 있고, 최신 이적이 늦게 반영될 수 있습니다.

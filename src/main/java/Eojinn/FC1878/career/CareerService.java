@@ -19,7 +19,9 @@ import java.util.stream.Collectors;
 
 /**
  * 선수 커리어 (Wikidata).
- * 1) 이름으로 후보 검색 → 2) 축구 선수 + (생년월일 / 한국 국적)으로 한 명 고르기 → 3) 프로필·소속팀 이력 조회
+ * 1) 이름으로 후보 검색 (축구 선수만 검색 + 일반 검색) → 2) 축구 선수 + (생년월일 / 한국 국적)으로 한 명 고르기
+ *    → 이름으로 못 고르면 생년월일이 같은 축구 선수 중 이름이 겹치는 사람 → 3) 프로필·소속팀 이력 조회.
+ * Wikidata 번호(Q…)를 이미 알면(선수 정보에 저장해 둔 값) 검색 없이 바로 3)
  * 같은 선수는 하루 동안 메모리에 저장해 두고 씀 (못 찾은 경우는 1시간, Wikidata 가 응답하지 않은 경우는 저장 안 함).
  */
 @Service
@@ -54,19 +56,46 @@ public class CareerService {
         return res;
     }
 
+    /** Wikidata 번호(Q…)로 바로 커리어 가져오기 (이름 검색 없이). 형식이 이상하면 notFound */
+    public CareerResponse lookupById(String qid) {
+        if (qid == null || !qid.matches("Q\\d+")) return CareerResponse.notFound();
+        String key = "id|" + qid;
+        Cached hit = cache.get(key);
+        if (hit != null && hit.expiresAt().isAfter(Instant.now())) return hit.response();
+        CareerResponse res = fetchById(qid);
+        if (res == null) return CareerResponse.wikidataDown();
+        if (cache.size() > MAX_CACHE) cache.clear();
+        cache.put(key, new Cached(res, Instant.now().plus(res.found() ? TTL : MISS_TTL)));
+        return res;
+    }
+
     /**
      * Wikidata 에서 커리어 가져오기: 이름 검색 → 후보 중 축구 선수 고르기 → 프로필 · 국적 · 소속팀 이력 조회.
      * @return 커리어 (찾지 못했으면 notFound), Wikidata 연결 실패 · 시간 초과면 null
      */
     private CareerResponse fetch(String name, String lang, LocalDate birthDate, boolean preferKorea) {
-        List<String> candidates = wikidata.search(name, lang);
-        if (candidates == null) return null;
-        if (candidates.isEmpty()) return CareerResponse.notFound();
+        // 축구 선수만 검색한 결과를 먼저, 그다음 일반 이름 검색 결과 (흔한 이름이면 일반 검색 상위 10개가 다른 사람으로 참)
+        List<String> footballers = "en".equals(lang) ? wikidata.searchFootballers(name) : List.of();
+        List<String> general = wikidata.search(name, lang);
+        LinkedHashSet<String> merged = new LinkedHashSet<>();
+        if (footballers != null) merged.addAll(footballers);
+        if (general != null) merged.addAll(general);
+        List<String> candidates = List.copyOf(merged);
+        boolean searchFailed = footballers == null || general == null;
 
-        String qid = pick(candidates, birthDate, preferKorea);
+        String qid = candidates.isEmpty() ? null : pick(candidates, birthDate, preferKorea);
         if (UNAVAILABLE.equals(qid)) return null;
-        if (qid == null) return CareerResponse.notFound();
+        // 이름으로 못 찾았으면 생년월일이 같은 축구 선수 중 이름이 겹치는 사람 (표기가 달라도 찾게)
+        if (qid == null && birthDate != null) {
+            qid = byBirthDate(name, birthDate);
+            if (UNAVAILABLE.equals(qid)) return null;
+        }
+        if (qid == null) return searchFailed ? null : CareerResponse.notFound();
+        return fetchById(qid);
+    }
 
+    /** 고른 사람(Q 번호)의 프로필 · 국적 · 소속팀 이력. 연결 실패면 null */
+    private CareerResponse fetchById(String qid) {
         // 세 질의를 동시에 보냄 (차례로 보내면 Wikidata 가 붐빌 때 대기 시간이 세 배)
         List<Map<String, String>> profile, nation, career;
         try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -155,6 +184,59 @@ public class CareerService {
         }
         // 생년월일을 아는데 맞는 사람이 없으면 엉뚱한 선수를 보여 주지 않도록 포기
         return birthDate != null ? null : footballers.stream().findFirst().orElse(null);
+    }
+
+    /**
+     * 생년월일이 같은 축구 선수 중 이름이 겹치는 한 사람 (이름 검색이 표기 차이로 놓친 선수용).
+     * 연결 실패면 UNAVAILABLE, 없거나 여럿이면 null
+     */
+    private String byBirthDate(String name, LocalDate birthDate) {
+        List<Map<String, String>> rows = wikidata.query("""
+                SELECT ?p ?label ?alt WHERE {
+                  ?p wdt:P569 "%sT00:00:00Z"^^xsd:dateTime ; wdt:P106 wd:Q937857 .
+                  OPTIONAL { ?p rdfs:label ?label FILTER(LANG(?label) = "en") }
+                  OPTIONAL { ?p skos:altLabel ?alt FILTER(LANG(?alt) = "en") }
+                }
+                """.formatted(birthDate));
+        if (rows == null) return UNAVAILABLE;
+        Map<String, Set<String>> names = new LinkedHashMap<>();
+        for (Map<String, String> r : rows) {
+            if (r.get("p") == null) continue;
+            Set<String> set = names.computeIfAbsent(qidOf(r.get("p")), k -> new LinkedHashSet<>());
+            if (r.get("label") != null) set.add(r.get("label"));
+            if (r.get("alt") != null) set.add(r.get("alt"));
+        }
+        return pickByName(name, names);
+    }
+
+    /**
+     * 같은 생년월일 후보들 중 이름이 맞는 한 사람: 성(마지막 낱말)이 겹치는 후보가 하나면 그 사람,
+     * 여럿이면 낱말이 두 개 이상 겹치는 후보가 하나일 때만. 악센트 · 대소문자 · 하이픈은 무시
+     */
+    static String pickByName(String name, Map<String, Set<String>> namesByQid) {
+        List<String> ours = words(name);
+        if (ours.isEmpty()) return null;
+        String surname = ours.get(ours.size() - 1);
+        List<String> bySurname = new ArrayList<>();
+        List<String> byTwo = new ArrayList<>();
+        for (Map.Entry<String, Set<String>> e : namesByQid.entrySet()) {
+            Set<String> theirs = new HashSet<>();
+            for (String n : e.getValue()) theirs.addAll(words(n));
+            if (theirs.contains(surname)) bySurname.add(e.getKey());
+            if (ours.stream().filter(theirs::contains).count() >= 2) byTwo.add(e.getKey());
+        }
+        if (bySurname.size() == 1) return bySurname.get(0);
+        if (byTwo.size() == 1) return byTwo.get(0);
+        return null;
+    }
+
+    /** 이름 → 비교용 낱말 (악센트 제거, 소문자, 하이픈 · 점 등으로 나눔, 두 글자 이상만) */
+    static List<String> words(String name) {
+        if (name == null) return List.of();
+        String s = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+        if (s.isEmpty()) return List.of();
+        return Arrays.stream(s.split(" ")).filter(w -> w.length() >= 2).toList();
     }
 
     /* ===== SPARQL ===== */

@@ -29,18 +29,32 @@ public class CareerController {
     private final CareerService careerService;
     private final PlayerRepository playerRepository;
 
-    /** DB 선수의 커리어 (선수 페이지): 이름 · 생년월일 · 한국 선수 여부로 Wikidata 에서 정확한 사람을 찾음 */
+    /**
+     * DB 선수의 커리어 (선수 페이지): 저장해 둔 Wikidata 번호가 있으면 바로, 없으면 이름 · 생년월일 · 한국 선수 여부로 찾음.
+     * 생년월일로 확인해서 찾았으면 그 번호를 저장해 다음부터 검색 없이 (이름 표기가 달라 매번 못 찾는 일을 줄임)
+     */
     @GetMapping("/api/players/{id}/career")
     public CareerResponse playerCareer(@PathVariable Long id) {
         Player p = playerRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_INPUT, "선수를 찾을 수 없어요."));
         boolean korea = p.getNationality() != null && p.getNationality().toLowerCase(Locale.ROOT).contains("korea");
-        CareerResponse res = careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+        CareerResponse res = p.getWikidataId() != null
+                ? careerService.lookupById(p.getWikidataId())
+                : careerService.lookup(p.getName(), "en", p.getDateOfBirth(), korea);
+        if (!res.found()) return res;
+        boolean changed = false;
         // 커리어에서 한글 이름을 알게 됐으면 저장 → 다음부터 한글로 검색 가능
-        if (res.found() && res.koreanName() != null && p.getKoreanName() == null) {
+        if (res.koreanName() != null && p.getKoreanName() == null) {
             p.markKoreanName(res.koreanName(), LocalDateTime.now());
-            playerRepository.save(p);
+            changed = true;
         }
+        // 생년월일로 확인한 사람만 번호를 저장 (생년월일을 모르면 동명이인일 수 있어서 저장하지 않음)
+        if (p.getWikidataId() == null && p.getDateOfBirth() != null && res.wikidataId() != null
+                && p.getDateOfBirth().toString().equals(res.birthDate())) {
+            p.markWikidataId(res.wikidataId());
+            changed = true;
+        }
+        if (changed) playerRepository.save(p);
         return res;
     }
 

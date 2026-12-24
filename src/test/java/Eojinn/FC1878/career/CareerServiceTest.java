@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -114,5 +115,45 @@ class CareerServiceTest {
 
         service.lookup("Nobody", "en", null, false);
         verify(wikidata, times(1)).search(eq("Nobody"), anyString());
+    }
+
+    @Test
+    @DisplayName("이름 검색으로 못 고르면 생년월일이 같은 축구 선수 중 성이 같은 사람으로 찾음 (흔한 이름 · 표기 차이)")
+    void fallbackByBirthDate() {
+        LocalDate dob = LocalDate.parse("2001-02-12");
+        when(wikidata.searchFootballers("Joao Gomes")).thenReturn(List.of());
+        when(wikidata.search(eq("Joao Gomes"), anyString())).thenReturn(List.of());
+        // setUp 의 답(질의 내용으로 구분)보다 먼저: 생년월일 질의에는 후보 두 명
+        doReturn(List.of(
+                Map.of("p", "http://www.wikidata.org/entity/Q100", "label", "João Gomes", "alt", "João Victor Gomes da Silva"),
+                Map.of("p", "http://www.wikidata.org/entity/Q200", "label", "Someone Else")))
+                .when(wikidata).query(contains("wdt:P569 \"2001-02-12"));
+
+        CareerResponse r = service.lookup("Joao Gomes", "en", dob, false);
+
+        assertThat(r.found()).isTrue();
+        assertThat(r.wikidataId()).isEqualTo("Q100");
+    }
+
+    @Test
+    @DisplayName("저장해 둔 Wikidata 번호로 바로 가져옴 (이름 검색 안 함)")
+    void lookupById() {
+        CareerResponse r = service.lookupById("Q439722");
+        assertThat(r.found()).isTrue();
+        assertThat(r.wikidataId()).isEqualTo("Q439722");
+        verify(wikidata, never()).search(anyString(), anyString());
+        assertThat(service.lookupById("abc").found()).isFalse();
+    }
+
+    @Test
+    @DisplayName("같은 생년월일 후보 고르기: 성이 겹치는 사람이 하나면 그 사람, 여럿이면 두 낱말 이상 겹칠 때만")
+    void pickByName() {
+        assertThat(CareerService.pickByName("Nicolás Domínguez", Map.of(
+                "Q1", java.util.Set.of("Nicolas Dominguez"), "Q2", java.util.Set.of("Other Player")))).isEqualTo("Q1");
+        assertThat(CareerService.pickByName("Joao Gomes", Map.of(
+                "Q1", java.util.Set.of("João Gomes"), "Q2", java.util.Set.of("Pedro Gomes")))).isEqualTo("Q1");
+        assertThat(CareerService.pickByName("Danny Ward", Map.of(
+                "Q1", java.util.Set.of("Ward"), "Q2", java.util.Set.of("Joel Ward")))).isNull();
+        assertThat(CareerService.words("Heung-Min Son")).containsExactly("heung", "min", "son");
     }
 }

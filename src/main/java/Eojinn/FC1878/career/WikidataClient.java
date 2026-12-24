@@ -12,7 +12,8 @@ import java.util.*;
 
 /**
  * Wikidata (누구나 쓸 수 있는 공개 데이터, CC0) 조회.
- * - 이름 검색: https://www.wikidata.org/w/api.php?action=wbsearchentities
+ * - 이름 검색: https://www.wikidata.org/w/api.php?action=wbsearchentities (이름 · 별칭 앞부분 일치)
+ * - 축구 선수만 검색: action=query&list=search 에 haswbstatement:P106=Q937857 (직업 = 축구 선수) 조건
  * - 상세 질의: https://query.wikidata.org/sparql (SPARQL)
  * Wikidata 는 요청에 프로그램 이름(User-Agent)을 적도록 요구함.
  */
@@ -94,8 +95,47 @@ public class WikidataClient {
         }
     }
 
+    /**
+     * 축구 선수(직업 P106 = Q937857)만 이름으로 검색 → Q 번호 목록 (검색 순서 유지, 최대 20개).
+     * "João Gomes" · "Rodri" 처럼 흔한 이름은 일반 검색 상위 10개가 다른 사람으로 차서, 처음부터 축구 선수만 받으려고 씀.
+     * 결과가 없으면 빈 목록, 연결 실패 · 시간 초과면 null
+     */
+    public List<String> searchFootballers(String name) {
+        try {
+            QuerySearchResponse res = api.get()
+                    .uri(u -> u.path("/w/api.php")
+                            .queryParam("action", "query")
+                            .queryParam("list", "search")
+                            .queryParam("srsearch", "{q}")
+                            .queryParam("srnamespace", 0)
+                            .queryParam("srlimit", 20)
+                            .queryParam("format", "json")
+                            .build(name + " haswbstatement:P106=Q937857"))
+                    .retrieve()
+                    .body(QuerySearchResponse.class);
+            if (res == null || res.query() == null || res.query().search() == null) return List.of();
+            return res.query().search().stream().map(QueryHit::title)
+                    .filter(t -> t != null && t.matches("Q\\d+")).toList();
+        } catch (RestClientException e) {
+            log.warn("Wikidata 축구 선수 검색 실패 name={}: {}", name, e.getMessage());
+            return null;
+        }
+    }
+
     /** 이름 검색 응답 */
     record SearchResponse(List<SearchItem> search) {
+    }
+
+    /** 축구 선수 검색(list=search) 응답 */
+    record QuerySearchResponse(QueryPart query) {
+    }
+
+    /** 검색 결과 목록 */
+    record QueryPart(List<QueryHit> search) {
+    }
+
+    /** 검색 결과 한 개 (title = Q 번호) */
+    record QueryHit(String title) {
     }
 
     /** 이름 검색 결과 한 개 (Q 번호, 이름, 설명) */
