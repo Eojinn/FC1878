@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import Emblem from './Emblem';
@@ -8,6 +8,7 @@ import StateBox from './StateBox';
 import { POSITION_LABEL } from '../utils/countries';
 import { seasonText } from '../utils/leagues';
 import { DETAIL_RECORDS } from '../utils/playerRecords';
+import { hasPlayerPage, playerHref, rowClick } from '../utils/playerLink';
 
 /*
  * 선수 세부 기록 순위 (API-Football 에서 받아 둔 기록): 평점 · 태클 · 가로채기 · 블록 · 경합 승리 · 드리블 · 키패스 ·
@@ -51,13 +52,13 @@ function StatusNote({ status, empty }) {
   return null;
 }
 
-/** 선수 사진 + 이름 (사이트 선수와 이어졌으면 선수 페이지 링크 · 한글 이름) */
+/** 선수 사진 + 이름 (사이트 선수와 이어졌으면 선수 정보 화면 · 한글 이름, 아니면 이름으로 선수 검색) */
 function PlayerCell({ row }) {
   return (
     <span className="leaders-player">
       <PlayerAvatar src={row.photoUrl} focus={row.photoFocus} name={row.name} role={row.role} size={38} />
       <span className="leaders-player__line">
-        {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
+        <Link to={playerHref(row)} title={hasPlayerPage(row) ? '선수 정보 보기' : '선수 검색으로 찾기'}>{row.name}</Link>
         {row.korean && <KorBadge />}
       </span>
       {row.koreanName && <span className="muted small">{row.koreanName}</span>}
@@ -68,6 +69,7 @@ function PlayerCell({ row }) {
 
 /** 세부 기록 순위표 (record: DETAIL_RECORDS 의 key, role: GK · DF · MF · FW 또는 null) */
 export default function DetailLeadersTable({ league, record, role }) {
+  const navigate = useNavigate();
   const meta = DETAIL_RECORDS.find((r) => r.key === record) ?? DETAIL_RECORDS[0];
   const { data, loading, error } = useAsync(
     () => (league ? api.playerStats(league.id, meta.key, role) : Promise.resolve(null)), [league?.id, meta.key, role]);
@@ -130,8 +132,8 @@ export default function DetailLeadersTable({ league, record, role }) {
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={`${r.name}-${i}`}
-                    className={[i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : '', r.korean ? 'is-korean' : ''].filter(Boolean).join(' ') || undefined}>
+                <tr key={`${r.name}-${i}`} onClick={rowClick(navigate, playerHref(r))}
+                    className={['is-clickable', i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : '', r.korean ? 'is-korean' : ''].filter(Boolean).join(' ')}>
                   <td className="rank-num">{r.rank}</td>
                   <td className="left"><PlayerCell row={r} /></td>
                   <td className="left col-team">

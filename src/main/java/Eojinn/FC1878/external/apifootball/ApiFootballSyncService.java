@@ -52,11 +52,14 @@ public class ApiFootballSyncService {
 
     /** 이번 실행 동안 쓰는 리그별 "이름 → 사이트 선수" 목록 (실행마다 새로 만듦) */
     private final Map<Long, Map<String, List<Player>>> nameIndex = new HashMap<>();
+    /** 리그에서 못 찾았을 때 쓰는 전체 선수 "이름 → 사이트 선수" 목록 (그사이 다른 리그로 옮긴 선수용, 실행마다 한 번만 만듦) */
+    private Map<String, List<Player>> allIndex;
 
     /** 주기적으로 실행: 한도 안에서 페이지 몇 장 받기 */
     @Scheduled(initialDelayString = "${apifootball.initial-delay-ms:900000}", fixedDelayString = "${apifootball.sync-ms:1200000}")
     public void run() {
         nameIndex.clear();
+        allIndex = null;
         int requests = 0, saved = 0;
         while (requests < props.pagesPerRun() && budget.available()) {
             Target target = pickTarget();
@@ -262,9 +265,19 @@ public class ApiFootballSyncService {
 
     // ---------- 사이트 선수와 이름 맞추기 ----------
 
-    /** API 선수를 사이트 선수(이 리그 이번 시즌 순위표 팀의 선수단)와 이름으로 맞춤. 하나로 딱 정해질 때만 (그사이 리그를 떠난 선수는 못 찾음) */
+    /**
+     * API 선수를 사이트 선수와 이름으로 맞춤 (하나로 딱 정해질 때만): 먼저 이 리그 이번 시즌 순위표 팀의 선수단에서,
+     * 없으면 사이트 전체 선수에서 (지난 시즌 기록이라 그사이 다른 리그로 옮긴 선수도 선수 정보 화면으로 이어지게)
+     */
     private Player match(Long leagueId, Integer season, PlayerEntry entry) {
-        Map<String, List<Player>> index = nameIndex.computeIfAbsent(leagueId, id -> buildIndex(id, season));
+        Player hit = matchIn(nameIndex.computeIfAbsent(leagueId, id -> buildIndex(id, season)), entry);
+        if (hit != null) return hit;
+        if (allIndex == null) allIndex = index(playerRepository.findAll());
+        return matchIn(allIndex, entry);
+    }
+
+    /** 이름 열쇠로 찾아 하나로 정해지면 그 선수, 없거나 여럿이면 null */
+    private static Player matchIn(Map<String, List<Player>> index, PlayerEntry entry) {
         Set<Long> found = new LinkedHashSet<>();
         Player hit = null;
         for (String k : nameKeys(entry.player().firstname(), entry.player().lastname(), entry.player().name())) {
@@ -277,14 +290,19 @@ public class ApiFootballSyncService {
 
     /** 리그 순위표 팀들의 선수단으로 "이름 열쇠 → 선수" 목록 만들기 */
     private Map<String, List<Player>> buildIndex(Long leagueId, Integer season) {
-        Map<String, List<Player>> index = new HashMap<>();
-        standingRepository.findTable(leagueId, season).stream()
+        return index(standingRepository.findTable(leagueId, season).stream()
                 .map(s -> s.getTeam().getId()).distinct()
                 .flatMap(teamId -> playerRepository.findByTeamId(teamId).stream())
-                .forEach(p -> {
-                    String k = key(p.getName());
-                    if (k != null) index.computeIfAbsent(k, x -> new ArrayList<>()).add(p);
-                });
+                .toList());
+    }
+
+    /** 선수 목록 → "이름 열쇠 → 선수" */
+    static Map<String, List<Player>> index(List<Player> players) {
+        Map<String, List<Player>> index = new HashMap<>();
+        for (Player p : players) {
+            String k = key(p.getName());
+            if (k != null) index.computeIfAbsent(k, x -> new ArrayList<>()).add(p);
+        }
         return index;
     }
 

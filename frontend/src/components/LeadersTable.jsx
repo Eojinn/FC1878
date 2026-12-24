@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAsync } from '../hooks/useAsync';
 import Emblem from './Emblem';
@@ -8,6 +8,7 @@ import StateBox from './StateBox';
 import { pastLeaders } from '../utils/pastTournaments';
 import { seasonText } from '../utils/leagues';
 import { POSITION_LABEL } from '../utils/countries';
+import { hasPlayerPage, playerHref, rowClick } from '../utils/playerLink';
 
 /* 순위 · 통계 페이지의 득점 · 도움 · 공격포인트 순위 (리그별, 상위 50명, 포지션별로도) */
 
@@ -35,13 +36,13 @@ function TeamLink({ team, size = 20 }) {
     : <span className="team-cell">{inner}</span>;
 }
 
-/** 선수 사진 + 이름 (한글 이름이 있으면 함께, 한국 선수면 KOR 배지) */
+/** 선수 사진 + 이름 (한글 이름이 있으면 함께, 한국 선수면 KOR 배지). 이름을 누르면 선수 정보 화면 (사이트 선수가 아니면 검색) */
 function PlayerName({ row }) {
   return (
     <span className="leaders-player">
       {row.role && <PlayerAvatar src={row.photoUrl} focus={row.photoFocus} name={row.name} role={row.role} size={38} />}
       <span className="leaders-player__line">
-        {row.playerId ? <Link to={`/players/${row.playerId}`}>{row.name}</Link> : <span>{row.name}</span>}
+        <Link to={playerHref(row)} title={hasPlayerPage(row) ? '선수 정보 보기' : '선수 검색으로 찾기'}>{row.name}</Link>
         {row.korean && <KorBadge />}
       </span>
       {row.koreanName && <span className="muted small">{row.koreanName}</span>}
@@ -52,20 +53,22 @@ function PlayerName({ row }) {
 
 /** 1 ~ 3위 카드 */
 function Podium({ rows, meta }) {
+  const navigate = useNavigate();
   const top = rows.filter((r) => r.rank <= 3).slice(0, 3);
   if (top.length === 0) return null;
   return (
     <div className="leaders-podium">
       {top.map((r) => (
-        <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank}` + (r.korean ? ' is-korean' : '')}>
+        // 카드 어디를 눌러도 선수 정보 화면으로
+        <div key={r.playerId ?? r.name} className={`leaders-podium__card is-rank${r.rank} is-clickable` + (r.korean ? ' is-korean' : '')}
+             onClick={rowClick(navigate, playerHref(r))}>
           <span className="leaders-podium__rank">{r.rank}위</span>
           {r.photoUrl
             ? <PlayerAvatar src={r.photoUrl} focus={r.photoFocus} name={r.name} size={52} />
             : <Emblem src={r.team?.logoUrl} name={r.team?.name ?? r.name} size={44} />}
           <div className="leaders-podium__who">
             <span className="leaders-podium__line">
-              {r.playerId ? <Link to={`/players/${r.playerId}`} className="leaders-podium__name">{r.name}</Link>
-                : <strong className="leaders-podium__name">{r.name}</strong>}
+              <Link to={playerHref(r)} className="leaders-podium__name" title={hasPlayerPage(r) ? '선수 정보 보기' : '선수 검색으로 찾기'}>{r.name}</Link>
               {r.korean && <KorBadge />}
             </span>
             <span className="muted small">{[r.koreanName, r.team?.name].filter(Boolean).join(' · ')}</span>
@@ -113,6 +116,7 @@ function KoreanStrip({ koreans, meta, shown }) {
  * year 를 주면 지난 대회 기록(utils/pastTournaments.js, 월드컵 2022 · 2018, 챔스 2025-26 · 2024-25) — 이때는 골 또는 도움 한 가지 기록만 있어서 다른 열은 숨김
  */
 export default function LeadersTable({ league, type, year = null, role = null }) {
+  const navigate = useNavigate();
   const meta = META[type] ?? META.goals;
   const past = year != null && league && type !== 'points'
     ? pastLeaders(league.externalId, year, type === 'assists' ? 'assists' : 'goals') : null;
@@ -161,8 +165,8 @@ export default function LeadersTable({ league, type, year = null, role = null })
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.playerId ?? `${r.name}-${i}`}
-                    className={[i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : '', r.korean ? 'is-korean' : ''].filter(Boolean).join(' ') || undefined}>
+                <tr key={r.playerId ?? `${r.name}-${i}`} onClick={rowClick(navigate, playerHref(r))}
+                    className={['is-clickable', i > 0 && rows[i - 1].rank === r.rank ? 'is-tie' : '', r.korean ? 'is-korean' : ''].filter(Boolean).join(' ')}>
                   <td className="rank-num">{r.rank}</td>
                   <td className="left"><PlayerName row={r} /></td>
                   <td className="left col-team"><TeamLink team={r.team} /></td>

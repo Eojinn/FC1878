@@ -77,6 +77,18 @@ class ApiFootballSyncServiceTest {
     }
 
     @Test
+    @DisplayName("선수 목록 → 이름 열쇠 목록: 순서 · 하이픈이 달라도 같은 열쇠, 같은 이름이 여럿이면 함께 (그때는 맞추지 않음)")
+    void nameIndex() {
+        var team = Eojinn.FC1878.support.TestEntities.team(1, "Spurs");
+        var index = ApiFootballSyncService.index(List.of(
+                Eojinn.FC1878.support.TestEntities.player(1, "Son Heung-min", "Left Winger", "Korea Republic", team),
+                Eojinn.FC1878.support.TestEntities.player(2, "Danny Ward", "Goalkeeper", "Wales", team),
+                Eojinn.FC1878.support.TestEntities.player(3, "Danny Ward", "Centre-Forward", "England", team)));
+        assertThat(index.get(ApiFootballSyncService.key("Heung-Min Son"))).hasSize(1);
+        assertThat(index.get(ApiFootballSyncService.key("Danny Ward"))).hasSize(2);
+    }
+
+    @Test
     @DisplayName("errors: 빈 배열 · 빈 객체는 문제 없음, 내용이 있으면 한 줄 글")
     void errorText() {
         assertThat(ApiFootballClient.errorText(List.of())).isNull();

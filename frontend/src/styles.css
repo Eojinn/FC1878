@@ -1981,3 +1981,11 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .detail-notice code { font-size: 12px; }
 .detail-notice.is-error { border-color: rgba(215, 38, 61, .5); }
 .detail-season { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid rgba(215, 38, 61, .35); white-space: nowrap; }
+
+/* 순위표 · 기록표: 줄 · 카드 어디를 눌러도 선수 정보 화면으로 */
+.leaders-table tr.is-clickable, .leaders-podium__card.is-clickable, .scorers-mini li.is-clickable { cursor: pointer; }
+.leaders-table tr.is-clickable:hover td { background: var(--card-hover); }
+.leaders-table tr.is-korean.is-clickable:hover td { background: rgba(0, 71, 160, .22); }
+.leaders-podium__card.is-clickable { transition: transform .15s, border-color .15s; }
+.leaders-podium__card.is-clickable:hover { transform: translateY(-2px); border-color: var(--accent-ink); }
+.scorers-mini li.is-clickable:hover { background: var(--card-hover); border-radius: 8px; }
