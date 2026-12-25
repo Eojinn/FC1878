@@ -597,6 +597,7 @@ erDiagram
         varchar nationality
         date date_of_birth
         varchar photo "위키미디어 사진 파일 이름"
+        varchar wikidata_id "Wikidata 번호 Q…, 생년월일로 확인된 경우만"
         double photo_face_x "얼굴 위치 (비율)"
         double photo_face_y
         double photo_face_w
@@ -1050,7 +1051,8 @@ frontend/dist/
 - **득점 · 도움 순위**: 3시간마다 받아 두는 대회별 득점 순위(football-data.org `GET /competitions/{code}/scorers`, 무료 플랜 최대 100명, `player_stat` 테이블)로 계산합니다. 득점은 골 → 도움 → 경기 수 적은 순, 도움은 도움 → 골 → 경기 수 적은 순으로 정렬합니다. 도움 순위는 이 100명 안에서만 매겨져서 골 없이 도움만 많은 선수는 빠질 수 있습니다.
   지난 월드컵(2022 · 2018) · 챔스(2025-26 · 2024-25) · 유로(2024 · 2020 · 2016) 득점 · 도움 순위는 API 로 받을 수 없어서 `frontend/src/utils/pastTournaments.js` 의 `leaders` 에 ESPN · UEFA 대회 기록을 적어 두었습니다(골 또는 도움 한 가지만 있어서 그 대회는 다른 열을 숨김). 월드컵 · 유로는 시즌을 "2026 대회"처럼 한 해로 표시하고, 서버가 경기 없는 대회를 올해 시즌(설정값)으로 줄 때는 실제 대회 연도로 보정합니다(유로는 4의 배수 해 → 2026 이면 "2028", 월드컵은 2026 · 2030 …, `utils/leagues.js` 의 `tournamentYear`).
 - **통계**: 팀 기록(`/api/leagues/{id}/team-stats`)은 저장된 그 시즌의 끝난 경기 스코어로 서버에서 계산합니다(`football/stats/TeamStatsService`, 킥오프 순으로 연승 · 무패를 셈, 승부차기는 무승부). 선수 기록의 득점 · 도움 · 공격포인트는 득점 순위와 같은 `player_stat` 에서 `type=points`(골+도움), `role`(포지션)로 다시 매기고, 평점 · 태클 · 선방 같은 세부 기록은 아래 API-Football 기록을 씁니다. 슈팅 · 점유율 같은 경기 통계는 아직 없습니다.
-- **선수 세부 기록 (API-Football)**: [API-Football](https://www.api-football.com/) 무료 플랜(하루 100회)에서 받아 `player_detail_stat` 에 저장합니다(`external/apifootball`). 무료 플랜은 `page` 를 **3까지만**(리그 전체로는 60명) 허용해서, 리그의 팀 목록(`GET /teams?league=&season=`, 1회)을 먼저 받고 **팀마다** `GET /players?team=&season=&page=`(1페이지 = 20명, 팀당 보통 2페이지, 최대 `apifootball.max-pages`)를 받습니다. 선수 기록에는 그 시즌 여러 대회가 섞여 있어서 이 리그 기록만 골라 더합니다. 리그 하나가 팀 수 × 2 + 1회쯤(프리미어리그 ≈ 41회)이라 20분마다 최대 8회씩 나눠 받고, 몇 번째 팀 · 몇 페이지까지 받았는지는 `api_football_sync` 에 기억합니다(오류가 나도 위치는 그대로, 하루 쉬고 이어서). 하루 사용량은 Redis 에 세고(설정 `apifootball.daily-limit`, 기본 90) 응답 헤더 `x-ratelimit-requests-remaining` 도 확인합니다. 받을 리그와 순서는 `apifootball.leagues`(football-data 대회 ID → API-Football 리그 ID). **무료 플랜은 2022~2024 시즌만 열려 있어서** 받을 시즌을 `apifootball.season`(기본 2024 = 2024-25 시즌, 환경변수 `API_FOOTBALL_SEASON`)으로 정하고, 월드컵 · 유로는 `season-overrides`(월드컵 2022 · 유로 2024)로 따로 정합니다. 화면에는 "2024-25 시즌 기록" 표시와 함께 이번 시즌과 다르다는 안내가 나옵니다(유료 플랜이면 `season:` 을 비우면 이번 시즌). 열리지 않은 시즌을 요청하면 `errors.plan` 오류를 기억해 화면에 안내하고 그 리그는 하루 쉽니다. 사이트 선수와는 이 리그 이번 시즌 순위표 팀의 선수단에서 이름(악센트 · 순서 · 하이픈 무시)이 하나로 맞을 때만 이어 줍니다(그사이 리그를 떠난 선수는 영문 이름으로).
+- **선수 세부 기록 (API-Football)**: [API-Football](https://www.api-football.com/) 무료 플랜(하루 100회)에서 받아 `player_detail_stat` 에 저장합니다(`external/apifootball`). 무료 플랜은 `page` 를 **3까지만**(리그 전체로는 60명) 허용해서, 리그의 팀 목록(`GET /teams?league=&season=`, 1회)을 먼저 받고 **팀마다** `GET /players?team=&season=&page=`(1페이지 = 20명, 팀당 보통 2페이지, 최대 `apifootball.max-pages`)를 받습니다. 선수 기록에는 그 시즌 여러 대회가 섞여 있어서 이 리그 기록만 골라 더합니다. 리그 하나가 팀 수 × 2 + 1회쯤(프리미어리그 ≈ 41회)이라 20분마다 최대 8회씩 나눠 받고, 몇 번째 팀 · 몇 페이지까지 받았는지는 `api_football_sync` 에 기억합니다(오류가 나도 위치는 그대로, 하루 쉬고 이어서). 하루 사용량은 Redis 에 세고(설정 `apifootball.daily-limit`, 기본 90) 응답 헤더 `x-ratelimit-requests-remaining` 도 확인합니다. 받을 리그와 순서는 `apifootball.leagues`(football-data 대회 ID → API-Football 리그 ID). **무료 플랜은 2022~2024 시즌만 열려 있어서** 받을 시즌을 `apifootball.season`(기본 2024 = 2024-25 시즌, 환경변수 `API_FOOTBALL_SEASON`)으로 정하고, 월드컵 · 유로는 `season-overrides`(월드컵 2022 · 유로 2024)로 따로 정합니다. 화면에는 "2024-25 시즌 기록" 표시와 함께 이번 시즌과 다르다는 안내가 나옵니다(유료 플랜이면 `season:` 을 비우면 이번 시즌). 열리지 않은 시즌을 요청하면 `errors.plan` 오류를 기억해 화면에 안내하고 그 리그는 하루 쉽니다. 사이트 선수와는 이름(악센트 · 순서 · 하이픈 무시)으로 이어 줍니다. 먼저 이 리그 이번 시즌 순위표 팀의 선수단에서 찾고, 없으면 사이트 전체 선수에서 **딱 한 명**만 맞을 때 이어 줍니다(그사이 다른 리그로 옮긴 선수). 그래도 없으면 영문 이름만 보여 줍니다.
+  **처음 다 받는 데 걸리는 시간**: 12개 대회 전체가 약 650~750회라 하루 90회씩 **약 8~9일**입니다(시간당 최대 24회라 서버를 하루 4시간쯤 켜 두면 그날 몫을 다 씀, 꺼져 있는 동안은 멈춤). 하루 사용량은 매일 오전 9시(한국 시간, UTC 0시)에 초기화됩니다. 5대 리그 · 챔스만 남기면 4~5일입니다.
 - **상대 전적**: 경기 상세를 열면 football-data.org `GET /matches/{id}/head2head` 로 두 팀의 최근 맞대결 10경기를 받아 승 · 무 · 패와 골을 이번 경기 홈 / 원정 기준으로 다시 셉니다. 대회 이름은 아는 대회면 한글로 바꿔 보여 줍니다(`FootballSyncService.koreanLeagueName`). 경기마다 12시간(실패 10분) 동안 저장해 두고 씁니다.
   플랜에서 막히면(HTTP 403) 화면에 안내만 나오고 서버 로그에 `football-data.org 오류 (head2head …)` 가 남습니다.
 - 토큰이 없으면 경기 · 순위 · 선수 데이터가 비어 있습니다. (예전의 샘플 데이터 기능은 운영에 가짜 데이터 · 공개 비밀번호 계정이 들어갈 수 있어서 없앴고, `V23` 이 남아 있던 샘플 계정을 탈퇴 처리합니다)
@@ -1306,13 +1308,12 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [ ] 관리자: 해외파 · 이적 데이터 관리
 - [ ] 유로파리그 · FA컵 등 컵 대회 (football-data.org 유료 플랜 필요)
 - [ ] 라인업 데이터 (football-data.org Deep Data 유료 플랜) · 선수별 경기 평점
-- [x] 통계: 선수 세부 기록 (API-Football 무료 플랜 2024-25 시즌: 평점 · 태클 · 가로채기 · 블록 · 경합 · 드리블 · 키패스 · 유효 슈팅 · 선방 · 경고)
 - [ ] API-Football 로 경기 라인업 · 이벤트 · 경기 통계(점유율 · 슈팅)
 - [ ] Docker 이미지 빌드 및 AWS 배포
 - [ ] CD(테스트 통과 → 자동 배포) 및 보안 점검 (OWASP ZAP)
 
 <details>
-<summary><b>완료한 일 (49개)</b></summary>
+<summary><b>완료한 일 (52개)</b></summary>
 
 - [x] Spring Boot 프로젝트 뼈대 생성
 - [x] GitHub 저장소 연결
@@ -1363,6 +1364,9 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] 게시글 강화 (좋아요 · 인기글 · 신고 · 이미지 첨부 · 팀/선수 태그)
 - [x] 전술판 저장 · 공유 링크 · 전술 게시판에 올리기
 - [x] CI: push · PR 마다 테스트 · 빌드 자동 실행 (GitHub Actions)
+- [x] 통계: 선수 세부 기록 (API-Football 무료 플랜 2024-25 시즌: 평점 · 태클 · 가로채기 · 블록 · 경합 · 드리블 · 키패스 · 유효 슈팅 · 선방 · 경고, 팀 단위로 나눠 받기)
+- [x] 득점 · 도움 · 세부 기록 순위에서 선수를 누르면 선수 정보 화면으로
+- [x] Wikidata 커리어 찾기 정확도 (축구 선수만 검색 · 생년월일로 다시 찾기 · 찾은 번호 저장)
 
 </details>
 
