@@ -9,6 +9,7 @@ import VerifyEmailBanner from './components/VerifyEmailBanner';
 import LeagueMenu from './components/LeagueMenu';
 import { showsLeagueMenu, statsToStandingsUrl } from './utils/leagues';
 import AccountNotice from './components/AccountNotice';
+import ScrollToTop from './components/ScrollToTop';
 import HomePage from './pages/HomePage';
 
 // 페이지는 들어갈 때 불러옴 (첫 화면 로딩을 가볍게: 세계 지도·전술판 코드 등은 그 페이지에서만)
@@ -68,6 +69,7 @@ function StatsRedirect() {
 export default function App() {
   return (
     <div className="app">
+      <ScrollToTop />
       <Header />
       <main className="container main">
         <AccountNotice />
