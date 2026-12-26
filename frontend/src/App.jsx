@@ -20,7 +20,7 @@ const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ 
 const VerifyEmailPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.VerifyEmailPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 const LeaguesPage = lazy(() => import('./pages/LeaguesPage'));
-const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const FixtureDetailPage = lazy(() => import('./pages/FixtureDetailPage'));
 const FixturesPage = lazy(() => import('./pages/FixturesPage'));
 const MyPage = lazy(() => import('./pages/MyPage'));
@@ -111,7 +111,7 @@ export default function App() {
               <Route path="/dictionary" element={<DictionaryPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/teambuilder" element={<TeamBuilderPage />} />
-              <Route path="*" element={<ComingSoonPage title="페이지를 찾을 수 없어요" />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </AppLayout>
