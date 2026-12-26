@@ -7,9 +7,11 @@ import GearIcon from '../components/GearIcon';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { num } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 마이페이지 (내 정보 · 좋아하는 팀). 닉네임 · 비밀번호 · 탈퇴 · 알림은 설정 화면(/me/settings)에서 */
 export default function MyPage() {
+  usePageTitle('내 정보');
   const { user, loading, setUser } = useAuth();
   const { data: teams, loading: tLoading, error } = useAsync(() => api.teams(), []);
   const [q, setQ] = useState('');

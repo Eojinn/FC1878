@@ -5,6 +5,7 @@ import PostRow from '../components/PostRow';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 인기순 기간 (days=0 은 전체 기간) */
 const PERIODS = [
@@ -16,6 +17,7 @@ const PERIODS = [
 
 /** 커뮤니티 목록 (카테고리, 검색, 최신 / 인기 정렬, 기간, 페이지). 조건은 모두 주소에 저장됨 */
 export default function CommunityPage() {
+  usePageTitle('커뮤니티');
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || '';
   const keyword = params.get('keyword') || '';

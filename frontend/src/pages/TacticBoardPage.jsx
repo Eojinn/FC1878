@@ -13,6 +13,7 @@ import { dateTabs, hhmm } from '../utils/format';
 import { positionNumber, slotNumbers } from '../utils/positionNumber';
 import { FORMATIONS, PITCH_H, PITCH_W, arrange, formationSlots, placeholderPlayers } from '../utils/formations';
 import { STORAGE_KEY, copyText, loadSavedMeta, shareUrl, storeSavedMeta } from '../utils/tacticStorage';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const DRAW_COLORS = ['#FFFFFF', '#FFE45C', '#FF4D63', '#5CC8FF'];
 const TEAM_COLORS = ['#D7263D', '#2F6FEB', '#F5F5F5', '#111111', '#7A1F3D', '#6CABDD', '#FDB913', '#1D8F5A'];
@@ -170,6 +171,7 @@ function MatchPicker({ onPick }) {
 
 /** 전술판 화면 (선수 배치, 그리기, 팀 · 경기 불러오기, 교체, 저장 · 공유 · 이미지 저장) */
 export default function TacticBoardPage() {
+  usePageTitle('전술판');
   const history = useHistory(loadBoard());
   const { state: board, set, replace, checkpoint, dropCheckpointIfUnchanged, undo, redo, canUndo, canRedo } = history;
   const [tool, setTool] = useState('move');

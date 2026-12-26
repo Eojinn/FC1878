@@ -10,6 +10,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
 import { kickoffLabel } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const ROLES = ['GK', 'DF', 'MF', 'FW'];
 const SORTS = [
@@ -78,6 +79,7 @@ export default function TeamPage() {
 
   const t = data?.team;
   const info = data?.info;
+  usePageTitle(t?.name ?? '팀 정보');
 
   return (
     <div className="stack">

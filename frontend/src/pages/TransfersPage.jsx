@@ -6,6 +6,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
 import { TRANSFER_TYPE, feeText, formatFee, shortDate, untilText } from '../utils/transfer';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 클럽 이름 + 엠블럼(이미지가 없어서 약자 원으로 표시) + 리그 */
 function Club({ name, league, align = 'left' }) {
@@ -53,6 +54,7 @@ function TransferRow({ t }) {
 
 /** 이적시장 화면 (이적시장 · 리그 · 한국 선수 · 검색 · 정렬, 합계) */
 export default function TransfersPage() {
+  usePageTitle('이적시장');
   const [params, setParams] = useSearchParams();
   const windowKey = params.get('window') || '';
   const league = params.get('league') || '';

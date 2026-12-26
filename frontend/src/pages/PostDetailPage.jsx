@@ -9,6 +9,7 @@ import ReportDialog from '../components/ReportDialog';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 좋아요 버튼: 누르면 바로 바뀌고(낙관적 갱신), 서버 결과로 숫자를 맞춤 */
 function LikeButton({ post, onChange }) {
@@ -59,6 +60,7 @@ export default function PostDetailPage() {
   // 로그인 확인이 끝난 뒤 한 번만 불러옴 (그래야 '내가 좋아요 눌렀는지'가 맞고 조회수도 한 번만 오름)
   const { data: post, loading, error, setData: setPost } = useAsync(
     () => (authLoading ? new Promise(() => {}) : api.post(id)), [id, authLoading]);
+  usePageTitle(post?.title ?? '커뮤니티');
   const comments = useAsync(() => api.comments(id), [id]);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');

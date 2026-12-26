@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/api';
 import StateBox from '../components/StateBox';
 import { relativeTime } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 기사 하나: 제목·요약·언론사·시간. 누르면 원문(새 탭) */
 function NewsCard({ item }) {
@@ -117,6 +118,7 @@ function GlobalNews({ topic, onTopic }) {
 
 /** 축구 뉴스 화면 (주제, 검색, 더 보기) */
 export default function NewsPage() {
+  usePageTitle('해외축구 뉴스');
   const [params, setParams] = useSearchParams();
   // src=global 이면 해외 매체 탭, 아니면 국내 기사(네이버)
   const global = params.get('src') === 'global';

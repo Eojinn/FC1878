@@ -16,6 +16,7 @@ import { useLiveScores } from '../hooks/useLiveScores';
 import AlertButton from '../components/AlertButton';
 import MiniScoreButton from '../components/MiniScoreButton';
 import { kickoffLabel, roundLabel } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const STATUS = { SCHEDULED: '경기 전', LIVE: '진행 중', FINISHED: '경기 종료', POSTPONED: '연기', CANCELLED: '취소' };
 
@@ -25,6 +26,7 @@ export default function FixtureDetailPage() {
   const { data: f, loading, error, setData } = useAsync(() => api.fixture(id), [id]);
   useLiveScores((u) => { if (String(u.id) === id) setData(u); });
   const [ratingVersion, setRatingVersion] = useState(0);   // 내 평점을 저장하면 AI 리뷰 다시 확인
+  usePageTitle(f ? `${f.home.name} vs ${f.away.name}` : '경기 상세');
 
   return (
     <div className="stack-lg page-narrow">

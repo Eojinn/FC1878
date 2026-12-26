@@ -6,12 +6,14 @@ import PasswordRules from '../components/PasswordRules';
 import ResendVerificationButton from '../components/ResendVerificationButton';
 import SocialLogin from '../components/SocialLogin';
 import { isPasswordValid } from '../utils/password';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 서버 오류 중 첫 번째 입력칸 오류 메시지 (없으면 일반 메시지) */
 const firstError = (err) => Object.values(err.body?.fieldErrors || {})[0] || err.message;
 
 /** 로그인 화면 (이메일 로그인 + 소셜 로그인) */
 export function LoginPage() {
+  usePageTitle('로그인');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,6 +55,7 @@ export function LoginPage() {
 
 /** 회원가입 화면 (비밀번호 규칙을 입력하는 동안 바로 보여 줌) */
 export function SignupPage() {
+  usePageTitle('회원가입');
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '', nickname: '' });
@@ -97,6 +100,7 @@ export function SignupPage() {
 
 /** 비밀번호를 잊었을 때: 이메일을 받아 재설정 링크를 보냄 (가입 여부와 상관없이 같은 안내) */
 export function ForgotPasswordPage() {
+  usePageTitle('비밀번호 찾기');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState('');
   const [error, setError] = useState('');
@@ -131,6 +135,7 @@ export function ForgotPasswordPage() {
 
 /** 메일 링크로 들어와 새 비밀번호 정하기 (/reset-password?token=...) */
 export function ResetPasswordPage() {
+  usePageTitle('새 비밀번호 정하기');
   const [params] = useSearchParams();
   const token = params.get('token') || '';
   const navigate = useNavigate();
@@ -200,6 +205,7 @@ export function ResetPasswordPage() {
 
 /** 메일 링크로 들어와 이메일 인증 (/verify-email?token=...) */
 export function VerifyEmailPage() {
+  usePageTitle('이메일 인증');
   const [params] = useSearchParams();
   const token = params.get('token') || '';
   const { user, refresh } = useAuth();

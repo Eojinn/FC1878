@@ -4,6 +4,7 @@ import Emblem from '../components/Emblem';
 import PlayerAvatar from '../components/PlayerAvatar';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const ROLE_LABEL = { GK: '골키퍼', DF: '수비수', MF: '미드필더', FW: '공격수' };
 const TYPE_LABEL = { OVERSEAS: '해외파', TRANSFER: '이적시장', SQUAD: '스쿼드' };
@@ -12,6 +13,7 @@ const TYPE_LABEL = { OVERSEAS: '해외파', TRANSFER: '이적시장', SQUAD: '�
 export default function SearchPage() {
   const [params] = useSearchParams();
   const q = (params.get('q') || '').trim();
+  usePageTitle(q ? `'${q}' 검색` : '검색');
   const { data, loading, error } = useAsync(() => (q ? api.search(q, 30) : Promise.resolve(null)), [q]);
   const teams = data?.teams ?? [];
   const players = data?.players ?? [];

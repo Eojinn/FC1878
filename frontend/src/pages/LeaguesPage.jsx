@@ -4,6 +4,7 @@ import StateBox from '../components/StateBox';
 import { TOURNAMENT_LEAGUES } from '../components/TournamentView';
 import { useLeagues } from '../hooks/useLeagues';
 import { groupLeagues, LEAGUE_INFO } from '../utils/leagues';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 리그 카드 한 장: 엠블럼 · 이름 · 설명, 순위 · 통계 · (대회면) 토너먼트 바로가기 */
 function LeagueCard({ league }) {
@@ -30,6 +31,7 @@ function LeagueCard({ league }) {
 
 /** 전체 리그 화면 (/leagues): 인기 리그 · 주요 대회 · 그 밖의 1부 리그 · 2부 리그를 분류별 카드로 */
 export default function LeaguesPage() {
+  usePageTitle('전체 리그');
   const { leagues, loading, error } = useLeagues();
   const groups = groupLeagues(leagues);
   return (

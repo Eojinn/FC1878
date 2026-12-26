@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { kstToday, num } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const PERIODS = [
   { key: 'all', label: '전체', title: '누적 포인트' },
@@ -25,6 +26,7 @@ function rangeLabel(period) {
 
 /** 포인트 랭킹 화면 (전체 / 이번 주 / 이번 달, 내 순위) */
 export default function RankingPage() {
+  usePageTitle('포인트 랭킹');
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const period = PERIODS.some((p) => p.key === params.get('period')) ? params.get('period') : 'all';

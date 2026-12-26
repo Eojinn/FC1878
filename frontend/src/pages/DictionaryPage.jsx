@@ -5,6 +5,7 @@ import Emblem from '../components/Emblem';
 import { useAsync } from '../hooks/useAsync';
 import { DERBIES, TERMS, TERM_CATEGORIES, isSameTeam, nameKey } from '../data/dictionary';
 import { askAi } from '../utils/askAi';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /*
  * 축구 사전: 용어 · 더비/라이벌 매치 유래.
@@ -124,6 +125,7 @@ function DerbyCard({ derby, siteTeams, open, onToggle, onGoTerm }) {
 
 /** 축구 사전 (용어 · 더비 탭, 분류, 검색) */
 export default function DictionaryPage() {
+  usePageTitle('축구 사전');
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const tab = params.get('tab') === 'derbies' ? 'derbies' : 'terms';

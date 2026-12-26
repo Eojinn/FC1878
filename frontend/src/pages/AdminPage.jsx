@@ -7,6 +7,7 @@ import SuspendDialog from '../components/SuspendDialog';
 import { REPORT_REASONS } from '../components/ReportDialog';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* 관리자 (/admin): 대시보드 · 신고 처리 · 회원. 서버가 매 요청마다 DB 권한을 다시 확인함 */
 
@@ -35,6 +36,7 @@ const REASON_LABEL = Object.fromEntries(REPORT_REASONS.map((r) => [r.key, r.labe
 
 /** 관리자 페이지 (대시보드 · 신고 글 · 회원 탭). 관리자가 아니면 안내만 보여 줌 */
 export default function AdminPage() {
+  usePageTitle('관리자');
   const { user, loading } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'dash';

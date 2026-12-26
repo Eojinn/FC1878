@@ -9,6 +9,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { POSITION_LABEL } from '../utils/countries';
 import { TRANSFER_TYPE } from '../utils/transfer';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** "2001-09-05" → "2001.09.05" (없으면 "-") */
 const dateText = (d) => (d ? `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}` : '-');
@@ -24,6 +25,7 @@ export default function PlayerPage() {
   }), { played: 0, goals: 0, assists: 0 });
   const teamName = p?.team?.name ?? p?.teamName;
   const teamLogo = p?.team?.logoUrl ?? p?.teamLogoUrl;
+  usePageTitle(p ? (p.koreanName ?? career.data?.koreanName ?? p.name) : null);
 
   return (
     <div className="stack page-narrow">

@@ -3,6 +3,7 @@ import { api } from '../api/api';
 import CareerSection from '../components/CareerSection';
 import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** "2001-09-05" → "2001.09.05" */
 const dateText = (d) => (d ? `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}` : null);
@@ -24,6 +25,7 @@ export default function CareerPage() {
 
   const current = data?.clubs?.filter((c) => c.current).at(-1);
   const displayName = data?.found ? (data.koreanName ?? data.name) : name;
+  usePageTitle(name ? `${displayName} 커리어` : '선수 커리어');
 
   return (
     <div className="stack page-narrow">

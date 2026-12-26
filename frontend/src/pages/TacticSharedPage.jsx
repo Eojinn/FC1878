@@ -7,6 +7,7 @@ import TacticView from '../components/TacticView';
 import { useAsync } from '../hooks/useAsync';
 import { relativeTime } from '../utils/format';
 import { copyText, putBoard, shareUrl } from '../utils/tacticStorage';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* 공유된 전술판 보기 (/tactics/:code): 누구나 읽기 전용. 내 전술판으로 가져가서 고칠 수 있음 */
 
@@ -18,6 +19,7 @@ export default function TacticSharedPage() {
   const { data, loading, error } = useAsync(
     () => (authLoading ? new Promise(() => {}) : api.sharedTactic(code)), [code, authLoading]);
   const board = useMemo(() => { try { return data ? JSON.parse(data.data) : null; } catch { return null; } }, [data]);
+  usePageTitle(data?.title ? `${data.title} · 전술판` : '전술판');
   const [copied, setCopied] = useState(false);
 
   /** 공유 링크 복사 (잠깐 "복사됨" 표시) */

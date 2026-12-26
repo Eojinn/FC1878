@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import AccountSettings from '../components/AccountSettings';
 import AlertSettings from '../components/AlertSettings';
 import ResendVerificationButton from '../components/ResendVerificationButton';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
   { id: 'account', label: '계정' },
@@ -12,6 +13,7 @@ const SECTIONS = [
 
 /** 설정 화면 (/me/settings): 이메일 인증 상태, 닉네임 · 비밀번호 변경, 탈퇴, 경기 알림 */
 export default function SettingsPage() {
+  usePageTitle('설정');
   const { user, loading } = useAuth();
   const location = useLocation();
 

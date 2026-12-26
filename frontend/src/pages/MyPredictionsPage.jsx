@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import Emblem from '../components/Emblem';
 import StateBox from '../components/StateBox';
 import { kickoffLabel, num } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* 내 예측 기록: 요약(적중률 · 연속 적중 · 받은 포인트) + 경기별 예측 목록 */
 
@@ -84,6 +85,7 @@ function Row({ item, rules }) {
 
 /** 내 승부예측 화면 (통계, 필터, 목록, 더 보기) */
 export default function MyPredictionsPage() {
+  usePageTitle('내 예측 기록');
   const { user, loading: authLoading } = useAuth();
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.some((x) => x.key === params.get('filter')) ? params.get('filter') : 'all';

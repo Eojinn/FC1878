@@ -13,6 +13,7 @@ import {
 import { renderLineupPng } from '../utils/lineupImage';
 import { slotNumbers } from '../utils/positionNumber';
 import { copyText } from '../utils/tacticStorage';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /*
  * 팀빌더 (/teambuilder): 포메이션을 고르고 자리마다 선수를 넣어 나만의 베스트 11 만들기.
@@ -21,6 +22,7 @@ import { copyText } from '../utils/tacticStorage';
 
 /** 팀빌더 화면 (베스트 11 만들기, 팀 불러오기, 저장 · 공유 링크 · 이미지 저장) */
 export default function TeamBuilderPage() {
+  usePageTitle('팀빌더');
   const [params, setParams] = useSearchParams();
   const [lineup, setLineup] = useState(loadLineup);
   const [selected, setSelected] = useState(null);

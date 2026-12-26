@@ -15,6 +15,7 @@ import { useLiveScores } from '../hooks/useLiveScores';
 import { useLeagues } from '../hooks/useLeagues';
 import { applyLive, countLive, mergeLiveFixture } from '../utils/liveTable';
 import { GROUP_TOURNAMENTS, zoneNote, zoneOf, zonesOf } from '../utils/zones';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* 탭 아이콘 (선 아이콘, 글자색을 따라감) */
 const svg = (children) => (
@@ -62,6 +63,7 @@ export default function StandingsPage() {
   const yearOk = isTournament && (type === 'teams' || (players && (record === 'goals' || record === 'assists')))
     && pastYears(league?.externalId, { leaders: players }).some((y) => y.year === yearParam);
   const year = yearOk ? yearParam : null;
+  usePageTitle(league ? `${league.name} ${type === 'teams' ? '순위' : type === 'stats' ? '통계' : '역대 우승'}` : '순위');
 
   /** 탭 · 리그 · 필터를 주소에 반영 (기본값은 주소에서 빼고, 리그를 바꾸면 단계 · 연도는 처음으로) */
   const go = (next) => {

@@ -11,6 +11,7 @@ import { PopularPosts, RankingMini, StandingsMini } from '../components/Sidebar'
 import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { EPL_IDS } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 내 팀이 없을 때만 보임 (내 팀이 있으면 홈 맨 위 "내 팀" 영역이 대신함) */
 function FollowBanner() {
@@ -36,6 +37,7 @@ function FollowBanner() {
 
 /** 홈 화면 (맨 위 자동 배너, 내 팀, 오늘의 승부예측, 경기 일정, 축구 뉴스, 사이드바) */
 export default function HomePage() {
+  usePageTitle(null);
   const { leagues } = useLeagues();
   const { data: featured, loading } = useAsync(() => api.featured(), []);
   const { user } = useAuth();

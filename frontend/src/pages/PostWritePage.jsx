@@ -5,10 +5,12 @@ import { useAuth } from '../auth/AuthContext';
 import ImagePicker from '../components/ImagePicker';
 import TagPicker from '../components/TagPicker';
 import { CATEGORY_LABEL } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 글쓰기 / 글 수정 화면 (id 가 있으면 수정) */
 export default function PostWritePage() {
   const { id } = useParams();
+  usePageTitle(id ? '글 수정' : '글쓰기');
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

@@ -6,6 +6,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { useLeagues } from '../hooks/useLeagues';
 import { kstToday } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 특정 팀의 앞으로 7일 경기 */
 function TeamFixtures({ teamId }) {
@@ -25,6 +26,7 @@ export default function FixturesPage({ predictMode = false }) {
   const { leagues } = useLeagues();
   const [params] = useSearchParams();
   const teamId = params.get('team');
+  usePageTitle(predictMode ? '승부예측' : teamId ? '팀 경기일정' : '경기일정');
 
   return (
     <div className="stack page-narrow">

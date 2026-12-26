@@ -5,6 +5,7 @@ import StateBox from '../components/StateBox';
 import WorldMap from '../components/WorldMap';
 import { useAsync } from '../hooks/useAsync';
 import { MAP_VIEWS, POSITION_LABEL } from '../utils/countries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** 도시를 구분하는 키 ("KR|Seoul") */
 const cityKey = (p) => `${p.countryCode}|${p.city}`;
@@ -28,6 +29,7 @@ const formatAsOf = (d) => {
 
 /** 해외파 지도 화면 (세계 / 유럽 지도, 나라 · 도시를 누르면 그곳 선수만) */
 export default function OverseasPage() {
+  usePageTitle('해외파');
   const { data, loading, error } = useAsync(() => api.overseas(), []);
   const [view, setView] = useState('world');
   const [selected, setSelected] = useState(null);
