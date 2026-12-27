@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -142,6 +144,34 @@ class ApiFootballSyncServiceTest {
         empty.teamsLoaded(List.of(), now);
         assertThat(empty.inProgress()).isFalse();
         assertThat(empty.getCompletedAt()).isEqualTo(now);
+    }
+
+    @Test
+    @DisplayName("연결 실패(요청이 안 닿음)만 unreachable, API-Football 이 보낸 오류 · HTTP 오류는 아님")
+    void unreachable() {
+        assertThat(new ApiFootballClient.PageResult(null, null, ApiFootballClient.UNREACHABLE).unreachable()).isTrue();
+        assertThat(new ApiFootballClient.TeamsResult(List.of(), null, ApiFootballClient.UNREACHABLE).unreachable()).isTrue();
+        assertThat(new ApiFootballClient.PageResult(null, 80, "plan: limit").unreachable()).isFalse();
+        assertThat(new ApiFootballClient.PageResult(null, null, "HTTP 500").unreachable()).isFalse();
+        assertThat(new ApiFootballClient.TeamsResult(List.of(1), 80, null).unreachable()).isFalse();
+    }
+
+    @Test
+    @DisplayName("하루 건너뛰기: API-Football 이 보낸 오류는 24시간 쉼, 연결 실패는 바로 다시, 하루가 지나면 다시")
+    void skipForError() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 27, 9, 0);
+        ApiFootballSync s = ApiFootballSync.start(null, 2024);
+        assertThat(ApiFootballSyncService.skipForError(s, now)).isFalse();     // 오류 없음
+
+        s.failed("plan: Free plans are limited");
+        ReflectionTestUtils.setField(s, "updatedAt", now.minusHours(10));
+        assertThat(ApiFootballSyncService.skipForError(s, now)).isTrue();      // 하루 안에 난 진짜 오류
+        ReflectionTestUtils.setField(s, "updatedAt", now.minusHours(25));
+        assertThat(ApiFootballSyncService.skipForError(s, now)).isFalse();     // 하루 지남
+
+        s.failed(ApiFootballClient.UNREACHABLE);                               // 예전 코드가 남긴 연결 실패
+        ReflectionTestUtils.setField(s, "updatedAt", now.minusHours(1));
+        assertThat(ApiFootballSyncService.skipForError(s, now)).isFalse();
     }
 
     @Test

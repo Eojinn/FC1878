@@ -64,18 +64,37 @@ public class ApiFootballSyncService {
         while (requests < props.pagesPerRun() && budget.available()) {
             Target target = pickTarget();
             if (target == null) break;
+            Outcome outcome;
             try {
-                if (fetchPage(target)) saved++;
+                outcome = fetchPage(target);
             } catch (Exception e) {
                 log.error("API-Football 선수 기록 저장 실패 league={}", target.league().getId(), e);
                 break;
             }
+            // 인터넷이 안 되면 다른 대회도 똑같이 실패하니 이번 실행은 여기서 멈추고 다음 차례(20분 뒤)에 같은 자리부터
+            if (outcome == Outcome.UNREACHABLE) {
+                log.warn("API-Football 연결 실패 — 이번 실행은 멈추고 다음 차례에 이어 받아요 (league={})", target.league().getName());
+                break;
+            }
             requests++;
+            if (outcome == Outcome.OK) saved++;
         }
         if (requests > 0) {
             log.info("API-Football 선수 기록: 요청 {}회 중 {}회 성공, 오류 {}회 (오늘 {}회 사용)",
                     requests, saved, requests - saved, budget.usedToday());
         }
+    }
+
+    /** 요청 1회의 결과: 성공 · API-Football 이 보낸 오류 · 요청이 닿지 않음(연결 실패) */
+    enum Outcome { OK, ERROR, UNREACHABLE }
+
+    /**
+     * 최근 하루 안에 API-Football 이 보낸 오류(플랜 제한 · 키 오류 등)가 난 리그는 건너뜀.
+     * 연결 실패는 우리 쪽 인터넷 문제라 건너뛰지 않음 (예전에 연결 실패가 오류로 남은 줄도 바로 다시 받음)
+     */
+    static boolean skipForError(ApiFootballSync sync, LocalDateTime now) {
+        return sync.getLastError() != null && !ApiFootballClient.UNREACHABLE.equals(sync.getLastError())
+                && sync.getUpdatedAt() != null && sync.getUpdatedAt().isAfter(now.minusHours(24));
     }
 
     /** 받을 리그 · 시즌 (sync: 진행 상황 줄, currentSeason: 순위표의 이번 시즌 — 사이트 선수 찾기용) */
@@ -97,7 +116,7 @@ public class ApiFootballSyncService {
             int season = props.seasonFor(e.getKey(), current);
             ApiFootballSync sync = syncRepository.findByLeagueIdAndSeason(league.getId(), season)
                     .orElseGet(() -> ApiFootballSync.start(league, season));
-            if (sync.getLastError() != null && sync.getUpdatedAt() != null && sync.getUpdatedAt().isAfter(now.minusHours(24))) continue;
+            if (skipForError(sync, now)) continue;
             Target t = new Target(league, e.getValue(), season, current, sync);
             if (sync.inProgress()) return t;
             if (sync.getCompletedAt() == null) {
@@ -114,13 +133,14 @@ public class ApiFootballSyncService {
      * 요청 1회: 팀 목록이 아직 없으면 리그 · 시즌 팀 목록을, 있으면 지금 팀의 선수 기록 한 페이지를 받아 저장하고 진행 상황 기록.
      * (무료 플랜은 page 3까지만이라 리그 전체 대신 팀별로 받음)
      *
-     * @return 성공했으면 true, 오류면 false
+     * 연결 실패(요청이 닿지 않음)는 한도에서 빼지 않고 진행 상황도 그대로 둠.
      */
-    private boolean fetchPage(Target t) {
+    private Outcome fetchPage(Target t) {
         if (!t.sync().inProgress()) return fetchTeams(t);
         Integer team = t.sync().currentTeam();
         int page = t.sync().getNextPage();
         PageResult res = client.players(team, t.season(), page);
+        if (res.unreachable()) return Outcome.UNREACHABLE;
         budget.spent(res.remainingToday());
         LocalDateTime now = LocalDateTime.now();
         tx.executeWithoutResult(s -> {
@@ -136,12 +156,13 @@ public class ApiFootballSyncService {
             }
             syncRepository.save(sync);
         });
-        return res.error() == null && res.body() != null;
+        return res.error() == null && res.body() != null ? Outcome.OK : Outcome.ERROR;
     }
 
     /** 리그 · 시즌 팀 목록 받기 (요청 1회) */
-    private boolean fetchTeams(Target t) {
+    private Outcome fetchTeams(Target t) {
         ApiFootballClient.TeamsResult res = client.teams(t.apiLeagueId(), t.season());
+        if (res.unreachable()) return Outcome.UNREACHABLE;
         budget.spent(res.remainingToday());
         LocalDateTime now = LocalDateTime.now();
         tx.executeWithoutResult(s -> {
@@ -155,7 +176,7 @@ public class ApiFootballSyncService {
             }
             syncRepository.save(sync);
         });
-        return res.error() == null;
+        return res.error() == null ? Outcome.OK : Outcome.ERROR;
     }
 
     /** 진행 상황 줄을 이 트랜잭션에서 다시 읽기 (처음 받는 리그면 새 줄 그대로) */

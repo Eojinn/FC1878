@@ -36,6 +36,9 @@ public class ApiFootballClient {
                 .build();
     }
 
+    /** 응답을 아예 못 받았을 때(인터넷 끊김 · 절전 직후 · 주소 못 찾음)의 오류 글. API-Football 이 보낸 오류와 달리 요청이 닿지 않은 것 */
+    public static final String UNREACHABLE = "연결 실패";
+
     /** 직전 요청에서 6.5초가 안 지났으면 기다림 */
     private synchronized void throttle() {
         long wait = lastRequestAt + MIN_GAP_MS - System.currentTimeMillis();
@@ -71,7 +74,7 @@ public class ApiFootballClient {
             return new TeamsResult(List.of(), null, "HTTP " + e.getStatusCode().value());
         } catch (RestClientException e) {
             log.warn("API-Football 팀 목록 실패 league={} season={}: {}", apiLeagueId, season, e.getMessage());
-            return new TeamsResult(List.of(), null, "연결 실패");
+            return new TeamsResult(List.of(), null, UNREACHABLE);
         }
     }
 
@@ -98,7 +101,7 @@ public class ApiFootballClient {
             return new PageResult(null, null, "HTTP " + e.getStatusCode().value());
         } catch (RestClientException e) {
             log.warn("API-Football 요청 실패 team={} season={} page={}: {}", apiTeamId, season, page, e.getMessage());
-            return new PageResult(null, null, "연결 실패");
+            return new PageResult(null, null, UNREACHABLE);
         }
     }
 
@@ -138,9 +141,17 @@ public class ApiFootballClient {
 
     /** 한 페이지 결과 */
     public record PageResult(PlayersResponse body, Integer remainingToday, String error) {
+        /** 요청이 API-Football 에 닿지 않았음 (한도에서 안 뺌 · 대회에 오류로 안 남김) */
+        public boolean unreachable() {
+            return UNREACHABLE.equals(error);
+        }
     }
 
     /** 팀 목록 결과 (teamIds: API-Football 팀 ID) */
     public record TeamsResult(List<Integer> teamIds, Integer remainingToday, String error) {
+        /** 요청이 API-Football 에 닿지 않았음 (한도에서 안 뺌 · 대회에 오류로 안 남김) */
+        public boolean unreachable() {
+            return UNREACHABLE.equals(error);
+        }
     }
 }
