@@ -1,6 +1,8 @@
 package Eojinn.FC1878.external.apifootball;
 
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.PlayersResponse;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.SquadEntry;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.SquadsResponse;
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.TeamEntry;
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.TeamsResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -105,6 +107,27 @@ public class ApiFootballClient {
         }
     }
 
+    /** 팀의 지금 선수단 · 등번호 (요청 1회). 시즌을 고르지 않는 요청이라 무료 플랜도 지금 정보를 줌 */
+    public SquadResult squad(int apiTeamId) {
+        throttle();
+        try {
+            ResponseEntity<SquadsResponse> res = restClient.get()
+                    .uri(u -> u.path("/players/squads").queryParam("team", apiTeamId).build())
+                    .retrieve()
+                    .toEntity(SquadsResponse.class);
+            SquadsResponse body = res.getBody();
+            if (body == null) return new SquadResult(null, remaining(res), "빈 응답");
+            SquadEntry entry = body.response() == null || body.response().isEmpty() ? null : body.response().get(0);
+            return new SquadResult(entry, remaining(res), errorText(body.errors()));
+        } catch (RestClientResponseException e) {
+            log.warn("API-Football 스쿼드 실패 team={} status={}", apiTeamId, e.getStatusCode().value());
+            return new SquadResult(null, null, "HTTP " + e.getStatusCode().value());
+        } catch (RestClientException e) {
+            log.warn("API-Football 스쿼드 실패 team={}: {}", apiTeamId, e.getMessage());
+            return new SquadResult(null, null, UNREACHABLE);
+        }
+    }
+
     /** 응답 헤더의 오늘 남은 요청 수 */
     private static Integer remaining(ResponseEntity<?> res) {
         return parseInt(res.getHeaders().getFirst("x-ratelimit-requests-remaining"));
@@ -150,6 +173,14 @@ public class ApiFootballClient {
     /** 팀 목록 결과 (teamIds: API-Football 팀 ID) */
     public record TeamsResult(List<Integer> teamIds, Integer remainingToday, String error) {
         /** 요청이 API-Football 에 닿지 않았음 (한도에서 안 뺌 · 대회에 오류로 안 남김) */
+        public boolean unreachable() {
+            return UNREACHABLE.equals(error);
+        }
+    }
+
+    /** 스쿼드 결과 (entry: 팀 + 선수 목록, 팀이 없으면 null) */
+    public record SquadResult(SquadEntry entry, Integer remainingToday, String error) {
+        /** 요청이 API-Football 에 닿지 않았음 (한도에서 안 뺌 · 오류로 안 남김) */
         public boolean unreachable() {
             return UNREACHABLE.equals(error);
         }

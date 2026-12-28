@@ -27,12 +27,12 @@
 
 **FC1878**은 축구 팬들이 모여 경기 정보, 승부예측, 커뮤니티 기능을 한곳에서 이용할 수 있는 웹 서비스입니다.
 경기일정과 순위는 실제 데이터([football-data.org](https://www.football-data.org/))로 보여주고, 경기 결과에 따라 승부예측 포인트가 자동으로 쌓입니다.
-선수 커리어 · 한글 이름 · 사진 · 실제 등번호는 [Wikidata](https://www.wikidata.org) · 위키미디어 공용, 선수 세부 기록(평점 · 태클 · 선방 …)은 [API-Football](https://www.api-football.com/), 해외축구 뉴스는 네이버 뉴스 검색과 해외 매체 RSS(BBC Sport · ESPN · 가디언), AI 챗봇 · 기사 번역은 Google Gemini 를 씁니다.
+선수 커리어 · 한글 이름 · 사진은 [Wikidata](https://www.wikidata.org) · 위키미디어 공용, 선수 세부 기록(평점 · 태클 · 선방 …)과 지금 등번호는 [API-Football](https://www.api-football.com/)(등번호는 Wikidata 로도 보충), 해외축구 뉴스는 네이버 뉴스 검색과 해외 매체 RSS(BBC Sport · ESPN · 가디언), AI 챗봇 · 기사 번역은 Google Gemini 를 씁니다.
 
 - **Backend** : Spring Boot REST API + WebSocket(STOMP)
 - **Frontend** : React + Vite (`frontend/` 폴더, 실행 방법은 `frontend/README.md`)
 - **Infra** : Docker Compose(로컬 MySQL · Redis) · AWS (예정)
-- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V33
+- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V34
 
 <br/>
 
@@ -275,7 +275,7 @@ curl http://localhost:8080/actuator/health
 | `PredictionDomainTest` | 스코어 → 승무패, 스코어 적중 판정, 연속 적중 · 최고 기록 |
 | `RankingPeriodTest` | 주간(월요일 시작) · 월간 랭킹 기간과 Redis 키 |
 | `DetailLeaderServiceTest` | 세부 기록 순위: 많은 순 · 공동 순위 · 출전 시간 적은 선수 우선, 90분당 값, 포지션 필터 · 한국 선수, 평점 최소 출전 시간, 골키퍼 선방, 기록 없을 때 상태 |
-| `ApiFootballSyncServiceTest` | API-Football 선수 기록 합치기(이 리그만 · 이적 시 합산 · 평점 가중 평균 · 경고 누적 퇴장), 이름 열쇠(순서 · 하이픈 · 악센트), errors 해석, 팀별 진행 상황(팀 목록 → 페이지 → 다음 팀, page 3 제한, 오류 때 위치 유지), 설정 기본값 · 키 검사 · 받을 시즌(대회별 지정 → 설정 → 이번 시즌), 연결 실패는 하루 쉬지 않음 |
+| `ApiFootballSyncServiceTest` | API-Football 스쿼드 등번호(로고 → 팀 ID, 줄인 이름 · 나이로 맞추기, 이어진 ID 우선, 팀 고르기, 30일 · 플랜 제한 쉬기, FD > AF > WD 우선순위), 선수 기록 합치기(이 리그만 · 이적 시 합산 · 평점 가중 평균 · 경고 누적 퇴장), 이름 열쇠(순서 · 하이픈 · 악센트), errors 해석, 팀별 진행 상황(팀 목록 → 페이지 → 다음 팀, page 3 제한, 오류 때 위치 유지), 설정 기본값 · 키 검사 · 받을 시즌(대회별 지정 → 설정 → 이번 시즌), 연결 실패는 하루 쉬지 않음 |
 | `LeaderServiceTest` | 득점 · 도움 · 공격포인트 순위 정렬과 공동 순위, 0 기록 제외, 포지션 필터, 표 밖 한국 선수, 국적 판별 |
 | `TeamStatsServiceTest` | 통계 팀 기록: 끝난 경기만 계산, 득점 · 실점 · 홈/원정 · 무실점 · 무득점 · 최다 연승 · 무패 · 최다 점수 차 승리, 리그 요약, 기본 정렬 |
 | `RatingServiceTest` | 팬 평점 저장(홈 / 원정 기록) · 통째로 바꾸기 · 삭제, 마감(경기 전 · 14일 후), 두 팀 선수만, 중복 거절, 평균 · MOM 득표율 · 재미도 집계 |
@@ -338,7 +338,7 @@ curl http://localhost:8080/actuator/health
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V33`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V34`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 · 포인트 랭킹 · 이용 정지 표시 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -414,7 +414,7 @@ FC1878
 │   └── resources
 │       ├── application.yaml      # 공통 설정 (키는 넣지 않음)
 │       ├── face                  # OpenCV 정면 얼굴 인식 모델 (Haar cascade)
-│       └── db/migration          # Flyway SQL (V1__init.sql … V33)
+│       └── db/migration          # Flyway SQL (V1__init.sql … V34)
 └── frontend                      # React + Vite
     ├── public                    # 브라우저 탭 아이콘 (favicon, 방패 로고) · 홈 화면 아이콘
     └── src
@@ -464,7 +464,7 @@ flowchart TB
 
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
-        mysql[("MySQL<br/>Flyway V1~V33")]
+        mysql[("MySQL<br/>Flyway V1~V34")]
         redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹<br/>이용 정지 · API 사용량")]
         files[("uploads/<br/>게시글 이미지")]
     end
@@ -514,7 +514,7 @@ football-data.org 요청은 모두 `FootballDataClient` 한곳을 지나며 6.5�
 
 ## 🗄️ DB 구조
 
-MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V33`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
+MySQL 테이블은 Flyway(`src/main/resources/db/migration`, `V1` ~ `V34`)가 만들고 바꿉니다. 거의 모든 테이블에 `created_at` · `updated_at`(JPA 가 자동 기록)이 있어서 아래 그림에서는 뺐습니다.
 그림은 GitHub 에서 자동으로 그려집니다(Mermaid). `PK` 기본 키 · `FK` 외래 키 · `UK` 중복 금지.
 
 <details>
@@ -593,7 +593,8 @@ erDiagram
         varchar korean_name "Wikidata"
         varchar position "Centre-Back 등"
         varchar role "GK DF MF FW"
-        int shirt_number "실제 등번호 (Wikidata)"
+        int shirt_number "실제 등번호"
+        varchar shirt_number_source "FD · AF · WD (앞쪽 우선)"
         varchar nationality
         date date_of_birth
         varchar photo "위키미디어 사진 파일 이름"
@@ -647,6 +648,14 @@ erDiagram
         int total_pages
         datetime completed_at "끝까지 받은 시각"
         varchar last_error "플랜 제한 등"
+    }
+    api_football_squad {
+        int api_team_id PK "API-Football 팀 ID"
+        varchar team_name
+        int players "받은 선수 수"
+        int matched "등번호를 넣은 수"
+        datetime synced_at "받은 시각 (30일마다 다시)"
+        varchar last_error
     }
 ```
 
@@ -834,7 +843,7 @@ erDiagram
 - **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
 - **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
 - **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
-- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V34__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V35__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
 
 <details>
 <summary><b>Redis (DB 밖에 따로 저장하는 값)</b></summary>
@@ -1018,8 +1027,8 @@ frontend/dist/
 | 제공처 | 받는 것 | 무료 플랜 제한 | 키가 없으면 |
 |---|---|---|---|
 | football-data.org | 경기 · 순위 · 스쿼드 · 득점 순위 | 대회 12개, 분당 10회, 이번 시즌만, 라인업은 유료(Deep Data) | 경기 · 순위가 비어 있음 |
-| API-Football | 선수 세부 기록 (평점 · 태클 · 가로채기 · 선방 …) | 하루 100회, **2022~2024 시즌만** → 2024-25 시즌 기록(월드컵 2022 · 유로 2024), `page` 3까지 → 팀별로 받음 | 세부 기록에 키 안내만 |
-| Wikidata · 위키미디어 | 커리어 · 한글 이름 · 사진 · 등번호 | 키 없음 (요청 간격만 지킴) | - |
+| API-Football | 선수 세부 기록 (평점 · 태클 · 가로채기 · 선방 …) · 지금 등번호(스쿼드) | 하루 100회, **2022~2024 시즌만** → 2024-25 시즌 기록(월드컵 2022 · 유로 2024), `page` 3까지 → 팀별로 받음 | 세부 기록에 키 안내만 |
+| Wikidata · 위키미디어 | 커리어 · 한글 이름 · 사진 · 등번호(보충) | 키 없음 (요청 간격만 지킴) | - |
 | 네이버 API 허브 · 해외 RSS | 해외축구 뉴스 | 네이버는 하루 호출 한도 있음, RSS 는 키 없음 | 국내 뉴스가 비어 있음 (해외 기사는 그대로) |
 | Google Gemini | 챗봇 · AI 리뷰 · 기사 번역 | 무료 등급 분당 · 하루 한도 | 챗봇 · 리뷰 꺼짐, 기사 원문 |
 
@@ -1092,7 +1101,9 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
   - 외국 선수 한글 이름은 서버 시작 10분 뒤, 이후 6시간마다 Wikidata 에서 300명씩 찾아 `player.korean_name` 에 채웁니다. 같은 이름이 여럿이면 생년월일로 구분하고, 구분이 안 되면 넣지 않습니다. 선수 페이지에서 커리어를 열 때 알게 된 한글 이름도 저장합니다.
 - **팀 한글 검색**: football-data.org 는 팀 이름을 영문으로만 줘서, `football/service/TeamKoreanNames.java` 에 12개 대회 팀(5대 리그 · 챔스 단골 · 챔피언십 · 에레디비시 · 프리메이라리가 · 브라질)과 주요 국가대표(약 290팀)의 한글 이름과 별명을 넣어 두었습니다.
   서버가 켜질 때와 경기 동기화 때 `team.search_names` 에 채워서(`V10`) 검색에만 쓰고, 화면에 보이는 팀 이름은 바꾸지 않습니다. 검색되지 않는 팀은 이 파일에 한 줄 추가하면 됩니다.
-- **등번호**: 실제 등번호는 사진과 같은 Wikidata 조회에서 함께 받습니다. 선수의 소속팀 기록(P54) 중 **끝나지 않은 기록의 등번호(P1618)**이고, 그 팀 이름이 우리 DB 의 지금 팀과 같을 때만 넣습니다(대표팀 · 예전 팀 번호 제외, 동명이인이나 번호가 갈리면 넣지 않음). 스쿼드 동기화에서 팀이 바뀌면(이적) 예전 번호를 비우고 다시 찾으며, 못 찾은 선수는 30일마다 다시 확인합니다.
+- **등번호**: 세 군데에서 채우고, 앞쪽이 넣은 번호를 뒤쪽이 덮어쓰지 않습니다(`player.shirt_number_source`): **football-data 스쿼드(FD) > API-Football 스쿼드(AF) > Wikidata(WD)**. football-data 무료 데이터엔 번호가 거의 없어서 주로 API-Football 과 Wikidata 로 채웁니다.
+- **API-Football 스쿼드**(`GET /players/squads?team=`, 팀당 1회): 팀의 **지금** 선수단과 등번호라 시즌을 고르지 않아 무료 플랜도 받을 수 있습니다. 받을 팀은 세부 기록에 저장된 팀 로고 주소(`media.api-sports.io/football/teams/33.png`)에서 꺼낸 팀 ID라 팀 목록을 따로 받지 않고, 대표팀 대회(월드컵 · 유로)는 대회마다 번호가 달라서 뺍니다. **세부 기록을 모든 리그 한 번씩 다 받은 뒤부터** 하루마다 다시 받는 세부 기록보다 먼저 받고(약 190팀 = 2~3일), 한 팀은 30일마다 다시 받습니다(`api_football_squad`). 스쿼드 이름은 "M. Salah" 처럼 줄인 경우가 많아서, ① 세부 기록으로 이미 이어진 API 선수 ID ② 같은 팀 안에서 머리글자 + 성(줄이지 않은 이름은 낱말 비교) + 나이(±1)로 **딱 한 명**일 때만 맞춥니다. 사이트 팀은 이어진 선수들이 가장 많이 속한 팀, 없으면 이름이 같은 팀입니다. 무료 플랜에서 스쿼드가 막히면(`plan:` 오류) 스쿼드는 하루 쉽니다. 2024-25 시즌 팀 목록 기준이라 그 뒤 새로 1부에 올라온 팀은 빠지고, 그 팀은 Wikidata 로만 찾습니다.
+- **Wikidata**: 사진과 같은 Wikidata 조회에서 함께 받습니다. 선수의 소속팀 기록(P54) 중 **끝나지 않은 기록의 등번호(P1618)**이고, 그 팀 이름이 우리 DB 의 지금 팀과 같을 때만 넣습니다(대표팀 · 예전 팀 번호 제외, 동명이인이나 번호가 갈리면 넣지 않음). 스쿼드 동기화에서 팀이 바뀌면(이적) 예전 번호를 비우고 다시 찾으며, 못 찾은 선수는 30일마다 다시 확인합니다.
   실제 번호를 모르는 선수는 **포지션 대표 번호**를 흐리게 보여 줍니다(`frontend/src/utils/positionNumber.js`, 마우스를 올리면 설명).
   골키퍼 1, 오른쪽 풀백 2, 왼쪽 풀백 3, 센터백 4 · 5, 수비형 미드필더 6, 오른쪽 윙 7, 중앙 미드필더 8, 스트라이커 9, 공격형 미드필더 10, 왼쪽 윙 11.
   선수 페이지와 팀 선수단에 보입니다. 전술판은 기본이 포메이션 자리 번호이고(예: 4-3-3 → 1 · 3 5 4 2 · 10 6 8 · 11 9 7, 교체로 들어온 선수는 나간 선수 자리 번호), 화면 설정의 **실제 등번호**를 켜면 아는 선수는 실제 번호로 보입니다.
@@ -1317,7 +1328,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [ ] 순위 카드 · 홈 득점 TOP 5 키보드로 열기, 삭제 확인 창을 사이트 대화상자로
 
 <details>
-<summary><b>완료한 일 (54개)</b></summary>
+<summary><b>완료한 일 (55개)</b></summary>
 
 - [x] Spring Boot 프로젝트 뼈대 생성
 - [x] GitHub 저장소 연결
@@ -1373,6 +1384,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] Wikidata 커리어 찾기 정확도 (축구 선수만 검색 · 생년월일로 다시 찾기 · 찾은 번호 저장)
 - [x] 화면 이동 시 맨 위부터 · 화면마다 브라우저 탭 제목 · 없는 주소 안내 화면
 - [x] API-Football 연결 실패 때 하루 한도 · 대회를 쉬지 않고 다음 차례에 이어 받기
+- [x] 지금 등번호를 API-Football 스쿼드로 (무료 플랜, 세부 기록 다음 순서 · 30일마다)
 
 </details>
 

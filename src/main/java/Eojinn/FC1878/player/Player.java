@@ -55,6 +55,10 @@ public class Player extends BaseTimeEntity {
     /** 등번호를 Wikidata 에서 찾아본 시각 (football-data 무료 데이터엔 등번호가 거의 없음) */
     private LocalDateTime shirtNumberCheckedAt;
 
+    /** 등번호 출처: FD(football-data) > AF(API-Football 스쿼드) > WD(Wikidata). 앞쪽이 넣은 번호는 뒤쪽이 덮어쓰지 않음 */
+    @Column(length = 2)
+    private String shirtNumberSource;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id")
     private Team team;
@@ -139,10 +143,29 @@ public class Player extends BaseTimeEntity {
         return names;
     }
 
-    /** 등번호 조회 결과 기록 (1~99 만 저장, 조회한 시각은 항상 기록) */
+    /** Wikidata 등번호 조회 결과 기록 (1~99 만, football-data · API-Football 이 넣은 번호는 그대로). 조회한 시각은 항상 기록 */
     public void markShirtNumber(Integer number, LocalDateTime checkedAt) {
-        if (number != null && number > 0 && number < 100) this.shirtNumber = number;
+        if (validNumber(number) && (shirtNumberSource == null || SOURCE_WIKIDATA.equals(shirtNumberSource))) {
+            this.shirtNumber = number;
+            this.shirtNumberSource = SOURCE_WIKIDATA;
+        }
         this.shirtNumberCheckedAt = checkedAt;
+    }
+
+    /** API-Football 스쿼드의 지금 등번호 (1~99 만, football-data 가 넣은 번호는 그대로). @return 넣었으면 true */
+    public boolean markApiShirtNumber(Integer number) {
+        if (!validNumber(number) || SOURCE_FOOTBALL_DATA.equals(shirtNumberSource)) return false;
+        this.shirtNumber = number;
+        this.shirtNumberSource = SOURCE_API_FOOTBALL;
+        return true;
+    }
+
+    public static final String SOURCE_FOOTBALL_DATA = "FD";
+    public static final String SOURCE_API_FOOTBALL = "AF";
+    public static final String SOURCE_WIKIDATA = "WD";
+
+    private static boolean validNumber(Integer n) {
+        return n != null && n > 0 && n < 100;
     }
 
     /** "2001-09-05" → 날짜 (형식이 다르면 null) */
@@ -170,10 +193,13 @@ public class Player extends BaseTimeEntity {
         this.role = PlayerRole.of(position);
         String newTeamName = team != null ? team.getDisplayName() : teamName;
         boolean moved = this.teamName != null && newTeamName != null && !this.teamName.equals(newTeamName);
-        if (shirtNumber != null) this.shirtNumber = shirtNumber;
-        else if (moved) {
-            // 이적: 예전 팀 등번호는 버리고 곧 다시 찾게 (Wikidata)
+        if (shirtNumber != null) {
+            this.shirtNumber = shirtNumber;
+            this.shirtNumberSource = SOURCE_FOOTBALL_DATA;
+        } else if (moved) {
+            // 이적: 예전 팀 등번호는 버리고 곧 다시 찾게 (API-Football 스쿼드 · Wikidata)
             this.shirtNumber = null;
+            this.shirtNumberSource = null;
             this.shirtNumberCheckedAt = null;
         }
         this.nationality = nationality;

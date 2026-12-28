@@ -176,7 +176,7 @@ public class PlayerPhotoSyncService {
     }
 
     /** 팀 이름 비교용: 소문자, 악센트 · 점 · 기호 제거, FC · AFC · CF 같은 꼬리 떼기 ("Tottenham Hotspur F.C." → "tottenham hotspur") */
-    static String teamKey(String name) {
+    public static String teamKey(String name) {
         if (name == null) return "";
         String s = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT).replace(".", "").replaceAll("[^a-z0-9가-힣 ]", " ");
@@ -189,7 +189,7 @@ public class PlayerPhotoSyncService {
      * 같은 팀인지: 정리한 이름이 같거나, 한쪽 단어가 다른 쪽 단어에 모두 들어 있음 ("bayern munchen" ⊂ "bayern munchen fussball").
      * 글자 일부만 겹치는 건 아님 ("roma" ≠ "romania"), 대표팀 기록은 제외
      */
-    static boolean sameTeam(String theirs, List<String> ours) {
+    public static boolean sameTeam(String theirs, List<String> ours) {
         if (theirs.isEmpty() || theirs.contains("national")) return false;
         Set<String> t = Set.of(theirs.split(" "));
         return ours.stream().anyMatch(o -> {

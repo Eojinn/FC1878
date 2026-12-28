@@ -2,16 +2,22 @@ package Eojinn.FC1878.external.apifootball;
 
 import Eojinn.FC1878.external.FootballApiProperties;
 import Eojinn.FC1878.external.apifootball.ApiFootballClient.PageResult;
+import Eojinn.FC1878.external.apifootball.ApiFootballClient.SquadResult;
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.PlayerEntry;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.SquadEntry;
+import Eojinn.FC1878.external.apifootball.ApiFootballDtos.SquadPlayer;
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.Statistics;
 import Eojinn.FC1878.football.domain.League;
+import Eojinn.FC1878.football.domain.Team;
 import Eojinn.FC1878.football.repository.LeagueRepository;
 import Eojinn.FC1878.football.repository.StandingRepository;
+import Eojinn.FC1878.football.repository.TeamRepository;
 import Eojinn.FC1878.football.service.FootballQueryService;
 import Eojinn.FC1878.player.Player;
 import Eojinn.FC1878.player.PlayerDetailStat;
 import Eojinn.FC1878.player.PlayerDetailStat.DetailTotals;
 import Eojinn.FC1878.player.PlayerDetailStatRepository;
+import Eojinn.FC1878.player.PlayerPhotoSyncService;
 import Eojinn.FC1878.player.PlayerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,16 +27,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * 선수 세부 기록 동기화 (API-Football, 무료 플랜 하루 100회).
  * 서버 시작 15분 뒤부터 20분마다: 하루 한도가 남아 있으면 리그를 하나 골라, 팀 목록(1회) → 팀마다 선수 기록(팀당 보통 2페이지,
  * 1페이지 = 20명)을 몇 번씩 받아 저장. 무료 플랜은 page 를 3까지만 받아서 리그 전체 대신 팀별로 받음.
  * 리그 하나(프리미어리그 20팀 ≈ 41회)를 다 받으면 refresh-hours 뒤에 다시 받음. 설정 순서가 앞인 리그부터.
- * 플랜 제한 같은 오류가 나면 그 리그는 하루 쉬고, 화면에 안내가 나오도록 오류를 기억해 둠
+ * 플랜 제한 같은 오류가 나면 그 리그는 하루 쉬고, 화면에 안내가 나오도록 오류를 기억해 둠.
+ *
+ * 스쿼드 · 등번호: 모든 리그를 한 번씩 다 받은 뒤부터는, 하루마다 다시 받는 세부 기록보다 먼저 팀별 지금 선수단(GET /players/squads,
+ * 팀당 1회)을 받아 사이트 선수의 등번호를 채움. 팀은 세부 기록의 팀 로고 주소에서 꺼낸 API-Football 팀 ID (대표팀 대회는 뺌),
+ * 한 팀을 받으면 30일 뒤에 다시
  */
 @Slf4j
 @Service
@@ -48,7 +63,19 @@ public class ApiFootballSyncService {
     private final StandingRepository standingRepository;
     private final PlayerRepository playerRepository;
     private final PlayerDetailStatRepository statRepository;
+    private final ApiFootballSquadRepository squadRepository;
+    private final TeamRepository teamRepository;
     private final TransactionTemplate tx;
+
+    /** 스쿼드(등번호)를 받지 않는 대표팀 대회 (football-data.org 대회 ID: 월드컵 · 유로) — 대회마다 번호가 달라서 */
+    static final Set<Integer> NATIONAL_COMPETITIONS = Set.of(2000, 2018);
+    /** 한 팀 스쿼드를 받은 뒤 다시 받기까지 */
+    static final int SQUAD_REFRESH_DAYS = 30;
+
+    /** 이번 실행에서 받을 스쿼드 팀 ID 차례 (실행마다 새로 만듦) */
+    private Deque<Integer> squadQueue;
+    /** 이번 실행 동안 쓰는 "API-Football 선수 ID → 사이트 선수 ID" (세부 기록에서 이미 이어진 것) */
+    private Map<Integer, Long> apiPlayerIndex;
 
     /** 이번 실행 동안 쓰는 리그별 "이름 → 사이트 선수" 목록 (실행마다 새로 만듦) */
     private final Map<Long, Map<String, List<Player>>> nameIndex = new HashMap<>();
@@ -60,29 +87,58 @@ public class ApiFootballSyncService {
     public void run() {
         nameIndex.clear();
         allIndex = null;
-        int requests = 0, saved = 0;
+        squadQueue = null;
+        apiPlayerIndex = null;
+        squadMatched = 0;
+        // 세부 기록을 모든 리그 한 번씩 다 받았으면 스쿼드(등번호)를 하루마다 다시 받는 세부 기록보다 먼저
+        boolean squadsFirst = firstPassDone();
+        int requests = 0, saved = 0, squads = 0;
         while (requests < props.pagesPerRun() && budget.available()) {
-            Target target = pickTarget();
-            if (target == null) break;
+            Integer squadTeam = squadsFirst ? pickSquad() : null;
+            Target target = squadTeam == null ? pickTarget() : null;
+            if (squadTeam == null && target == null) break;
             Outcome outcome;
             try {
-                outcome = fetchPage(target);
+                outcome = squadTeam != null ? fetchSquad(squadTeam) : fetchPage(target);
             } catch (Exception e) {
-                log.error("API-Football 선수 기록 저장 실패 league={}", target.league().getId(), e);
+                log.error("API-Football 저장 실패 {}", squadTeam != null ? "squad team=" + squadTeam : "league=" + target.league().getId(), e);
                 break;
             }
             // 인터넷이 안 되면 다른 대회도 똑같이 실패하니 이번 실행은 여기서 멈추고 다음 차례(20분 뒤)에 같은 자리부터
             if (outcome == Outcome.UNREACHABLE) {
-                log.warn("API-Football 연결 실패 — 이번 실행은 멈추고 다음 차례에 이어 받아요 (league={})", target.league().getName());
+                log.warn("API-Football 연결 실패 — 이번 실행은 멈추고 다음 차례에 이어 받아요 ({})",
+                        squadTeam != null ? "스쿼드 team=" + squadTeam : "league=" + target.league().getName());
                 break;
             }
             requests++;
+            if (squadTeam != null) squads++;
             if (outcome == Outcome.OK) saved++;
         }
         if (requests > 0) {
-            log.info("API-Football 선수 기록: 요청 {}회 중 {}회 성공, 오류 {}회 (오늘 {}회 사용)",
-                    requests, saved, requests - saved, budget.usedToday());
+            log.info("API-Football: 요청 {}회 중 {}회 성공, 오류 {}회 (스쿼드 {}팀 · 등번호 {}명, 오늘 {}회 사용)",
+                    requests, saved, requests - saved, squads, squadMatched, budget.usedToday());
         }
+    }
+
+    /** 이번 실행에서 등번호를 넣은 수 (로그용) */
+    private int squadMatched;
+
+    /**
+     * 설정한 리그를 모두 한 번씩 끝까지 받았는지 (하루 안에 API-Football 오류가 난 리그는 기다리지 않음).
+     * 이때부터 스쿼드를 먼저 받음
+     */
+    boolean firstPassDone() {
+        LocalDateTime now = LocalDateTime.now();
+        for (Integer extId : props.leagues().keySet()) {
+            League league = leagueRepository.findByExternalId(extId).orElse(null);
+            if (league == null) continue;
+            int current = queryService.defaultSeason(league.getId(), footballProps.season());
+            int season = props.seasonFor(extId, current);
+            ApiFootballSync s = syncRepository.findByLeagueIdAndSeason(league.getId(), season).orElse(null);
+            if (s == null) return false;
+            if (s.getCompletedAt() == null && !skipForError(s, now)) return false;
+        }
+        return true;
     }
 
     /** 요청 1회의 결과: 성공 · API-Football 이 보낸 오류 · 요청이 닿지 않음(연결 실패) */
@@ -282,6 +338,171 @@ public class ApiFootballSyncService {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    // ---------- 스쿼드 · 등번호 (GET /players/squads) ----------
+
+    /** 다음에 받을 스쿼드 팀 ID (없으면 null). 이번 실행 첫 호출 때 받을 차례를 한 번 만듦 */
+    private Integer pickSquad() {
+        if (squadQueue == null) squadQueue = new ArrayDeque<>(dueSquads(LocalDateTime.now()));
+        return squadQueue.poll();
+    }
+
+    /**
+     * 받을 차례인 팀: 세부 기록 팀 로고에서 꺼낸 팀 ID 중 아직 안 받았거나 30일이 지난 팀 (안 받은 팀 → 오래된 팀 순).
+     * 하루 안에 플랜 제한 오류(plan: …)가 났으면 스쿼드는 모두 하루 쉼 (팀마다 같은 오류로 한도를 다 쓰지 않게)
+     */
+    private List<Integer> dueSquads(LocalDateTime now) {
+        Set<Integer> ids = new LinkedHashSet<>();
+        for (String logo : statRepository.teamLogos(NATIONAL_COMPETITIONS)) {
+            Integer id = teamIdFromLogo(logo);
+            if (id != null) ids.add(id);
+        }
+        if (ids.isEmpty()) return List.of();
+        Map<Integer, ApiFootballSquad> rows = squadRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(ApiFootballSquad::getApiTeamId, x -> x));
+        if (rows.values().stream().anyMatch(r -> planBlocked(r, now))) return List.of();
+        return ids.stream()
+                .filter(id -> squadDue(rows.get(id), now))
+                .sorted(Comparator.comparing((Integer id) -> rows.get(id) == null ? null : rows.get(id).getSyncedAt(),
+                        Comparator.nullsFirst(Comparator.<LocalDateTime>naturalOrder())))
+                .toList();
+    }
+
+    /** 팀 로고 주소에서 API-Football 팀 ID ("https://media.api-sports.io/football/teams/33.png" → 33) */
+    static Integer teamIdFromLogo(String url) {
+        if (url == null) return null;
+        Matcher m = TEAM_LOGO.matcher(url);
+        return m.find() ? Integer.valueOf(m.group(1)) : null;
+    }
+
+    private static final Pattern TEAM_LOGO = Pattern.compile("api-sports\\.io/football/teams/(\\d+)\\.");
+
+    /** 받을 차례인지: 안 받았거나 30일 지남, 단 하루 안에 오류가 났으면 쉼 */
+    static boolean squadDue(ApiFootballSquad s, LocalDateTime now) {
+        if (s == null) return true;
+        if (s.getLastError() != null && s.getUpdatedAt() != null && s.getUpdatedAt().isAfter(now.minusHours(24))) return false;
+        return s.getSyncedAt() == null || s.getSyncedAt().isBefore(now.minusDays(SQUAD_REFRESH_DAYS));
+    }
+
+    /** 하루 안에 플랜 제한 오류가 난 줄인지 (무료 플랜에서 스쿼드가 막히면 전체를 쉬려고) */
+    static boolean planBlocked(ApiFootballSquad s, LocalDateTime now) {
+        return s.getLastError() != null && s.getLastError().startsWith("plan")
+                && s.getUpdatedAt() != null && s.getUpdatedAt().isAfter(now.minusHours(24));
+    }
+
+    /** 스쿼드 한 팀 받기 (요청 1회) → 사이트 선수와 맞춰 등번호 넣기 */
+    private Outcome fetchSquad(int apiTeamId) {
+        SquadResult res = client.squad(apiTeamId);
+        if (res.unreachable()) return Outcome.UNREACHABLE;
+        budget.spent(res.remainingToday());
+        LocalDateTime now = LocalDateTime.now();
+        if (apiPlayerIndex == null) {
+            apiPlayerIndex = new HashMap<>();
+            tx.executeWithoutResult(s -> statRepository.findMatched()
+                    .forEach(st -> apiPlayerIndex.putIfAbsent(st.getApiPlayerId(), st.getPlayer().getId())));
+        }
+        tx.executeWithoutResult(s -> {
+            ApiFootballSquad row = squadRepository.findById(apiTeamId).orElseGet(() -> ApiFootballSquad.of(apiTeamId));
+            if (res.error() != null) {
+                log.warn("API-Football 스쿼드 오류 team={}: {}", apiTeamId, res.error());
+                row.failed(res.error());
+            } else {
+                SquadEntry entry = res.entry();
+                List<SquadPlayer> players = entry == null || entry.players() == null ? List.of() : entry.players();
+                int matched = applySquad(entry, players, now.toLocalDate());
+                squadMatched += matched;
+                row.done(entry == null || entry.team() == null ? null : entry.team().name(), players.size(), matched, now);
+            }
+            squadRepository.save(row);
+        });
+        return res.error() == null ? Outcome.OK : Outcome.ERROR;
+    }
+
+    /**
+     * 스쿼드 선수를 사이트 팀 선수단과 맞춰 등번호 넣기. 사이트 팀은 ① 세부 기록으로 이미 이어진 선수들이 가장 많이 속한 팀,
+     * 없으면 ② 팀 이름이 같은 팀(하나일 때만). @return 등번호를 넣은 수
+     */
+    private int applySquad(SquadEntry entry, List<SquadPlayer> players, LocalDate today) {
+        if (players.isEmpty()) return 0;
+        List<Long> known = players.stream().map(sp -> sp.id() == null ? null : apiPlayerIndex.get(sp.id()))
+                .filter(Objects::nonNull).toList();
+        Long teamId = majorityTeam(playerRepository.findAllById(known));
+        if (teamId == null && entry != null && entry.team() != null) teamId = teamByName(entry.team().name());
+        if (teamId == null) return 0;
+        List<Player> squad = playerRepository.findByTeamId(teamId);
+        int n = 0;
+        for (SquadPlayer sp : players) {
+            Player p = matchSquadPlayer(sp, apiPlayerIndex, squad, today);
+            if (p != null && p.markApiShirtNumber(sp.number())) n++;
+        }
+        return n;
+    }
+
+    /** 선수들이 가장 많이 속한 사이트 팀 ID (없으면 null) */
+    static Long majorityTeam(List<Player> players) {
+        return players.stream().filter(p -> p.getTeam() != null)
+                .collect(Collectors.groupingBy(p -> p.getTeam().getId(), Collectors.counting()))
+                .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+    }
+
+    /** API-Football 팀 이름과 같은 사이트 팀 (하나로 정해질 때만, 대표팀 제외) */
+    private Long teamByName(String apiTeamName) {
+        String key = PlayerPhotoSyncService.teamKey(apiTeamName);
+        if (key.isEmpty()) return null;
+        List<Team> hits = teamRepository.findAll().stream()
+                .filter(t -> PlayerPhotoSyncService.sameTeam(key, List.of(PlayerPhotoSyncService.teamKey(t.getName()))))
+                .toList();
+        return hits.size() == 1 ? hits.get(0).getId() : null;
+    }
+
+    /**
+     * 스쿼드 선수 → 사이트 선수 (이 팀 선수단 안에서만, 하나로 정해질 때만).
+     * ① 세부 기록으로 이어진 API 선수 ID ② 이름("M. Salah" 처럼 줄인 이름은 머리글자 + 성) + 나이(±1, 둘 다 있을 때)
+     */
+    static Player matchSquadPlayer(SquadPlayer sp, Map<Integer, Long> apiToPlayer, List<Player> squad, LocalDate today) {
+        Long known = sp.id() == null ? null : apiToPlayer.get(sp.id());
+        if (known != null) {
+            for (Player p : squad) if (known.equals(p.getId())) return p;
+        }
+        List<Player> hits = squad.stream()
+                .filter(p -> squadNameMatches(sp.name(), p.getName()) && ageMatches(p.getDateOfBirth(), sp.age(), today))
+                .toList();
+        return hits.size() == 1 ? hits.get(0) : null;
+    }
+
+    /**
+     * 스쿼드 이름과 사이트 이름이 같은 사람인지 (악센트 · 대소문자 · 순서 무시).
+     * "M. Salah" 처럼 줄인 이름: 성 낱말이 모두 있고, 머리글자로 시작하는 다른 낱말이 있어야 함.
+     * 줄이지 않은 이름: 열쇠가 같거나, 두 낱말 이상이 모두 사이트 이름에 들어 있음 ("Alisson Becker" ⊂ "Alisson Ramsés Becker")
+     */
+    static boolean squadNameMatches(String apiName, String siteName) {
+        List<String> api = words(apiName), site = words(siteName);
+        if (api.isEmpty() || site.isEmpty()) return false;
+        if (apiName.contains(".")) {
+            List<String> initials = api.stream().filter(w -> w.length() == 1).toList();
+            List<String> surname = api.stream().filter(w -> w.length() > 1).toList();
+            if (surname.isEmpty() || !site.containsAll(surname)) return false;
+            List<String> rest = new ArrayList<>(site);
+            rest.removeAll(surname);
+            return initials.stream().allMatch(i -> rest.stream().anyMatch(w -> w.startsWith(i)));
+        }
+        if (Objects.equals(key(apiName), key(siteName))) return true;
+        return api.size() >= 2 && site.containsAll(api);
+    }
+
+    /** 나이가 맞는지 (생년월일이나 나이를 모르면 통과, 받은 날과 생일 차이로 ±1까지) */
+    static boolean ageMatches(LocalDate dob, Integer age, LocalDate today) {
+        if (dob == null || age == null) return true;
+        return Math.abs(Period.between(dob, today).getYears() - age) <= 1;
+    }
+
+    /** 이름 → 비교용 낱말 (악센트 · 기호 제거, 소문자) */
+    static List<String> words(String name) {
+        if (name == null) return List.of();
+        String s = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+        return s.isEmpty() ? List.of() : List.of(s.split(" "));
     }
 
     // ---------- 사이트 선수와 이름 맞추기 ----------

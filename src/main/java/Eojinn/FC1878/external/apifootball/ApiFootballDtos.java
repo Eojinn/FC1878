@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * API-Football v3 응답 중 쓰는 부분만 (GET /teams?league=&season=, GET /players?team=&season=&page=).
+ * API-Football v3 응답 중 쓰는 부분만 (GET /teams?league=&season=, GET /players?team=&season=&page=, GET /players/squads?team=).
  * 필드 이름은 API 그대로 (appearences · commited 처럼 철자가 틀린 것도 API 표기)
  */
 public final class ApiFootballDtos {
@@ -99,5 +99,19 @@ public final class ApiFootballDtos {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Penalty(Integer saved) {
+    }
+
+    /** 팀의 지금 선수단 (GET /players/squads?team=, 시즌을 고르지 않음) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SquadsResponse(Object errors, Integer results, List<SquadEntry> response) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SquadEntry(TeamInfo team, List<SquadPlayer> players) {
+    }
+
+    /** 스쿼드 선수: 이름은 "M. Salah" 처럼 줄인 경우가 많고, number 는 지금 등번호 (없으면 null) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SquadPlayer(Integer id, String name, Integer age, Integer number, String position) {
     }
 }

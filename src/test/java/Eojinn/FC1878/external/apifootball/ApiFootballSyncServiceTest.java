@@ -1,10 +1,13 @@
 package Eojinn.FC1878.external.apifootball;
 
 import Eojinn.FC1878.external.apifootball.ApiFootballDtos.*;
+import Eojinn.FC1878.player.Player;
 import Eojinn.FC1878.player.PlayerDetailStat.DetailTotals;
+import Eojinn.FC1878.support.TestEntities;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -197,5 +200,122 @@ class ApiFootballSyncServiceTest {
         assertThat(p.seasonFor(2000, 2026)).isEqualTo(2022);
         assertThat(p.seasonFor(2021, 2026)).isEqualTo(2024);
         assertThat(new ApiFootballProperties(true, null, "abc", null, null, null, null, null, null, null).seasonFor(2021, 2026)).isEqualTo(2026);
+    }
+
+    // ---------- 스쿼드 · 등번호 ----------
+
+    private static Player sitePlayer(long id, String name, String dob, Eojinn.FC1878.football.domain.Team team) {
+        Player p = TestEntities.player(id, name, "Offence", "Egypt", team);
+        if (dob != null) ReflectionTestUtils.setField(p, "dateOfBirth", LocalDate.parse(dob));
+        return p;
+    }
+
+    @Test
+    @DisplayName("팀 로고 주소 → API-Football 팀 ID (다른 주소면 null)")
+    void teamIdFromLogo() {
+        assertThat(ApiFootballSyncService.teamIdFromLogo("https://media.api-sports.io/football/teams/40.png")).isEqualTo(40);
+        assertThat(ApiFootballSyncService.teamIdFromLogo("https://crests.football-data.org/64.png")).isNull();
+        assertThat(ApiFootballSyncService.teamIdFromLogo(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("스쿼드 이름: 줄인 이름은 머리글자 + 성, 줄이지 않은 이름은 열쇠가 같거나 낱말이 모두 들어 있음")
+    void squadNameMatches() {
+        assertThat(ApiFootballSyncService.squadNameMatches("M. Salah", "Mohamed Salah")).isTrue();
+        assertThat(ApiFootballSyncService.squadNameMatches("T. Alexander-Arnold", "Trent Alexander-Arnold")).isTrue();
+        assertThat(ApiFootballSyncService.squadNameMatches("Alisson Becker", "Alisson Ramsés Becker")).isTrue();
+        assertThat(ApiFootballSyncService.squadNameMatches("Son Heung-Min", "Heung-min Son")).isTrue();
+        assertThat(ApiFootballSyncService.squadNameMatches("Rodri", "Rodri")).isTrue();
+        assertThat(ApiFootballSyncService.squadNameMatches("D. Núñez", "Darwin Nunez")).isTrue();
+
+        assertThat(ApiFootballSyncService.squadNameMatches("J. Salah", "Mohamed Salah")).isFalse();   // 머리글자 다름
+        assertThat(ApiFootballSyncService.squadNameMatches("M. Salah", "Salah")).isFalse();           // 머리글자에 맞는 낱말 없음
+        assertThat(ApiFootballSyncService.squadNameMatches("Becker", "Alisson Becker")).isFalse();    // 한 낱말만으로는 안 맞춤
+    }
+
+    @Test
+    @DisplayName("나이: ±1까지, 생년월일이나 나이를 모르면 통과")
+    void ageMatches() {
+        LocalDate today = LocalDate.of(2026, 12, 28);
+        assertThat(ApiFootballSyncService.ageMatches(LocalDate.of(1992, 6, 15), 34, today)).isTrue();
+        assertThat(ApiFootballSyncService.ageMatches(LocalDate.of(1992, 6, 15), 33, today)).isTrue();
+        assertThat(ApiFootballSyncService.ageMatches(LocalDate.of(1992, 6, 15), 25, today)).isFalse();
+        assertThat(ApiFootballSyncService.ageMatches(null, 25, today)).isTrue();
+        assertThat(ApiFootballSyncService.ageMatches(LocalDate.of(1992, 6, 15), null, today)).isTrue();
+    }
+
+    @Test
+    @DisplayName("스쿼드 선수 맞추기: 이어진 API 선수 ID → 이름 + 나이, 같은 머리글자 · 성이 둘이면 안 맞춤")
+    void matchSquadPlayer() {
+        var team = TestEntities.team(1, "Liverpool FC");
+        LocalDate today = LocalDate.of(2026, 12, 28);
+        Player salah = sitePlayer(10, "Mohamed Salah", "1992-06-15", team);
+        Player older = sitePlayer(11, "Jordan Henderson", "1990-06-17", team);
+        Player younger = sitePlayer(12, "Jake Henderson", "2006-01-01", team);
+        List<Player> squad = List.of(salah, older, younger);
+
+        assertThat(ApiFootballSyncService.matchSquadPlayer(new SquadPlayer(306, "M. Salah", 34, 11, "Attacker"),
+                Map.of(), squad, today)).isSameAs(salah);
+        // 이름이 달라도 세부 기록으로 이어진 ID 가 있으면 그 선수
+        assertThat(ApiFootballSyncService.matchSquadPlayer(new SquadPlayer(306, "Mo", 34, 11, "Attacker"),
+                Map.of(306, 10L), squad, today)).isSameAs(salah);
+        // J. Henderson 둘 → 나이로 가름
+        assertThat(ApiFootballSyncService.matchSquadPlayer(new SquadPlayer(1, "J. Henderson", 20, 8, "Midfielder"),
+                Map.of(), squad, today)).isSameAs(younger);
+        // 나이를 모르면 둘이라 안 맞춤
+        assertThat(ApiFootballSyncService.matchSquadPlayer(new SquadPlayer(1, "J. Henderson", null, 8, "Midfielder"),
+                Map.of(), squad, today)).isNull();
+    }
+
+    @Test
+    @DisplayName("사이트 팀 고르기: 이어진 선수들이 가장 많이 속한 팀")
+    void majorityTeam() {
+        var a = TestEntities.team(1, "A");
+        var b = TestEntities.team(2, "B");
+        assertThat(ApiFootballSyncService.majorityTeam(List.of(
+                sitePlayer(1, "X One", null, a), sitePlayer(2, "X Two", null, a), sitePlayer(3, "X Three", null, b)))).isEqualTo(1L);
+        assertThat(ApiFootballSyncService.majorityTeam(List.of())).isNull();
+    }
+
+    @Test
+    @DisplayName("스쿼드 차례: 안 받았거나 30일 지남, 하루 안에 오류면 쉼, 플랜 제한이면 전체 쉼")
+    void squadDue() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 28, 12, 0);
+        assertThat(ApiFootballSyncService.squadDue(null, now)).isTrue();
+
+        ApiFootballSquad s = ApiFootballSquad.of(40);
+        s.done("Liverpool", 30, 25, now.minusDays(3));
+        assertThat(ApiFootballSyncService.squadDue(s, now)).isFalse();
+        s.done("Liverpool", 30, 25, now.minusDays(31));
+        assertThat(ApiFootballSyncService.squadDue(s, now)).isTrue();
+
+        s.failed("plan: Free plans do not have access to this endpoint.");
+        ReflectionTestUtils.setField(s, "updatedAt", now.minusHours(2));
+        assertThat(ApiFootballSyncService.squadDue(s, now)).isFalse();
+        assertThat(ApiFootballSyncService.planBlocked(s, now)).isTrue();
+        ReflectionTestUtils.setField(s, "updatedAt", now.minusHours(30));
+        assertThat(ApiFootballSyncService.planBlocked(s, now)).isFalse();
+        assertThat(ApiFootballSyncService.squadDue(s, now)).isTrue();
+    }
+
+    @Test
+    @DisplayName("등번호 우선순위: football-data > API-Football > Wikidata, 이적하면 비움")
+    void shirtNumberPriority() {
+        var team = TestEntities.team(1, "Liverpool FC");
+        LocalDateTime now = LocalDateTime.of(2026, 12, 28, 12, 0);
+        Player p = sitePlayer(10, "Mohamed Salah", "1992-06-15", team);
+
+        p.markShirtNumber(10, now);                       // Wikidata
+        assertThat(p.getShirtNumber()).isEqualTo(10);
+        assertThat(p.markApiShirtNumber(11)).isTrue();     // API-Football 이 덮어씀
+        assertThat(p.getShirtNumber()).isEqualTo(11);
+        p.markShirtNumber(10, now);                       // Wikidata 는 API-Football 번호를 못 덮어씀
+        assertThat(p.getShirtNumber()).isEqualTo(11);
+        assertThat(p.markApiShirtNumber(0)).isFalse();     // 범위 밖
+
+        p.update("Mohamed Salah", "Offence", 7, "Egypt", null, team, null, null, now);   // football-data 번호
+        assertThat(p.getShirtNumber()).isEqualTo(7);
+        assertThat(p.markApiShirtNumber(11)).isFalse();
+        assertThat(p.getShirtNumber()).isEqualTo(7);
     }
 }
