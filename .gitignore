@@ -42,6 +42,9 @@ application-local.yaml
 .env
 /config/
 *.p8
+# 프로젝트 루트의 설정 파일: 스프링이 실행 폴더의 application.yaml 도 읽어서, 여기에 키를 넣으면 그대로 올라갈 수 있음 → 내 설정은 config/application.yaml 에
+/application.yaml
+/application.yml
 
 ### Frontend (frontend/.gitignore 와 같은 내용을 루트에도: 실수로 올라가지 않게) ###
 node_modules/
