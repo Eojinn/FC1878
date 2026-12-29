@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import Emblem from './Emblem';
-import GearIcon from './GearIcon';
 import HeaderSearch from './HeaderSearch';
 import { LogoMark, LogoText } from './Logo';
+import UserMenu from './UserMenu';
 
 const MENU = [
   { to: '/', label: '홈', end: true },
@@ -70,14 +69,7 @@ export default function Header() {
             <HeaderSearch />
             {user ? (
               <>
-                {user.role === 'ADMIN' && <Link to="/admin" className="btn btn--ghost admin-link">관리자</Link>}
-                <Link to="/me" className="user-chip">
-                  {user.favoriteTeamLogo && <Emblem src={user.favoriteTeamLogo} name={user.favoriteTeamName} size={22} />}
-                  <span>{user.nickname}</span>
-                  <span className="user-chip__point">{user.point.toLocaleString()}P</span>
-                </Link>
-                <Link to="/me/settings" className="icon-btn" aria-label="설정" title="설정"><GearIcon /></Link>
-                <button type="button" className="btn btn--ghost" onClick={logout}>로그아웃</button>
+                <UserMenu user={user} onLogout={logout} />
               </>
             ) : (
               <>

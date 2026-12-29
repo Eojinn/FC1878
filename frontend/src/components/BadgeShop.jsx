@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../api/api';
 import { useAuth } from '../auth/AuthContext';
 import MemberBadge, { TIER_LABEL } from './MemberBadge';
@@ -15,13 +16,22 @@ export default function BadgeShop() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);   // 처리 중인 뱃지 code
   const [msg, setMsg] = useState('');
-  const [pending, setPending] = useState(null);   // 구매 확인을 기다리는 뱃지 code (한 번 더 눌러야 삼)
+  const [pending, setPending] = useState(null);
+  const { hash } = useLocation();
+  const loaded = shop != null;   // 구매 확인을 기다리는 뱃지 code (한 번 더 눌러야 삼)
 
   useEffect(() => {
     let alive = true;
     api.badgeShop().then((s) => { if (alive) setShop(s); }).catch((e) => { if (alive) setError(e); });
     return () => { alive = false; };
   }, []);
+
+  // 헤더 메뉴의 "뱃지 상점"(/me#badges)으로 오면 상점이 그려진 뒤 그 위치로 내려감
+  useEffect(() => {
+    if (hash !== '#badges' || !loaded) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('badges')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, [hash, loaded]);
 
   /** 사기 · 달기 · 떼기 공통: 상점 상태를 새로 받고, 내 정보(쓸 수 있는 포인트 · 뱃지)도 다시 불러옴 */
   const run = async (code, action, done) => {
@@ -42,7 +52,7 @@ export default function BadgeShop() {
   const buy = (b) => run(b.code, () => api.buyBadge(b.code), `${b.emoji} ${b.name} 뱃지를 샀어요.`);
 
   return (
-    <section className="card side-card badge-shop" aria-labelledby="badge-shop-title">
+    <section id="badges" className="card side-card badge-shop" aria-labelledby="badge-shop-title">
       <div className="side-card__head">
         <h2 id="badge-shop-title" className="h3">뱃지 상점</h2>
         {shop && (
