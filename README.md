@@ -32,7 +32,7 @@
 - **Backend** : Spring Boot REST API + WebSocket(STOMP)
 - **Frontend** : React + Vite (`frontend/` 폴더, 실행 방법은 `frontend/README.md`)
 - **Infra** : Docker Compose(로컬 MySQL · Redis) · AWS (예정)
-- **규모** : football-data.org 무료 대회 12개 · REST API 55개 · 테스트 클래스 36개 · Flyway 마이그레이션 V1~V34
+- **규모** : football-data.org 무료 대회 12개 · REST API 58개 · 테스트 클래스 37개 · Flyway 마이그레이션 V1~V35
 
 <br/>
 
@@ -148,7 +148,7 @@
 
 | 기능 | 내용 |
 |---|---|
-| **승부예측 · 랭킹** | 홈 / 무 / 원정 예측 + 정확한 스코어 예측(선택), 경기 종료 후 자동 정산. 승무패 적중 +10P, 스코어 적중 +20P, 소수 의견 적중 +5P, 연속 적중 보너스(3연속 +5 · 5연속 +10 · 10연속부터 5연속마다 +30). 내 예측 기록 페이지(적중률 · 받은 포인트 · 연속 적중 · 경기별 결과와 보너스 내역), 전체 / 이번 주 / 이번 달 포인트 랭킹 |
+| **승부예측 · 랭킹** | 홈 / 무 / 원정 예측 + 정확한 스코어 예측(선택), 경기 종료 후 자동 정산. 승무패 적중 +10P, 스코어 적중 +20P, 소수 의견 적중 +5P, 연속 적중 보너스(3연속 +5 · 5연속 +10 · 10연속부터 5연속마다 +30). 내 예측 기록 페이지(적중률 · 받은 포인트 · 연속 적중 · 경기별 결과와 보너스 내역), 전체 / 이번 주 / 이번 달 포인트 랭킹. **뱃지 상점**(내 정보): 번 포인트로 뱃지 9종(⚽ 루키 30P ~ 🏆 챔피언 2000P)을 사서 하나를 닉네임 옆(커뮤니티 글 · 댓글 · 랭킹)에 달기. 뱃지는 **진한 보석 톤 타일 + 등급 색 테두리 · 빛 번짐**(일반 은회색 · 레어 파랑 · 에픽 보라 · 레전더리 금색, 레전더리는 빛이 지나가는 효과 — 움직임 줄이기 설정이면 끔)에 이모지를 넣은 모양이라 이모지가 바탕에 묻히지 않음. 쓴 포인트는 따로 쌓여서 **뱃지를 사도 랭킹 포인트는 그대로**(쓸 수 있는 포인트 = 번 포인트 − 쓴 포인트) |
 | **팬 평점** | 끝난 경기 상세에서 선수 평점(1~10) · MOM 투표 · 경기 재미도(별 1~5). 팀별 평균 평점 순위(최고 평점 강조, 점수별 색), 팬 선정 MOM과 득표율, 재미도 평균. 많이 평가된 선수 바로 추가, 경기 후 14일까지 수정 · 삭제 가능 |
 | **AI 경기 리뷰** | 끝난 경기에 팬 평점이 3명 이상 모이면 Gemini가 결과 · 순위 · 최근 흐름 · 팬 평점(MOM · 재미도 · 선수 평균)으로 짧은 리뷰(제목 + 3~5문장)를 써서 경기 상세 맨 위에 보여 줌. 데이터에 없는 경기 내용(득점자 · 장면)은 쓰지 않도록 지시, 평점 참여자가 크게 늘면 다시 씀 |
 | **커뮤니티** | 카테고리별 게시글 · 댓글 (자유 · 경기 · 이적 · 해외파 · 전술), 좋아요(한 번 더 누르면 취소, 내 글 제외), **인기글**(오늘 · 이번 주 · 이번 달 · 전체 기간별, 좋아요 x3 + 댓글 x2 + 조회수 x0.1 점수 순, 1~10위 순위 표시), 좋아요 5개 이상 "인기" 배지, 제목 옆 댓글 수, 홈 "이번 주 인기글", **신고**(사유 6가지 · 한 글에 한 번 · 내 글 제외, 5건 쌓이면 자동으로 가림: 목록에서 빠지고 글쓴이 · 관리자만 열람, 댓글 · 좋아요 막힘), **이미지 첨부**(글당 5장 · 장당 5MB, 순서 바꾸기 · 대표 이미지, 상세 격자 · 크게 보기, 목록 미리보기), **팀 · 선수 태그**(한글 · 별명 검색으로 5개까지, 상세 · 목록 태그 → 팀 · 선수 페이지, 팀 · 선수 페이지의 "커뮤니티 이야기"와 바로 태그해서 글쓰기, 태그별 글 목록) |
@@ -267,13 +267,14 @@ curl http://localhost:8080/actuator/health
 > push · PR 마다 GitHub Actions(`.github/workflows/ci.yml`)가 `./gradlew test` 와 프론트엔드 `npm run build` 를 자동으로 돌립니다. 결과는 맨 위 ci 배지와 Actions 탭에서 확인하고, 실패하면 실행 화면의 Artifacts 에서 `test-report` 를 받아 원인을 볼 수 있습니다. (키 · 비밀 값 없이 동작, 테스트 중 외부 API 는 꺼 둠)
 
 <details>
-<summary><b>테스트 목록 (36개) · 무엇을 확인하는지</b></summary>
+<summary><b>테스트 목록 (37개) · 무엇을 확인하는지</b></summary>
 
 | 테스트 | 확인하는 것 |
 |---|---|
 | `PredictionServiceTest` | 승부예측 정산: 적중 10P · 스코어 적중 +20P · 소수 의견 +5P(참여 5명 이상 · 25% 미만) · 연속 적중 보너스 표, 틀리면 연속 초기화, 끝나지 않은 · 이미 정산한 경기 건너뛰기, 예측 검증(스코어 ↔ 승무패 불일치 · 한쪽 스코어 · 마감) |
 | `PredictionDomainTest` | 스코어 → 승무패, 스코어 적중 판정, 연속 적중 · 최고 기록 |
 | `RankingPeriodTest` | 주간(월요일 시작) · 월간 랭킹 기간과 Redis 키 |
+| `BadgeServiceTest` | 뱃지 상점: 사면 쓴 포인트만 늘고 랭킹 포인트는 그대로 · 처음 산 뱃지 자동으로 달기, 포인트 부족 · 이미 가짐 · 없는 뱃지 막기, 가진 뱃지만 달기 · 떼기, 쓸 수 있는 포인트 0 아래로 안 내려감, 탈퇴하면 뱃지 떼기 |
 | `DetailLeaderServiceTest` | 세부 기록 순위: 많은 순 · 공동 순위 · 출전 시간 적은 선수 우선, 90분당 값, 포지션 필터 · 한국 선수, 평점 최소 출전 시간, 골키퍼 선방, 기록 없을 때 상태 |
 | `ApiFootballSyncServiceTest` | API-Football 스쿼드 등번호(로고 → 팀 ID, 줄인 이름 · 나이로 맞추기, 이어진 ID 우선, 팀 고르기, 30일 · 플랜 제한 쉬기, FD > AF > WD 우선순위), 선수 기록 합치기(이 리그만 · 이적 시 합산 · 평점 가중 평균 · 경고 누적 퇴장), 이름 열쇠(순서 · 하이픈 · 악센트), errors 해석, 팀별 진행 상황(팀 목록 → 페이지 → 다음 팀, page 3 제한, 오류 때 위치 유지), 설정 기본값 · 키 검사 · 받을 시즌(대회별 지정 → 설정 → 이번 시즌), 연결 실패는 하루 쉬지 않음 |
 | `LeaderServiceTest` | 득점 · 도움 · 공격포인트 순위 정렬과 공동 순위, 0 기록 제외, 포지션 필터, 표 밖 한국 선수, 국적 판별 |
@@ -338,7 +339,7 @@ curl http://localhost:8080/actuator/health
 |---|---|
 | **Spring Web MVC** | REST API 개발 (React 프론트엔드와 통신) |
 | **Spring Data JPA** | 엔티티 기반 DB 접근 (회원 · 팀 · 경기 · 게시글 · 해외파 · 이적) |
-| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V34`) |
+| **Flyway** | DB 테이블 생성 · 변경 이력 관리 (`db/migration/V1~V35`) |
 | **MySQL Driver** | MySQL 데이터베이스 연결 |
 | **Spring Data Redis** | 리프레시 토큰 · 로그인 시도 횟수 · 소셜 로그인 요청 · 포인트 랭킹 · 이용 정지 표시 저장 |
 | **Spring Security** | 인증 · 인가 (JWT 필터, 권한 관리) |
@@ -393,6 +394,7 @@ FC1878
 ├── src/main
 │   ├── java/Eojinn/FC1878
 │   │   ├── global                # 설정, 보안(JWT · Security), 공통 에러 처리
+│   │   ├── badge                 # 뱃지 상점 (포인트로 사서 닉네임 옆에 달기)
 │   │   ├── member                # 회원가입 · 로그인 · 계정 관리 · 비밀번호 규칙 · 이메일 인증 / 비밀번호 재설정(email) · 이용 정지 확인(SuspensionGuard)
 │   │   ├── oauth                 # 소셜 로그인 (구글 · 카카오 · 애플)
 │   │   ├── football              # 리그 · 팀 · 경기 · 순위 조회, 실시간 순위표, 토너먼트, 팀 한글 이름 사전(검색용), 이름으로 팀 엠블럼 찾기, 경기 라인업(lineups), 상대 전적(h2h), 통계 팀 기록(stats)
@@ -464,7 +466,7 @@ flowchart TB
 
     subgraph DATA["저장소 (Docker Compose)"]
         direction LR
-        mysql[("MySQL<br/>Flyway V1~V34")]
+        mysql[("MySQL<br/>Flyway V1~V35")]
         redis[("Redis<br/>토큰 · 로그인 제한 · 랭킹<br/>이용 정지 · API 사용량")]
         files[("uploads/<br/>게시글 이미지")]
     end
@@ -678,6 +680,7 @@ erDiagram
     player |o--o{ match_rating : "MOM"
     fixture ||--o| match_review : "AI 리뷰"
     member ||--o{ tactic_board : "저장한 전술판"
+    member ||--o{ member_badge : "산 뱃지"
 
     member {
         bigint id PK
@@ -685,7 +688,9 @@ erDiagram
         varchar password "BCrypt"
         varchar nickname UK
         varchar role "USER ADMIN WITHDRAWN"
-        int point
+        int point "번 포인트 누적 (랭킹 점수)"
+        int spent_point "뱃지 상점에서 쓴 포인트"
+        varchar badge "닉네임 옆에 단 뱃지"
         int current_streak "연속 적중"
         int best_streak
         bigint favorite_team_id FK
@@ -693,6 +698,12 @@ erDiagram
         datetime email_verified_at "이메일 인증 시각 (null = 인증 전)"
         datetime suspended_until "이용 정지 끝 (null = 정지 아님, 9999-12-31 = 영구)"
         varchar suspend_reason "정지 사유"
+    }
+    member_badge {
+        bigint id PK
+        bigint member_id FK
+        varchar badge "ROOKIE ~ CHAMPION (회원당 한 번, 등급은 코드의 Badge 목록)"
+        int price "산 때의 가격"
     }
     email_token {
         bigint id PK
@@ -843,7 +854,7 @@ erDiagram
 - **외래 키 없이 연결되는 값**: `post.tactic_code` → `tactic_board.share_code`, `post_tag.ref_id` → `team.id` 또는 `player.id`(`type` 으로 구분). 전술판이 지워지면 글에는 "삭제했어요" 안내가 나오고, 태그는 저장해 둔 이름(`post_tag.name`)이 그대로 보입니다.
 - **지울 때 같이 바뀌는 것**: 선수가 지워지면 `player_stat` 은 같이 지워지고, 평점의 `player_id` · `mom_player_id` 는 NULL 이 됩니다(이름은 남음). 글의 `post_image` · `post_tag` 는 글과 같이 지워지지만, 글은 보통 `deleted` 표시만 합니다.
 - **회원 탈퇴**: 행을 지우지 않고 이메일 · 닉네임을 익명 값으로 바꾸고 `role = WITHDRAWN` 으로 둡니다(글 · 예측 기록 유지).
-- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V35__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
+- 엔티티(자바 클래스)와 테이블은 이름이 같습니다(예: `Fixture` ↔ `fixture`, `photoFaceX` ↔ `photo_face_x`). 컬럼을 추가할 때는 엔티티와 함께 새 `V36__…sql` 파일을 만들고, 이미 적용된 마이그레이션 파일은 고치지 않습니다(체크섬 오류).
 
 <details>
 <summary><b>Redis (DB 밖에 따로 저장하는 값)</b></summary>
@@ -952,7 +963,7 @@ frontend/dist/
 서버를 켠 뒤 **http://localhost:8080/swagger-ui.html** 에서 모든 API 를 보고 바로 요청해 볼 수 있습니다. 아래는 기능별 요약입니다 (buildup-football.com 기능 대응).
 
 <details>
-<summary><b>API 전체 목록 (55개)</b></summary>
+<summary><b>API 전체 목록 (58개)</b></summary>
 
 | 기능 | Method | URL | 인증 |
 |---|---|---|---|
@@ -962,6 +973,9 @@ frontend/dist/
 | 사용 가능한 소셜 로그인 목록 | GET | `/api/auth/providers` | - |
 | 내 정보 / 좋아하는 팀 팔로우 · 해제 | GET / PUT / DELETE | `/api/members/me`, `/api/members/me/favorite-team` | ✅ |
 | 닉네임 · 비밀번호 변경 | PATCH | `/api/members/me/nickname`, `/api/members/me/password` | ✅ |
+| 뱃지 상점 (쓸 수 있는 포인트 · 뱃지 목록) | GET | `/api/members/me/badges` | ✅ |
+| 뱃지 사기 | POST | `/api/members/me/badges/{code}` | ✅ |
+| 닉네임 옆 뱃지 달기 · 떼기 (`{code: null}` 이면 떼기) | PUT | `/api/members/me/badge` | ✅ |
 | 회원 탈퇴 (비밀번호 확인) | POST | `/api/members/me/withdraw` | ✅ |
 | 비밀번호 재설정 메일 · 링크 확인 · 새 비밀번호 | POST | `/api/auth/password/forgot`, `/api/auth/password/reset/check`, `/api/auth/password/reset` | - |
 | 이메일 인증 (메일 링크) · 인증 메일 다시 보내기 | POST | `/api/auth/email/verify`, `/api/members/me/email-verification` | - / ✅ |
@@ -1328,7 +1342,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [ ] 순위 카드 · 홈 득점 TOP 5 키보드로 열기, 삭제 확인 창을 사이트 대화상자로
 
 <details>
-<summary><b>완료한 일 (55개)</b></summary>
+<summary><b>완료한 일 (56개)</b></summary>
 
 - [x] Spring Boot 프로젝트 뼈대 생성
 - [x] GitHub 저장소 연결
@@ -1385,6 +1399,7 @@ football-data.org 무료 플랜에는 이적 데이터가 없어서, 확정된 �
 - [x] 화면 이동 시 맨 위부터 · 화면마다 브라우저 탭 제목 · 없는 주소 안내 화면
 - [x] API-Football 연결 실패 때 하루 한도 · 대회를 쉬지 않고 다음 차례에 이어 받기
 - [x] 지금 등번호를 API-Football 스쿼드로 (무료 플랜, 세부 기록 다음 순서 · 30일마다)
+- [x] 뱃지 상점: 승부예측 포인트로 뱃지를 사서 닉네임 옆에 달기 (랭킹 포인트는 그대로)
 
 </details>
 

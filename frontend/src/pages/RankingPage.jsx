@@ -5,6 +5,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { kstToday, num } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
+import MemberBadge from '../components/MemberBadge';
 
 const PERIODS = [
   { key: 'all', label: '전체', title: '누적 포인트' },
@@ -70,7 +71,7 @@ export default function RankingPage() {
             {data?.map((u) => (
               <li key={u.memberId} className={user?.id === u.memberId ? 'is-me' : ''}>
                 <span className={'rank-badge' + (u.rank <= 3 ? ` is-top is-r${u.rank}` : '')}>{u.rank}</span>
-                <span className="grow">{u.nickname}</span>
+                <span className="grow">{u.nickname}<MemberBadge badge={u.badge} /></span>
                 <strong className="num">{num(u.point)}P</strong>
               </li>
             ))}

@@ -1,5 +1,6 @@
 package Eojinn.FC1878.ranking;
 
+import Eojinn.FC1878.badge.BadgeTag;
 import Eojinn.FC1878.global.common.TimeUtil;
 import Eojinn.FC1878.member.Member;
 import Eojinn.FC1878.member.MemberRepository;
@@ -54,7 +55,7 @@ public class RankingService {
     private final PredictionRepository predictionRepository;
 
     /** 랭킹 한 줄 (순위, 회원, 포인트) */
-    public record RankingEntry(long rank, Long memberId, String nickname, long point) {
+    public record RankingEntry(long rank, Long memberId, String nickname, BadgeTag badge, long point) {
     }
 
     /** 기간 시작 (이번 주 월요일 0시 / 이번 달 1일 0시, 한국 시간). ALL 은 null */
@@ -111,7 +112,7 @@ public class RankingService {
             Member m = members.get(id);
             long score = t.getScore() == null ? 0 : t.getScore().longValue();
             if (score <= 0) continue;
-            result.add(new RankingEntry(rank++, id, m == null ? "(탈퇴회원)" : m.getNickname(), score));
+            result.add(new RankingEntry(rank++, id, m == null ? "(탈퇴회원)" : m.getNickname(), m == null ? null : BadgeTag.of(m.getBadge()), score));
         }
         return result;
     }

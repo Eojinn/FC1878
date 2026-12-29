@@ -11,6 +11,10 @@ export const api = {
   myPredictions: (params) => request('/members/me/predictions', { params }),
   setFavoriteTeam: (teamId) => request('/members/me/favorite-team', { method: 'PUT', body: { teamId } }),
   clearFavoriteTeam: () => request('/members/me/favorite-team', { method: 'DELETE' }),
+  // 뱃지 상점 (승부예측 포인트로 사서 닉네임 옆에 달기)
+  badgeShop: () => request('/members/me/badges'),
+  buyBadge: (code) => request(`/members/me/badges/${code}`, { method: 'POST' }),
+  equipBadge: (code) => request('/members/me/badge', { method: 'PUT', body: { code } }),
   changeNickname: (nickname) => request('/members/me/nickname', { method: 'PATCH', body: { nickname } }),
   changePassword: (currentPassword, newPassword) =>
     request('/members/me/password', { method: 'PATCH', body: { currentPassword, newPassword } }),

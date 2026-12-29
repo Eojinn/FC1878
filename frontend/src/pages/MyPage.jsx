@@ -8,6 +8,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { num } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
+import BadgeShop from '../components/BadgeShop';
 
 /** 마이페이지 (내 정보 · 좋아하는 팀). 닉네임 · 비밀번호 · 탈퇴 · 알림은 설정 화면(/me/settings)에서 */
 export default function MyPage() {
@@ -38,7 +39,10 @@ export default function MyPage() {
               : <span className="badge-warn"> 인증 전</span>)}
           </span>
         </div>
-        <div><span className="muted small">포인트</span><strong className="num">{num(user.point)}P</strong></div>
+        <div><span className="muted small">포인트</span>
+          <span><strong className="num">{num(user.point)}P</strong>
+            {user.walletPoint != null && user.walletPoint !== user.point && <span className="muted small"> (쓸 수 있는 {num(user.walletPoint)}P)</span>}</span>
+        </div>
         <div><span className="muted small">승부예측</span>
           <span>{user.currentStreak > 0 ? `${user.currentStreak}연속 적중 중 · ` : ''}최고 {user.bestStreak ?? 0}연속
             {' '}<Link to="/predict/me" className="more">내 예측 기록</Link></span>
@@ -49,6 +53,8 @@ export default function MyPage() {
             : '아직 선택하지 않았어요'}</span>
         </div>
       </section>
+
+      <BadgeShop />
 
       <section className="card side-card">
         <div className="side-card__head">

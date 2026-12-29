@@ -1990,3 +1990,57 @@ a.player-hero__team:hover { border-color: var(--accent); }
 .leaders-podium__card.is-clickable { transition: transform .15s, border-color .15s; }
 .leaders-podium__card.is-clickable:hover { transform: translateY(-2px); border-color: var(--accent-ink); }
 .scorers-mini li.is-clickable:hover { background: var(--card-hover); border-radius: 8px; }
+
+/* ===== 뱃지 (닉네임 옆 등급 타일 · 내 정보의 뱃지 상점) =====
+   타일 바탕은 진한 보석 톤(--tier-d1 → --tier-d2)이라 이모지가 또렷하고, 등급 색은 테두리 · 빛 번짐으로:
+   common(은회색) · rare(파랑) · epic(보라) · legendary(금 + 빛이 지나가는 효과) */
+.tier-common    { --tier-a: #e2e8f0; --tier-b: #94a3b8; --tier-d1: #4b5a6e; --tier-d2: #1a2230; --tier-glow: rgba(148, 163, 184, .45); --tier-ink: #cbd5e1; }
+.tier-rare      { --tier-a: #7dd3fc; --tier-b: #3b82f6; --tier-d1: #1f4fa8; --tier-d2: #0a1838; --tier-glow: rgba(59, 130, 246, .5);   --tier-ink: #7dd3fc; }
+.tier-epic      { --tier-a: #f0abfc; --tier-b: #8b5cf6; --tier-d1: #5b2bb0; --tier-d2: #1c0b3d; --tier-glow: rgba(139, 92, 246, .55);  --tier-ink: #d8b4fe; }
+.tier-legendary { --tier-a: #fde68a; --tier-b: #f59e0b; --tier-d1: #6b4310; --tier-d2: #1f1204; --tier-glow: rgba(245, 158, 11, .6);   --tier-ink: #fcd34d; }
+
+.member-badge {
+  position: relative; display: inline-grid; place-items: center; overflow: hidden;
+  width: 20px; height: 20px; margin-left: 5px; border-radius: 7px; vertical-align: middle; top: -1px; cursor: default;
+  background: radial-gradient(circle at 50% 25%, var(--tier-d1), var(--tier-d2) 85%);
+  box-shadow: inset 0 0 0 1px var(--tier-b), inset 0 1px 0 color-mix(in srgb, var(--tier-a) 70%, transparent), 0 0 6px var(--tier-glow);
+}
+.member-badge__emoji { font-size: 13px; line-height: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .28)); }
+.member-badge--lg { width: 64px; height: 64px; margin: 4px 0 2px; border-radius: 20px; top: 0;
+  box-shadow: inset 0 0 0 2px var(--tier-b), inset 0 2px 0 color-mix(in srgb, var(--tier-a) 75%, transparent), 0 8px 24px var(--tier-glow); }
+.member-badge--lg .member-badge__emoji { font-size: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, .25)) drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+/* 레전더리: 테두리를 금색 그라데이션으로 */
+.member-badge.tier-legendary { box-shadow: inset 0 0 0 1px #fbbf24, inset 0 1px 0 #fde68a, 0 0 8px var(--tier-glow); }
+.member-badge--lg.tier-legendary { box-shadow: inset 0 0 0 2px #fbbf24, inset 0 2px 0 #fde68a, 0 8px 26px var(--tier-glow); }
+/* 루키 축구공은 검은 공으로 (흰 바탕 · 검은 무늬 이모지를 뒤집고, 진한 타일 위에서 보이게 흰 윤곽) */
+.member-badge[data-code="ROOKIE"] .member-badge__emoji { filter: invert(1) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, .45)); }
+/* 레전더리: 비스듬한 빛이 3초마다 지나감 */
+.member-badge.tier-legendary::after {
+  content: ''; position: absolute; inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .45) 50%, transparent 60%);
+  transform: translateX(-100%); animation: badge-shine 3s ease-in-out infinite;
+}
+@keyframes badge-shine { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .member-badge.tier-legendary::after { animation: none; display: none; } }
+
+.badge-shop > p { margin: 6px 0 14px; }
+.badge-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.badge-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px 14px;
+  border: 1px solid var(--line); border-radius: 18px; text-align: center; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tier-b) 16%, transparent), transparent 70%), var(--card);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.badge-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px var(--tier-glow); border-color: color-mix(in srgb, var(--tier-b) 45%, var(--line)); }
+.badge-card.is-equipped { border-color: var(--tier-b); box-shadow: 0 0 0 1px var(--tier-b) inset, 0 10px 24px -12px var(--tier-glow); }
+.badge-card__state { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: linear-gradient(135deg, var(--tier-a), var(--tier-b)); color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+.badge-card__state.is-owned { background: var(--card-2); color: var(--sub); text-shadow: none; border: 1px solid var(--line); }
+.tier-chip { padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+  color: var(--tier-ink); background: color-mix(in srgb, var(--tier-b) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tier-b) 35%, transparent); }
+.badge-card__name { font-size: 15px; }
+.badge-card__desc { min-height: 2.6em; }
+.badge-card__confirm { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.badge-card .btn { margin-top: 2px; }
+.badge-card .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .badge-card, .badge-card:hover { transition: none; transform: none; } }

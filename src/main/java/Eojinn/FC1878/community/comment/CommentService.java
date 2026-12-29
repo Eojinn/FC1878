@@ -1,5 +1,6 @@
 package Eojinn.FC1878.community.comment;
 
+import Eojinn.FC1878.badge.BadgeTag;
 import Eojinn.FC1878.community.post.PostRepository;
 import Eojinn.FC1878.global.error.BusinessException;
 import Eojinn.FC1878.global.error.ErrorCode;
@@ -22,11 +23,12 @@ public class CommentService {
     private final MemberService memberService;
 
     /** 댓글 응답 (글쓴이 id · 닉네임, 내용, 작성 시각) */
-    public record CommentResponse(Long id, Long authorId, String authorNickname, String content,
+    public record CommentResponse(Long id, Long authorId, String authorNickname, BadgeTag authorBadge, String content,
                                   LocalDateTime createdAt) {
         /** 댓글 엔티티를 응답으로 바꿈 */
         static CommentResponse from(Comment c) {
             return new CommentResponse(c.getId(), c.getAuthor().getId(), c.getAuthor().getNickname(),
+                    BadgeTag.of(c.getAuthor().getBadge()),
                     c.getContent(), c.getCreatedAt());
         }
     }

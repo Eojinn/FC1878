@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
+import MemberBadge from './MemberBadge';
 
 /** 목록 한 줄: 인기 배지 · 제목 · [댓글 수] / 작성자 · 조회 · 좋아요 · 시간 */
 export default function PostRow({ p, rank }) {
@@ -20,7 +21,7 @@ export default function PostRow({ p, rank }) {
         {p.commentCount > 0 && <span className="comment-count" aria-label={`댓글 ${p.commentCount}개`}>[{num(p.commentCount)}]</span>}
       </span>
       <span className="muted small">
-        {p.authorNickname} · 조회 {num(p.viewCount)}
+        {p.authorNickname}<MemberBadge badge={p.authorBadge} /> · 조회 {num(p.viewCount)}
         {p.likeCount > 0 && <> · <span className="like-count">♥ {num(p.likeCount)}</span></>}
         {' · '}{relativeTime(p.createdAt)}
         {p.tags?.length > 0 && (

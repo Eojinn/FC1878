@@ -1,16 +1,22 @@
 package Eojinn.FC1878.member;
 
+import Eojinn.FC1878.badge.Badge;
 import Eojinn.FC1878.football.domain.Team;
 import Eojinn.FC1878.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
-/** 회원 엔티티: 이메일 · 비밀번호(암호화) · 닉네임 · 권한 · 포인트 · 좋아하는 팀 · 예측 연속 적중 기록 */
+/**
+ * 회원 엔티티: 이메일 · 비밀번호(암호화) · 닉네임 · 권한 · 포인트 · 좋아하는 팀 · 예측 연속 적중 기록 · 뱃지.
+ * @DynamicUpdate: 바뀐 칸만 저장 (예측 정산의 point 와 뱃지 구매의 spent_point 가 동시에 저장돼도 서로 덮어쓰지 않게)
+ */
 @Entity
+@DynamicUpdate
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Member extends BaseTimeEntity {
@@ -32,8 +38,18 @@ public class Member extends BaseTimeEntity {
     @Column(nullable = false, columnDefinition = "varchar(20)")
     private Role role;
 
+    /** 번 포인트 누적 (랭킹 점수). 뱃지를 사도 줄지 않음 */
     @Column(nullable = false)
     private int point;
+
+    /** 뱃지 상점에서 쓴 포인트. 쓸 수 있는 포인트 = point - spentPoint */
+    @Column(nullable = false)
+    private int spentPoint;
+
+    /** 닉네임 옆에 단 뱃지 (없으면 null) */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Badge badge;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "favorite_team_id")
@@ -84,6 +100,23 @@ public class Member extends BaseTimeEntity {
         return m;
     }
 
+    /** 쓸 수 있는 포인트 (번 포인트 - 쓴 포인트, 0 아래로는 안 내려감) */
+    public int getWalletPoint() {
+        return Math.max(0, point - spentPoint);
+    }
+
+    /** 포인트 쓰기 (뱃지 구매). 모자라면 false 를 돌려주고 아무것도 안 바꿈 */
+    public boolean spend(int amount) {
+        if (amount < 0 || getWalletPoint() < amount) return false;
+        this.spentPoint += amount;
+        return true;
+    }
+
+    /** 닉네임 옆 뱃지 달기 (null 이면 떼기). 가지고 있는지는 서비스에서 확인 */
+    public void equipBadge(Badge badge) {
+        this.badge = badge;
+    }
+
     /** 포인트 더하기 (빼려면 음수) */
     public void addPoint(int amount) {
         this.point += amount;
@@ -127,6 +160,7 @@ public class Member extends BaseTimeEntity {
         this.role = Role.WITHDRAWN;
         this.point = 0;
         this.favoriteTeam = null;
+        this.badge = null;
     }
 
     /** 지금 이용 정지 중인지 (기한이 지났으면 false) */

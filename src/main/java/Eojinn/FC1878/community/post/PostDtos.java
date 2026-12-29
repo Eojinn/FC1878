@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import Eojinn.FC1878.badge.BadgeTag;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -40,14 +41,15 @@ public final class PostDtos {
 
     /** hot: 반응이 많은 글 (좋아요가 app.community.hot-like-count 이상) → 목록에 "인기" 배지 */
     public record PostSummaryResponse(Long id, String category, String title, String authorNickname,
-                                      int viewCount, int likeCount, int commentCount, boolean hot,
+                                      BadgeTag authorBadge, int viewCount, int likeCount, int commentCount, boolean hot,
                                       String thumbnail, int imageCount, List<TagResponse> tags, boolean hasTactic,
                                       LocalDateTime createdAt) {
         /** thumbnail: 첫 번째 이미지 주소 (없으면 null) */
         public static PostSummaryResponse from(Post p, int hotLikeCount) {
             List<String> images = p.imageUrls();
             return new PostSummaryResponse(p.getId(), p.getCategory().name(), p.getTitle(),
-                    p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), p.getCommentCount(),
+                    p.getAuthor().getNickname(), BadgeTag.of(p.getAuthor().getBadge()),
+                    p.getViewCount(), p.getLikeCount(), p.getCommentCount(),
                     p.getLikeCount() >= hotLikeCount, images.isEmpty() ? null : images.get(0), images.size(),
                     TagResponse.of(p), p.getTacticCode() != null, p.getCreatedAt());
         }
@@ -58,20 +60,20 @@ public final class PostDtos {
      * blinded: 신고가 쌓여 가려진 글 (글쓴이 · 관리자에게만 이 값이 true 로 내려감)
      */
     public record PostDetailResponse(Long id, String category, String title, String content,
-                                     Long authorId, String authorNickname, int viewCount, int likeCount, boolean liked,
+                                     Long authorId, String authorNickname, BadgeTag authorBadge, int viewCount, int likeCount, boolean liked,
                                      int commentCount, boolean reported, boolean blinded, List<String> images,
                                      List<TagResponse> tags, String tacticCode, LocalDateTime createdAt, LocalDateTime updatedAt) {
         /** 글 상세 응답 만들기 (내가 좋아요 · 신고했는지 포함) */
         public static PostDetailResponse from(Post p, boolean liked, boolean reported) {
             return new PostDetailResponse(p.getId(), p.getCategory().name(), p.getTitle(), p.getContent(),
-                    p.getAuthor().getId(), p.getAuthor().getNickname(), p.getViewCount(), p.getLikeCount(), liked,
+                    p.getAuthor().getId(), p.getAuthor().getNickname(), BadgeTag.of(p.getAuthor().getBadge()), p.getViewCount(), p.getLikeCount(), liked,
                     p.getCommentCount(), reported, p.isBlinded(), p.imageUrls(), TagResponse.of(p),
                     p.getTacticCode(), p.getCreatedAt(), p.getUpdatedAt());
         }
 
         /** 이번 조회를 더한 조회수로 */
         public PostDetailResponse viewedOnce() {
-            return new PostDetailResponse(id, category, title, content, authorId, authorNickname, viewCount + 1,
+            return new PostDetailResponse(id, category, title, content, authorId, authorNickname, authorBadge, viewCount + 1,
                     likeCount, liked, commentCount, reported, blinded, images, tags, tacticCode, createdAt, updatedAt);
         }
     }

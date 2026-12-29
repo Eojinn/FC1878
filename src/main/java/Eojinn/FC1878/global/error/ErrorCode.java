@@ -55,7 +55,11 @@ public enum ErrorCode {
     TOO_MANY_TACTICS(HttpStatus.BAD_REQUEST, "전술판은 30개까지 저장할 수 있어요. 안 쓰는 판을 지워 주세요."),
     INVALID_TACTIC(HttpStatus.BAD_REQUEST, "전술판 데이터가 올바르지 않아요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다."),
-    COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다.");
+    COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다."),
+    BADGE_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 뱃지예요."),
+    BADGE_ALREADY_OWNED(HttpStatus.CONFLICT, "이미 가지고 있는 뱃지예요."),
+    BADGE_NOT_OWNED(HttpStatus.BAD_REQUEST, "가지고 있는 뱃지만 달 수 있어요."),
+    NOT_ENOUGH_POINT(HttpStatus.BAD_REQUEST, "포인트가 모자라요. 승부예측으로 포인트를 모아 보세요.");
 
     private final HttpStatus status;
     private final String message;

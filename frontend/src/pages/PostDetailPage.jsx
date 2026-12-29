@@ -10,6 +10,7 @@ import StateBox from '../components/StateBox';
 import { useAsync } from '../hooks/useAsync';
 import { CATEGORY_LABEL, num, relativeTime } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
+import MemberBadge from '../components/MemberBadge';
 
 /** 좋아요 버튼: 누르면 바로 바뀌고(낙관적 갱신), 서버 결과로 숫자를 맞춤 */
 function LikeButton({ post, onChange }) {
@@ -98,7 +99,7 @@ export default function PostDetailPage() {
             )}
             <span className={`cat cat--${post.category}`}>{CATEGORY_LABEL[post.category]}</span>
             <h1 className="h1">{post.title}</h1>
-            <p className="muted small">{post.authorNickname} · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
+            <p className="muted small">{post.authorNickname}<MemberBadge badge={post.authorBadge} /> · 조회 {num(post.viewCount)} · 좋아요 {num(post.likeCount)} · {relativeTime(post.createdAt)}</p>
             {post.tags?.length > 0 && (
               <div className="post-tags" aria-label="태그">
                 {post.tags.map((t) => (
@@ -147,7 +148,7 @@ export default function PostDetailPage() {
         <h2 className="h3">댓글 {comments.data?.length ?? 0}</h2>
         {comments.data?.map((c) => (
           <div className="comment" key={c.id}>
-            <div><strong>{c.authorNickname}</strong> <span className="muted small">{relativeTime(c.createdAt)}</span></div>
+            <div><strong>{c.authorNickname}</strong><MemberBadge badge={c.authorBadge} /> <span className="muted small">{relativeTime(c.createdAt)}</span></div>
             <p>{c.content}</p>
             {(user?.id === c.authorId || user?.role === 'ADMIN') && (
               <button type="button" className="link-btn" onClick={() => removeComment(c.id)}

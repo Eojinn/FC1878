@@ -1,6 +1,10 @@
 package Eojinn.FC1878.member;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +16,11 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     /** 이 이메일로 가입한 회원이 있는지 */
     boolean existsByEmail(String email);
+
+    /** 회원을 잠그고 읽기 (뱃지 구매: 같은 회원이 동시에 두 개를 사서 포인트가 모자라게 되는 일 막기) */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from Member m where m.id = :id")
+    Optional<Member> findByIdForUpdate(@Param("id") Long id);
 
     /** 이 닉네임을 쓰는 회원이 있는지 */
     boolean existsByNickname(String nickname);

@@ -6,6 +6,7 @@ import Emblem from './Emblem';
 import StateBox from './StateBox';
 import PostRow from './PostRow';
 import { zoneOf } from '../utils/zones';
+import MemberBadge from './MemberBadge';
 
 /** 홈 사이드바의 작은 순위표 */
 export function StandingsMini({ league }) {
@@ -49,7 +50,7 @@ export function RankingMini() {
           {data?.map((u) => (
             <li key={u.memberId}>
               <span className={'rank-badge' + (u.rank <= 3 ? ` is-top is-r${u.rank}` : '')}>{u.rank}</span>
-              <span className="grow">{u.nickname}</span>
+              <span className="grow">{u.nickname}<MemberBadge badge={u.badge} /></span>
               <strong className="num">{num(u.point)}P</strong>
             </li>
           ))}
