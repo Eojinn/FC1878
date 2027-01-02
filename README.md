@@ -386,7 +386,7 @@ FC1878
 ├── build.gradle                  # 빌드 설정 및 의존성
 ├── compose.yaml                  # 로컬 개발용 MySQL · Redis 컨테이너
 ├── config-example/               # 내 컴퓨터 설정 예시 (복사해서 config/application.yaml 로, config/ 는 깃에 안 올라감)
-├── .githooks/pre-commit          # 커밋 전 키 · 비밀 값 · 빌드 결과물 검사
+├── .githooks/pre-commit          # 커밋 전 키 · 비밀 값 · 빌드 결과물 · 빈 gradlew 검사
 ├── .github/workflows/            # ci.yml: push · PR 마다 백엔드 테스트 · 프론트 빌드 / secret-scan.yml: gitleaks 키 유출 검사 (.gitleaks.toml 규칙)
 ├── docs/
 │   ├── SOCIAL_LOGIN.md           # 소셜 로그인 키 발급 · 설정 방법
@@ -890,6 +890,7 @@ erDiagram
 
   막는 것: `config/` · `.env` · `*.p8` 파일, `node_modules` · `build` · `.gradle` · `.idea` · `frontend/dist` 폴더,
   football-data 토큰(16진수 32자리), Google 키(`AIza…`, 새 형식 `AQ.…`), 환경변수 기본값에 적은 비밀 값, 개인 키(PRIVATE KEY).
+  그리고 `gradlew` · `gradlew.bat` 이 **빈 파일이거나 지워진 채로** 올라가는 것도 막습니다(빈 `gradlew` 가 두 번 올라가서 CI 테스트가 돌지 않은 적이 있어, CI 에도 "gradlew 확인" 단계를 두었습니다).
 - **깃허브 검사**: push 할 때마다 GitHub Actions(`.github/workflows/secret-scan.yml`, gitleaks)가 커밋에 키가 섞였는지 한 번 더 검사합니다. 내 컴퓨터의 커밋 전 검사를 건너뛰었어도 깃허브 Actions 탭에 빨간 ✖ 로 알려 줍니다.
 - 키가 이미 올라갔다면: ① 키를 먼저 새로 발급(기존 키 폐기) ② `git filter-repo` 로 기록에서 지우고 강제 push. 기록에서 지워도 이미 복사된 곳이 있을 수 있어서 ①이 꼭 필요합니다.
 - 애플 로그인 키 파일(`.p8`)도 커밋하지 않습니다.

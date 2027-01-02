@@ -47,6 +47,24 @@ check 'Google 인증 키(AQ.…)가 들어 있어요.' 'AQ\.[0-9A-Za-z_-]{20,}'
 # 개인 키 파일 내용
 check '개인 키(PRIVATE KEY) 내용이 들어 있어요.' '-----BEGIN [A-Z ]*PRIVATE KEY-----'
 
+# 3) 실행 스크립트(gradlew · gradlew.bat)가 비거나 지워진 채로 올라가는 일 막기
+#    (gradlew 가 두 번 빈 파일로 올라가서, CI 의 ./gradlew test 가 테스트 없이 "성공"으로 끝난 적 있음)
+for f in gradlew gradlew.bat; do
+  if git diff --cached --name-only -- "$f" | grep -qx "$f"; then
+    size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+    if [ "$size" -eq 0 ]; then
+      echo "✖ $f 가 비어 있거나 지워진 채로 커밋되려고 해요. (이대로 올리면 테스트 · 실행이 안 돼요)"
+      echo "    되돌리기: git checkout HEAD -- $f"
+      broken=1
+    fi
+  fi
+done
+if [ "${broken:-0}" -ne 0 ]; then
+  echo ""
+  echo "커밋을 멈췄어요. 위 명령으로 되돌린 뒤 다시 커밋해 주세요."
+  exit 1
+fi
+
 if [ "$fail" -ne 0 ]; then
   echo ""
   echo "커밋을 멈췄어요. 키는 환경변수나 config/application.yaml(깃에 안 올라감)에 넣어 주세요."
